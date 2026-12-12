@@ -67,6 +67,9 @@ Here are the Tic Tac Toe variations currently available:
 *   **Tic Tac Double (`tic-tac-double.html`)**
     *   On each turn you place 2 marks in a row. To balance the first move, Player X places only 1 mark on the very first turn. A win is checked after every mark. First to get 3 in a row wins.
 
+*   **Tic Tac Corners (`tic-tac-corners.html`)**
+    *   Two ways to win: get 3 in a row as usual, or claim all four corners of the board to win instantly, even without a line.
+
 *   **Tic Tac Toroid (`tic-tac-toroid.html`)**
     *   A toroidal board where lines wrap around the edges for unexpected winning combinations.
 
