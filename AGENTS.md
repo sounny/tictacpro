@@ -55,3 +55,4 @@ We are building a portfolio-worthy collection that demonstrates:
 - 2026-12-12 Muse (hourly improvements): Implemented Tic Tac Stealth variant (latest mark hidden until opponent moves), added tests/stealth.test.js, and updated variant listings.
 - 2026-12-12 Muse (hourly improvements): Implemented Tic Tac Knight variant (marks must move like a chess knight on a 4x4 board, 3 in a row wins), added tests/knight.test.js, and updated variant listings.
 - 2026-12-12 Muse (hourly improvements): Implemented Tic Tac Ban variant (each player bans one cell before play, banned cells blocked all game), added tests/ban.test.js, and updated variant listings.
+- 2026-12-12 Muse (hourly improvements): Implemented Tic Tac Score variant (match across rounds, 1 point per round win, first to 2 points wins, board clears between rounds), added tests/score.test.js, and updated variant listings.

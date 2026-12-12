@@ -46,6 +46,9 @@ Here are the Tic Tac Toe variations currently available:
 *   **Tic Tac Ban (`tic-tac-ban.html`)**
     *   Before play begins, each player bans one cell. Banned cells are blocked for the whole game. First to get 3 in a row on the remaining cells wins.
 
+*   **Tic Tac Score (`tic-tac-score.html`)**
+    *   A match across rounds. Winning a round with 3 in a row scores 1 point and the board clears for the next round; a tied round scores nothing and restarts. First to 2 points wins the match.
+
 *   **Tic Tac Toroid (`tic-tac-toroid.html`)**
     *   A toroidal board where lines wrap around the edges for unexpected winning combinations.
 
