@@ -64,6 +64,9 @@ Here are the Tic Tac Toe variations currently available:
 *   **Tic Tac Adjacent (`tic-tac-adjacent.html`)**
     *   Each new mark must be placed next to the last mark played, including diagonally. If every neighbouring cell is taken, you may play anywhere. First to get 3 in a row wins.
 
+*   **Tic Tac Double (`tic-tac-double.html`)**
+    *   On each turn you place 2 marks in a row. To balance the first move, Player X places only 1 mark on the very first turn. A win is checked after every mark. First to get 3 in a row wins.
+
 *   **Tic Tac Toroid (`tic-tac-toroid.html`)**
     *   A toroidal board where lines wrap around the edges for unexpected winning combinations.
 
