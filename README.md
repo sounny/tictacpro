@@ -55,6 +55,9 @@ Here are the Tic Tac Toe variations currently available:
 *   **Tic Tac Poison (`tic-tac-poison.html`)**
     *   One cell is secretly poisoned. Playing it removes your mark and makes you lose your next turn, so your opponent moves twice in a row. The poison works only once. First to get 3 in a row wins.
 
+*   **Tic Tac Pass (`tic-tac-pass.html`)**
+    *   Once per game, each player may pass their turn instead of placing a mark. Passing flips the turn order. First to get 3 in a row wins.
+
 *   **Tic Tac Toroid (`tic-tac-toroid.html`)**
     *   A toroidal board where lines wrap around the edges for unexpected winning combinations.
 

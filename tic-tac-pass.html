@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Pass</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; touch-action: manipulation; }
+        .cell {
+            width: 100px; height: 100px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2.5rem; font-weight: bold; cursor: pointer;
+            border: 2px solid #374151;
+            background-color: #1e293b;
+            transition: background-color 0.3s ease;
+        }
+        .cell:hover { background-color: #334155; }
+        .cell.x { color: #ef4444; }
+        .cell.o { color: #3b82f6; }
+        @media (max-width: 600px) {
+            .cell { width: 80px; height: 80px; font-size: 2rem; }
+            .status { font-size: 1.125rem; }
+            .mode-button, .reset-button { padding: 0.5rem 1rem; font-size: 0.875rem; }
+        }
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5); align-items: center; justify-content: center; }
+        .modal-content { background-color: #ffffff; margin: auto; padding: 20px; border-radius: 8px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .modal-button { margin-top: 15px; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-900 to-slate-700 text-white min-h-screen flex flex-col items-center justify-center p-4">
+    <div class="bg-slate-800 p-6 md:p-8 rounded-xl shadow-2xl w-full max-w-md">
+        <h1 class="text-4xl md:text-5xl font-bold text-center mb-6 bg-clip-text text-transparent bg-gradient-to-r from-pink-500 via-red-500 to-yellow-500">Tic Tac Pass</h1>
+        <p class="text-slate-300 text-sm sm:text-base my-4 text-center max-w-xs sm:max-w-sm mx-auto leading-relaxed">
+            Once per game, each player may pass their turn instead of placing a mark. Passing flips the turn order, so use it to dodge a trap or change who has to move. First to get 3 in a row wins.
+        </p>
+        <div id="modeSelection" class="mb-6 text-center">
+            <h2 class="text-xl mb-3 text-slate-300">Choose Game Mode:</h2>
+            <div class="flex justify-center space-x-3">
+                <button id="vsPlayer" class="mode-button bg-sky-500 hover:bg-sky-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition duration-150 ease-in-out transform hover:scale-105">2 Players</button>
+                <button id="vsComputer" class="mode-button bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition duration-150 ease-in-out transform hover:scale-105">vs Computer</button>
+            </div>
+        </div>
+        <div id="gameArea" class="hidden">
+            <div id="passBoard" class="text-center text-lg mb-4 text-slate-200" aria-live="polite">Passes: X has 1, O has 1</div>
+            <div id="gameBoard" class="grid grid-cols-3 gap-1.5 mx-auto bg-slate-500 rounded-lg overflow-hidden shadow-lg" style="width: fit-content;"></div>
+            <p id="status" class="status text-xl text-center mt-6 mb-4 h-8 text-slate-300"></p>
+            <div class="flex justify-center space-x-3 mt-4">
+                 <button id="passButton" class="reset-button bg-indigo-500 hover:bg-indigo-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md transition duration-150 ease-in-out transform hover:scale-105">Pass Turn</button>
+                 <button id="resetButton" class="reset-button bg-rose-500 hover:bg-rose-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md transition duration-150 ease-in-out transform hover:scale-105">Reset Game</button>
+                 <button id="changeModeButton" class="reset-button bg-amber-500 hover:bg-amber-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md transition duration-150 ease-in-out transform hover:scale-105">Change Mode</button>
+            </div>
+        </div>
+    </div>
+    <div id="messageModal" class="modal">
+        <div class="modal-content bg-slate-800 text-white p-6 rounded-lg shadow-xl max-w-sm mx-auto">
+            <p id="modalMessage" class="text-lg mb-4"></p>
+            <button id="modalCloseButton" class="modal-button bg-indigo-500 hover:bg-indigo-600 text-white font-semibold py-2 px-5 rounded-md">OK</button>
+        </div>
+    </div>
+    <script>
+        const gameBoardElement = document.getElementById('gameBoard');
+        const statusElement = document.getElementById('status');
+        const passElement = document.getElementById('passBoard');
+        const passButton = document.getElementById('passButton');
+        const resetButton = document.getElementById('resetButton');
+        const changeModeButton = document.getElementById('changeModeButton');
+        const modeSelectionDiv = document.getElementById('modeSelection');
+        const gameAreaDiv = document.getElementById('gameArea');
+        const vsPlayerButton = document.getElementById('vsPlayer');
+        const vsComputerButton = document.getElementById('vsComputer');
+        const messageModal = document.getElementById('messageModal');
+        const modalMessageElement = document.getElementById('modalMessage');
+        const modalCloseButton = document.getElementById('modalCloseButton');
+
+        const winningConditions = [
+            [0,1,2],[3,4,5],[6,7,8],
+            [0,3,6],[1,4,7],[2,5,8],
+            [0,4,8],[2,4,6]
+        ];
+
+        let board = Array(9).fill('');
+        let currentPlayer = 'X';
+        let gameActive = true;
+        let gameMode = '';
+        let passes = { X: 1, O: 1 };
+
+        function showModal(message) { modalMessageElement.textContent = message; messageModal.style.display = 'flex'; }
+        function closeModal() { messageModal.style.display = 'none'; }
+        modalCloseButton.addEventListener('click', closeModal);
+        window.addEventListener('click', (event) => { if (event.target === messageModal) closeModal(); });
+
+        function turnName() {
+            return (gameMode === 'PvC' && currentPlayer === 'O') ? "Computer's (O)" : `Player ${currentPlayer}'s`;
+        }
+
+        function statusText() {
+            if (!gameActive) return;
+            statusElement.textContent = `${turnName()} turn`;
+        }
+
+        function updatePassDisplay() {
+            passElement.textContent = `Passes: X has ${passes.X}, O has ${passes.O}`;
+            passButton.disabled = !gameActive || passes[currentPlayer] <= 0;
+        }
+
+        function initializeGame() {
+            board = Array(9).fill('');
+            currentPlayer = 'X';
+            gameActive = true;
+            passes = { X: 1, O: 1 };
+            renderBoard();
+            updatePassDisplay();
+            statusText();
+        }
+
+        function cellLabel(index) {
+            return `Cell ${index + 1}, currently ${board[index] || 'empty'}`;
+        }
+
+        function renderBoard() {
+            gameBoardElement.innerHTML = '';
+            board.forEach((mark, index) => {
+                const cell = document.createElement('div');
+                cell.classList.add('cell', 'rounded-md');
+                cell.textContent = mark;
+                if (mark === 'X') cell.classList.add('x');
+                if (mark === 'O') cell.classList.add('o');
+                cell.dataset.index = index;
+                cell.setAttribute('aria-label', cellLabel(index));
+                cell.setAttribute('role', 'button');
+                cell.setAttribute('tabindex', '0');
+                cell.addEventListener('click', handleCellClick);
+                cell.addEventListener('touchend', handleCellClick, { passive: false });
+                gameBoardElement.appendChild(cell);
+            });
+        }
+
+        function updateDisplay() {
+            board.forEach((mark, index) => {
+                const cellElement = gameBoardElement.children[index];
+                if (!cellElement) return;
+                cellElement.textContent = mark;
+                cellElement.classList.toggle('x', mark === 'X');
+                cellElement.classList.toggle('o', mark === 'O');
+                cellElement.setAttribute('aria-label', cellLabel(index));
+            });
+        }
+
+        function handleCellClick(event) {
+            event.preventDefault();
+            if (!gameActive) return;
+            const clickedCellIndex = parseInt(event.currentTarget.dataset.index);
+            if (board[clickedCellIndex] !== '') return;
+            makeMove(clickedCellIndex, currentPlayer);
+            maybeComputerMove();
+        }
+
+        function makeMove(index, player) {
+            if (board[index] !== '' || !gameActive) return;
+            board[index] = player;
+            if (checkWin(player)) {
+                endGame(false, player);
+                updateDisplay();
+                updatePassDisplay();
+                return;
+            }
+            if (board.every(cell => cell !== '')) {
+                endGame(true);
+                updateDisplay();
+                updatePassDisplay();
+                return;
+            }
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+            updateDisplay();
+            updatePassDisplay();
+            statusText();
+        }
+
+        function handlePass() {
+            if (!gameActive) return;
+            if (passes[currentPlayer] <= 0) return;
+            const passer = currentPlayer;
+            passes[passer] -= 1;
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+            updatePassDisplay();
+            statusElement.textContent = `Player ${passer} passed — ${turnName()} turn`;
+            // Keep the pass message visible until the next move in 2P;
+            // in PvC the computer move below will refresh the status.
+            if (gameMode === 'PvC' && currentPlayer === 'O') {
+                maybeComputerMove(true);
+            }
+        }
+
+        function maybeComputerMove(afterPass = false) {
+            if (!gameActive) return;
+            if (gameMode === 'PvC' && currentPlayer === 'O') {
+                statusElement.textContent = "Computer's (O) thinking...";
+                toggleBoardInteraction(false);
+                setTimeout(() => { computerMove(); toggleBoardInteraction(true); }, 700);
+            } else if (afterPass) {
+                // Human passed and it is still the human's opponent turn handled above;
+                // nothing extra needed.
+            }
+        }
+
+        function checkWin(player) {
+            return winningConditions.some(condition => condition.every(index => board[index] === player));
+        }
+
+        function computerMove() {
+            if (!gameActive) return;
+            // The computer never passes: it always places a mark.
+            let bestMove = -1;
+            const free = board.map((v,i)=> v==='' ? i : null).filter(v=>v!==null);
+            for (const i of free) { board[i]='O'; if (checkWin('O')) { bestMove=i; board[i]=''; break; } board[i]=''; }
+            if (bestMove === -1) { for (const i of free) { board[i]='X'; if (checkWin('X')) { bestMove=i; board[i]=''; break; } board[i]=''; } }
+            if (bestMove === -1 && free.includes(4)) bestMove = 4;
+            if (bestMove === -1 && free.length) bestMove = free[Math.floor(Math.random()*free.length)];
+            if (bestMove !== -1) makeMove(bestMove, 'O');
+        }
+
+        function endGame(isTie, winner = null) {
+            gameActive = false;
+            if (isTie) {
+                statusElement.textContent = "It's a Tie!";
+                showModal("It's a Tie! Well played by both sides.");
+            } else if (winner) {
+                const winnerName = (gameMode === 'PvC' && winner === 'O') ? "Computer (O)" : `Player ${winner}`;
+                statusElement.textContent = `${winnerName} wins!`;
+                showModal(`${winnerName} wins! Congratulations!`);
+            }
+        }
+
+        function toggleBoardInteraction(enable) {
+            document.querySelectorAll('.cell').forEach(cell => {
+                cell.style.pointerEvents = enable ? 'auto' : 'none';
+                cell.style.opacity = enable ? '1' : '0.7';
+            });
+        }
+
+        passButton.addEventListener('click', handlePass);
+        vsPlayerButton.addEventListener('click', () => {
+            gameMode = '2P'; modeSelectionDiv.classList.add('hidden'); gameAreaDiv.classList.remove('hidden'); initializeGame();
+        });
+        vsComputerButton.addEventListener('click', () => {
+            gameMode = 'PvC'; modeSelectionDiv.classList.add('hidden'); gameAreaDiv.classList.remove('hidden'); initializeGame();
+        });
+        resetButton.addEventListener('click', () => { initializeGame(); });
+        changeModeButton.addEventListener('click', () => {
+            gameAreaDiv.classList.add('hidden'); modeSelectionDiv.classList.remove('hidden'); statusElement.textContent = "";
+        });
+        gameBoardElement.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                const activeElement = document.activeElement;
+                if (activeElement && activeElement.classList.contains('cell')) {
+                    handleCellClick({ currentTarget: activeElement, preventDefault: () => {} });
+                }
+            }
+        });
+        modeSelectionDiv.classList.remove('hidden');
+        gameAreaDiv.classList.add('hidden');
+    </script>
+    <div class="mt-6 text-center">
+        <a href="index.html" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded">Return to Menu</a>
+    </div>
+</body>
+</html>
