@@ -61,6 +61,9 @@ Here are the Tic Tac Toe variations currently available:
 *   **Tic Tac Dice (`tic-tac-dice.html`)**
     *   Each turn a die rolls a row (1, 2 or 3) and you may only play in that row. If that row is full, you may play anywhere. First to get 3 in a row wins.
 
+*   **Tic Tac Adjacent (`tic-tac-adjacent.html`)**
+    *   Each new mark must be placed next to the last mark played, including diagonally. If every neighbouring cell is taken, you may play anywhere. First to get 3 in a row wins.
+
 *   **Tic Tac Toroid (`tic-tac-toroid.html`)**
     *   A toroidal board where lines wrap around the edges for unexpected winning combinations.
 
