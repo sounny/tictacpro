@@ -59,3 +59,4 @@ Agents: Maintain this list. When you complete a variant, move it to the "Existin
 *   Tic Tac Poison
 *   Tic Tac Pass
 *   Tic Tac Dice
+*   Tic Tac Adjacent
