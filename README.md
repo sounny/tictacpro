@@ -52,6 +52,9 @@ Here are the Tic Tac Toe variations currently available:
 *   **Tic Tac Shrink (`tic-tac-shrink.html`)**
     *   Play starts on a 5x5 board where 4 in a row wins. After 10 total moves the outer ring locks and any marks on it vanish, leaving a 3x3 board where 3 in a row wins.
 
+*   **Tic Tac Poison (`tic-tac-poison.html`)**
+    *   One cell is secretly poisoned. Playing it removes your mark and makes you lose your next turn, so your opponent moves twice in a row. The poison works only once. First to get 3 in a row wins.
+
 *   **Tic Tac Toroid (`tic-tac-toroid.html`)**
     *   A toroidal board where lines wrap around the edges for unexpected winning combinations.
 
