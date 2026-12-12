@@ -57,3 +57,4 @@ Agents: Maintain this list. When you complete a variant, move it to the "Existin
 *   Tic Tac Score
 *   Tic Tac Shrink
 *   Tic Tac Poison
+*   Tic Tac Pass
