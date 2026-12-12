@@ -52,3 +52,4 @@ We are building a portfolio-worthy collection that demonstrates:
 - 2025-12-08 Antigravity: Refactored agent documentation into multiple files for better scalability and clarity.
 - 2025-12-10 ChatGPT: Implemented Tic Tac Orbit variant and updated variant listings.
 - 2026-01-31 Copilot: Implemented Tic Tac Chaos variant with dynamic board size changes (3x3 ↔ 4x4) and updated variant listings.
+- 2026-12-12 Muse (hourly improvements): Implemented Tic Tac Stealth variant (latest mark hidden until opponent moves), added tests/stealth.test.js, and updated variant listings.

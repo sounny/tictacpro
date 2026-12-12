@@ -37,6 +37,9 @@ Here are the Tic Tac Toe variations currently available:
 *   **Tic Tac Five (`tic-tac-five.html`)**
     *   An even larger 5x5 board. Get five in a row to win!
 
+*   **Tic Tac Stealth (`tic-tac-stealth.html`)**
+    *   Your latest mark stays hidden (shown as ?) until after your opponent moves. The previous hidden mark is then revealed. All marks are revealed when the game ends.
+
 *   **Tic Tac Toroid (`tic-tac-toroid.html`)**
     *   A toroidal board where lines wrap around the edges for unexpected winning combinations.
 
