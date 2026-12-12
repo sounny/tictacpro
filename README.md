@@ -40,6 +40,9 @@ Here are the Tic Tac Toe variations currently available:
 *   **Tic Tac Stealth (`tic-tac-stealth.html`)**
     *   Your latest mark stays hidden (shown as ?) until after your opponent moves. The previous hidden mark is then revealed. All marks are revealed when the game ends.
 
+*   **Tic Tac Knight (`tic-tac-knight.html`)**
+    *   On a 4x4 board, after your first mark every new mark must land a chess knight's move (an L-shape) away from your own previous mark. If no knight move is open, you may play anywhere. First to get 3 in a row wins.
+
 *   **Tic Tac Toroid (`tic-tac-toroid.html`)**
     *   A toroidal board where lines wrap around the edges for unexpected winning combinations.
 

@@ -53,3 +53,4 @@ We are building a portfolio-worthy collection that demonstrates:
 - 2025-12-10 ChatGPT: Implemented Tic Tac Orbit variant and updated variant listings.
 - 2026-01-31 Copilot: Implemented Tic Tac Chaos variant with dynamic board size changes (3x3 ↔ 4x4) and updated variant listings.
 - 2026-12-12 Muse (hourly improvements): Implemented Tic Tac Stealth variant (latest mark hidden until opponent moves), added tests/stealth.test.js, and updated variant listings.
+- 2026-12-12 Muse (hourly improvements): Implemented Tic Tac Knight variant (marks must move like a chess knight on a 4x4 board, 3 in a row wins), added tests/knight.test.js, and updated variant listings.
