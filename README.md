@@ -49,6 +49,9 @@ Here are the Tic Tac Toe variations currently available:
 *   **Tic Tac Score (`tic-tac-score.html`)**
     *   A match across rounds. Winning a round with 3 in a row scores 1 point and the board clears for the next round; a tied round scores nothing and restarts. First to 2 points wins the match.
 
+*   **Tic Tac Shrink (`tic-tac-shrink.html`)**
+    *   Play starts on a 5x5 board where 4 in a row wins. After 10 total moves the outer ring locks and any marks on it vanish, leaving a 3x3 board where 3 in a row wins.
+
 *   **Tic Tac Toroid (`tic-tac-toroid.html`)**
     *   A toroidal board where lines wrap around the edges for unexpected winning combinations.
 
