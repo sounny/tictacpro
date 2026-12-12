@@ -58,6 +58,9 @@ Here are the Tic Tac Toe variations currently available:
 *   **Tic Tac Pass (`tic-tac-pass.html`)**
     *   Once per game, each player may pass their turn instead of placing a mark. Passing flips the turn order. First to get 3 in a row wins.
 
+*   **Tic Tac Dice (`tic-tac-dice.html`)**
+    *   Each turn a die rolls a row (1, 2 or 3) and you may only play in that row. If that row is full, you may play anywhere. First to get 3 in a row wins.
+
 *   **Tic Tac Toroid (`tic-tac-toroid.html`)**
     *   A toroidal board where lines wrap around the edges for unexpected winning combinations.
 
