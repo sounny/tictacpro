@@ -62,3 +62,4 @@ Agents: Maintain this list. When you complete a variant, move it to the "Existin
 *   Tic Tac Adjacent
 *   Tic Tac Double
 *   Tic Tac Corners
+*   Tic Tac Steal

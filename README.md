@@ -70,6 +70,9 @@ Here are the Tic Tac Toe variations currently available:
 *   **Tic Tac Corners (`tic-tac-corners.html`)**
     *   Two ways to win: get 3 in a row as usual, or claim all four corners of the board to win instantly, even without a line.
 
+*   **Tic Tac Steal (`tic-tac-steal.html`)**
+    *   Once per game, instead of placing a mark, a player may steal an opponent's mark and flip it to their own. Stealing uses the turn, and a stolen mark can complete a line. First to get 3 in a row wins.
+
 *   **Tic Tac Toroid (`tic-tac-toroid.html`)**
     *   A toroidal board where lines wrap around the edges for unexpected winning combinations.
 
