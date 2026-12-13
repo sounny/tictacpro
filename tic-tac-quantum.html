@@ -56,6 +56,11 @@
             [0,4,8],[2,4,6]
         ];
 
+        function updateStatus(){
+            if(!gameActive) return;
+            statusElement.textContent = `Player ${currentPlayer}'s turn`;
+        }
+
         function initializeGame(){
             board = Array.from({length:9}, () => []);
             pairs = {};
