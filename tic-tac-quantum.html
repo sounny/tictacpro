@@ -16,6 +16,7 @@
         .cell.o { color: #3b82f6; }
         .quantum { font-size: 0.75rem; position: absolute; top: 2px; left: 2px; }
         @media(max-width:600px){ .cell{width:80px;height:80px;font-size:1.5rem;} }
+            .cell:focus { outline: 3px solid #38bdf8; outline-offset: 2px; }
     </style>
 </head>
 <body class="bg-slate-800 text-slate-100 p-4">
@@ -89,6 +90,9 @@
                     cell.innerHTML=marks.map(m=>`<span class="quantum ${m.player==='X'?'x':'o'}">${m.player}<sub>${m.id}</sub></span>`).join('');
                 }
                 cell.setAttribute('tabindex','0');
+                cell.setAttribute('role','button');
+                cell.setAttribute('aria-label',`Cell ${idx + 1}`);
+                cell.addEventListener('keydown',(e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); cell.click(); } });
                 gameBoardElement.appendChild(cell);
             });
         }

@@ -48,6 +48,7 @@
             .board { grid-template-columns: repeat(3, 80px); }
             .cell { width: 80px; height: 69px; font-size: 2rem; }
         }
+            .cell:focus { outline: 3px solid #38bdf8; outline-offset: 2px; }
     </style>
 </head>
 <body class="bg-slate-900 text-slate-100 flex flex-col items-center p-4">
@@ -97,7 +98,11 @@ function renderBoard(){
         if(mark==='O') cell.classList.add('o');
         cell.textContent = mark;
         cell.dataset.index = idx;
+        cell.setAttribute('role', 'button');
+        cell.setAttribute('tabindex', '0');
+        cell.setAttribute('aria-label', `Cell ${idx + 1}`);
         cell.addEventListener('click', handleCellClick);
+        cell.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cell.click(); } });
         boardElement.appendChild(cell);
     });
 }

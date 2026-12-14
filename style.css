@@ -143,3 +143,10 @@ footer p a:hover {
 /* No changes needed to @media queries for now, grid handles responsiveness well */
 /* @media (min-width: 600px) { ... } */
 /* @media (min-width: 900px) { ... } */
+
+/* Visible keyboard focus (accessibility) */
+.play-button:focus-visible,
+footer p a:focus-visible {
+    outline: 3px solid #38bdf8; /* sky-400 */
+    outline-offset: 2px;
+}

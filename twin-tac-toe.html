@@ -11,6 +11,7 @@
         .cell.x{color:#ef4444;}
         .cell.o{color:#3b82f6;}
         @media(max-width:600px){.cell{width:60px;height:60px;font-size:1.5rem;}}
+            .cell:focus { outline: 3px solid #38bdf8; outline-offset: 2px; }
     </style>
 </head>
 <body class="bg-slate-800 text-slate-100 p-4">
@@ -74,7 +75,10 @@
                 cell.textContent=mark;
                 cell.dataset.index=i;
                 cell.tabIndex=0;
+                cell.setAttribute('role','button');
+                cell.setAttribute('aria-label',`Cell ${i + 1}`);
                 cell.addEventListener('click',handleCellClick);
+                cell.addEventListener('keydown',(e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); cell.click(); } });
                 gameBoardElement.appendChild(cell);
             });
         }

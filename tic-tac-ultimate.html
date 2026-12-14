@@ -38,6 +38,7 @@
             .mini-board{ grid-template-columns: repeat(3, 30px); }
             .cell{ width:30px; height:30px; font-size:1.25rem; }
         }
+            .cell:focus { outline: 3px solid #38bdf8; outline-offset: 2px; }
     </style>
 </head>
 <body class="bg-slate-800 text-slate-100 p-4">
@@ -107,6 +108,9 @@
                     cell.dataset.index=cIndex;
                     cell.addEventListener('click', handleCellClick);
                     cell.setAttribute('tabindex','0');
+                    cell.setAttribute('role','button');
+                    cell.setAttribute('aria-label',`Board ${bIndex + 1}, cell ${cIndex + 1}`);
+                    cell.addEventListener('keydown',(e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); cell.click(); } });
                     miniDiv.appendChild(cell);
                 });
                 gameBoardElement.appendChild(miniDiv);
