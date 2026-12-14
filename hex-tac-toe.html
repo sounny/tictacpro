@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Hex Tac Toe — Play tic tac toe on a board of hexagons with 3-directional lines. Play free in Tic Tac Pro.">
     <title>Hex Tac Toe</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -59,7 +60,7 @@
     </div>
     <div id="gameArea" class="hidden flex flex-col items-center">
         <div id="board" class="board" aria-label="Game board"></div>
-        <div id="status" class="status h-6"></div>
+        <div id="status" class="status h-6" role="status" aria-live="polite"></div>
         <div class="mt-4 flex gap-2">
             <button id="reset" class="px-3 py-1 bg-blue-700 hover:bg-blue-600 rounded">Reset</button>
             <button id="changeMode" class="px-3 py-1 bg-gray-600 hover:bg-gray-500 rounded">Change Mode</button>

@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Tic Tac Wind — After every move, a random row shifts left or right with a gust of wind. Play free in Tic Tac Pro.">
     <title>Tic Tac Wind</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -106,7 +107,7 @@
             <div id="gameBoard" class="grid grid-cols-3 gap-1.5 mx-auto bg-slate-500 rounded-lg overflow-hidden shadow-lg" style="width: fit-content;">
                 </div>
 
-            <p id="status" class="status text-xl text-center mt-6 mb-1 h-8 text-slate-300"></p>
+            <p id="status" class="status text-xl text-center mt-6 mb-1 h-8 text-slate-300" role="status" aria-live="polite"></p>
             <p id="windInfo" class="text-sm text-center text-slate-400 mb-3 h-5"></p>
 
             <div class="flex justify-center space-x-3 mt-4">
