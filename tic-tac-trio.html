@@ -12,6 +12,16 @@
         .x{color:#ef4444;} .o{color:#3b82f6;} .t{color:#facc15;}
         @media(max-width:600px){.cell{width:55px;height:55px;font-size:1.4rem;}}
             .cell:focus { outline: 3px solid #38bdf8; outline-offset: 2px; }
+    
+        /* Reduced motion (accessibility) */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
     </style>
     <meta name="theme-color" content="#0f172a">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M12 12l18 18M30 12L12 30' stroke='%2322d3ee' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='41' cy='41' r='11' fill='none' stroke='%23f472b6' stroke-width='6'/%3E%3C/svg%3E">
