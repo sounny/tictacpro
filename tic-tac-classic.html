@@ -121,6 +121,9 @@
                 scroll-behavior: auto !important;
             }
         }
+    
+        .skip-link { position: absolute; left: -9999px; top: 0; background: #0ea5e9; color: #ffffff; padding: 0.75rem 1.25rem; z-index: 100; border-radius: 0 0 8px 0; font-weight: 600; }
+        .skip-link:focus { left: 0; outline: 3px solid #38bdf8; outline-offset: 2px; }
     </style>
     <meta name="theme-color" content="#0f172a">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M12 12l18 18M30 12L12 30' stroke='%2322d3ee' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='41' cy='41' r='11' fill='none' stroke='%23f472b6' stroke-width='6'/%3E%3C/svg%3E">
@@ -135,9 +138,10 @@
 
 <body
     class="bg-gradient-to-br from-slate-900 to-slate-700 text-white min-h-screen flex flex-col items-center justify-center p-4">
+    <a href="#main-content" class="skip-link">Skip to game</a>
 
     <div class="bg-slate-800 p-6 md:p-8 rounded-xl shadow-2xl w-full max-w-md">
-        <h1
+        <h1 id="main-content" tabindex="-1"
             class="text-4xl md:text-5xl font-bold text-center mb-6 bg-clip-text text-transparent bg-gradient-to-r from-pink-500 via-red-500 to-yellow-500">
             Tic Tac Classic</h1>
         <p class="text-slate-300 text-sm sm:text-base my-4 text-center max-w-xs sm:max-w-sm mx-auto leading-relaxed">
