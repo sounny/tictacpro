@@ -1,4 +1,3 @@
-
 # Tic Tac Pro - The Ultimate Tic Tac Toe Collection
 
 Welcome to Tic Tac Pro, a collection of classic and innovative Tic Tac Toe game variations!
@@ -11,73 +10,157 @@ This project aims to explore different ways to play the simple game of Tic Tac T
 
 ## Game Variations
 
-Here are the Tic Tac Toe variations currently available:
+Here are the 50 Tic Tac Toe variations currently available, in the same order as the live catalog (`index.html`):
 
 *   **Tic Tac Classic (`tic-tac-classic.html`)**
-    *   The timeless game of X's and O's on a 3x3 grid. Supports 2-player and vs-Computer modes.
+    *   The timeless game of X's and O's. Simple, strategic, and fun for all ages.
 
-*   **Tic-Tac-Decay (`tic-tac-decay.html`)**
-    *   A challenging twist where your oldest piece disappears if you have more than 3 pieces on the board! Think ahead to win.
+*   **Tic Tac Two (`tic-tac-two.html`)**
+    *   A speedy twist where each player places two marks every turn.
 
-*   **Tic-Tac-Swap (`tic-tac-swap.html`)**
-    *   A mind-bending version where, once per game, you can swap any two pieces on the board! Outmaneuver your opponent with strategic swaps.
+*   **Numerical Tic-Tac-Toe (`numerical-tic-tac-toe.html`)**
+    *   A strategic numbers game. Pick from 1-9 to fill the grid. First to make a line (row, column, or diagonal) sum to 15 wins! Each number can only be used once.
 
-*   **Tic-Tac-Gravity (`tic-tac-gravity.html`)**
+*   **Tic Tac Decay (`tic-tac-decay.html`)**
+    *   A challenging twist where your oldest move disappears! Think ahead to win.
+
+*   **Tic Tac Swap (`tic-tac-swap.html`)**
+    *   A mind-bending version where you can swap any two pieces on the board once per game! Outmaneuver your opponent with strategic swaps.
+
+*   **Tic Tac Gravity (`tic-tac-gravity.html`)**
     *   Experience Tic Tac Toe with a twist! Pieces fall to the lowest available spot in a column, changing your strategy entirely.
 
-*   **Tic-Tac-Push (`tic-tac-push.html`)**
-    *   A dynamic Tic Tac Toe where placing your piece can push your opponent's adjacent pieces into an empty space behind them. Strategic shoves win the day.
+*   **Tic Tac Push (`tic-tac-push.html`)**
+    *   A dynamic Tic Tac Toe where placing your piece can push your opponent's pieces around the board! Strategic shoves win the day.
 
-*   **Tic-Tac-Bomb (`tic-tac-bomb.html`)**
-    *   Strategically clear sections of the board! Each player gets one bomb per game to detonate a 3x3 area. Use it wisely!
+*   **Tic Tac Bomb (`tic-tac-bomb.html`)**
+    *   Strategically clear sections of the board! Each player gets one bomb to detonate a 3x3 area. Use it wisely!
 
 *   **Tic Tac Four (`tic-tac-four.html`)**
     *   A bigger challenge! Play on a 4x4 grid and be the first to get four of your marks in a row.
 
-*   **Tic Tac Five (`tic-tac-five.html`)**
-    *   An even larger 5x5 board. Get five in a row to win!
+*   **3D Tic Tac Toe (`tic-tac-3d.html`)**
+    *   Take Tic Tac Toe to the next dimension! Play on a 3x3x3 cube and get three in a row horizontally, vertically, or diagonally through the layers.
 
-*   **Tic Tac Stealth (`tic-tac-stealth.html`)**
-    *   Your latest mark stays hidden (shown as ?) until after your opponent moves. The previous hidden mark is then revealed. All marks are revealed when the game ends.
+*   **Tic Tac Toe 3D Pro (`tic-tac-3d-pro.html`)**
+    *   Play with a rotatable cube for a true 3D perspective.
 
-*   **Tic Tac Knight (`tic-tac-knight.html`)**
-    *   On a 4x4 board, after your first mark every new mark must land a chess knight's move (an L-shape) away from your own previous mark. If no knight move is open, you may play anywhere. First to get 3 in a row wins.
-
-*   **Tic Tac Ban (`tic-tac-ban.html`)**
-    *   Before play begins, each player bans one cell. Banned cells are blocked for the whole game. First to get 3 in a row on the remaining cells wins.
-
-*   **Tic Tac Score (`tic-tac-score.html`)**
-    *   A match across rounds. Winning a round with 3 in a row scores 1 point and the board clears for the next round; a tied round scores nothing and restarts. First to 2 points wins the match.
-
-*   **Tic Tac Shrink (`tic-tac-shrink.html`)**
-    *   Play starts on a 5x5 board where 4 in a row wins. After 10 total moves the outer ring locks and any marks on it vanish, leaving a 3x3 board where 3 in a row wins.
-
-*   **Tic Tac Poison (`tic-tac-poison.html`)**
-    *   One cell is secretly poisoned. Playing it removes your mark and makes you lose your next turn, so your opponent moves twice in a row. The poison works only once. First to get 3 in a row wins.
-
-*   **Tic Tac Pass (`tic-tac-pass.html`)**
-    *   Once per game, each player may pass their turn instead of placing a mark. Passing flips the turn order. First to get 3 in a row wins.
-
-*   **Tic Tac Dice (`tic-tac-dice.html`)**
-    *   Each turn a die rolls a row (1, 2 or 3) and you may only play in that row. If that row is full, you may play anywhere. First to get 3 in a row wins.
-
-*   **Tic Tac Adjacent (`tic-tac-adjacent.html`)**
-    *   Each new mark must be placed next to the last mark played, including diagonally. If every neighbouring cell is taken, you may play anywhere. First to get 3 in a row wins.
-
-*   **Tic Tac Double (`tic-tac-double.html`)**
-    *   On each turn you place 2 marks in a row. To balance the first move, Player X places only 1 mark on the very first turn. A win is checked after every mark. First to get 3 in a row wins.
-
-*   **Tic Tac Corners (`tic-tac-corners.html`)**
-    *   Two ways to win: get 3 in a row as usual, or claim all four corners of the board to win instantly, even without a line.
-
-*   **Tic Tac Steal (`tic-tac-steal.html`)**
-    *   Once per game, instead of placing a mark, a player may steal an opponent's mark and flip it to their own. Stealing uses the turn, and a stolen mark can complete a line. First to get 3 in a row wins.
-
-*   **Tic Tac Core (`tic-tac-core.html`)**
-    *   Only lines through the center count: the middle row, the middle column and the two diagonals. Filling an outer row or column wins nothing, so the center cell decides every game.
+*   **Misere Tic-Tac-Toe (`misere-tic-tac-toe.html`)**
+    *   Get three in a row and you lose! A challenging twist on the classic.
 
 *   **Tic Tac Toroid (`tic-tac-toroid.html`)**
-    *   A toroidal board where lines wrap around the edges for unexpected winning combinations.
+    *   Edges wrap around the board. Lines can continue across boundaries for surprise victories.
+
+*   **Tic Tac Flip (`tic-tac-flip.html`)**
+    *   After every move, the board flips horizontally, shifting all pieces! Think ahead to win.
+
+*   **Tic Tac Spin (`tic-tac-spin.html`)**
+    *   The board rotates 90° clockwise after every move. Adapt to the shifting grid!
+
+*   **Tic Tac Teleport (`tic-tac-teleport.html`)**
+    *   A chaotic twist! After each move, a random piece teleports to an empty cell. Keep up and claim victory.
+
+*   **Tic Tac Ultimate (`tic-tac-ultimate.html`)**
+    *   Win small boards to claim spots on the big board. Get three in a row of boards to win.
+
+*   **Tic Tac Quantum (`tic-tac-quantum.html`)**
+    *   Place quantum moves in two squares until collisions collapse them into reality.
+
+*   **Tic Tac Wild (`tic-tac-wild.html`)**
+    *   Choose X or O each turn. Get three of your own marks in a row to win.
+
+*   **Tic Tac Duel (`tic-tac-duel.html`)**
+    *   Both players choose simultaneously. Same choice means no mark!
+
+*   **Hex Tac Toe (`hex-tac-toe.html`)**
+    *   Play tic tac toe on a board of hexagons with 3-directional lines.
+
+*   **Tic Tac Fog (`tic-tac-fog.html`)**
+    *   Marks vanish after a moment. Keep track to win.
+
+*   **Tic Tac Blitz (`tic-tac-blitz.html`)**
+    *   Move quickly or a random mark appears for you.
+
+*   **Tic Tac Five (`tic-tac-five.html`)**
+    *   Play on a 5x5 grid and get five in a row to win!
+
+*   **Tic Tac Trio (`tic-tac-trio.html`)**
+    *   Three players duel on a 5x5 board.
+
+*   **Twin Tac Toe (`twin-tac-toe.html`)**
+    *   Form two lines of three to claim victory.
+
+*   **Tic Tac Blind (`tic-tac-blind.html`)**
+    *   Test your memory! Marks are hidden shortly after being placed. Can you recall the board to achieve three in a row?
+
+*   **Tic Tac Trivia (`tic-tac-trivia.html`)**
+    *   Answer trivia questions correctly to claim squares.
+
+*   **Tic Tac Mirror (`tic-tac-mirror.html`)**
+    *   After each move, the board mirrors horizontally, flipping every mark to the opposite side.
+
+*   **Tic Tac Slide (`tic-tac-slide.html`)**
+    *   Each move shifts its row one space to the right, wrapping around.
+
+*   **Tic Tac Wind (`tic-tac-wind.html`)**
+    *   After every move, a random row shifts left or right with a gust of wind.
+
+*   **Tic Tac Eclipse (`tic-tac-eclipse.html`)**
+    *   Claim the center to cast a one-turn shadow that locks all four corners.
+
+*   **Tic Tac Freeze (`tic-tac-freeze.html`)**
+    *   A random empty cell freezes after every move, locking it for the rest of the game.
+
+*   **Tic Tac Time (`tic-tac-time.html`)**
+    *   Once per game, each player may undo their last move.
+
+*   **Tic Tac Portal (`tic-tac-portal.html`)**
+    *   Playing in a corner teleports your mark to the opposite corner.
+
+*   **Tic Tac Orbit (`tic-tac-orbit.html`)**
+    *   Edge moves pull the nearest corner one space clockwise, rotating threats across the grid.
+
+*   **Tic Tac Chaos (`tic-tac-chaos.html`)**
+    *   Experience the unpredictable! The board randomly changes size between 3x3 and 4x4 during the game.
+
+*   **Tic Tac Stealth (`tic-tac-stealth.html`)**
+    *   Your latest mark stays hidden until after your opponent moves. Bluff and strike from the shadows!
+
+*   **Tic Tac Knight (`tic-tac-knight.html`)**
+    *   Leap like a chess knight! Each new mark must land a knight's move from your last mark. First to 3 in a row on the 4x4 board wins.
+
+*   **Tic Tac Ban (`tic-tac-ban.html`)**
+    *   Each player bans one cell before play starts. Banned cells stay blocked all game — spoil a line, then win on what's left!
+
+*   **Tic Tac Score (`tic-tac-score.html`)**
+    *   A match across rounds! Win a round with 3 in a row to score a point, the board clears, and the first to 2 points wins the match.
+
+*   **Tic Tac Shrink (`tic-tac-shrink.html`)**
+    *   The board is closing in! Start on a 5x5 board where 4 in a row wins — after 10 moves the outer ring locks, its marks vanish, and 3 in a row wins on the inner 3x3.
+
+*   **Tic Tac Poison (`tic-tac-poison.html`)**
+    *   One cell is secretly poisoned! Play it and your mark vanishes and you lose your next turn — your opponent moves twice in a row.
+
+*   **Tic Tac Pass (`tic-tac-pass.html`)**
+    *   Once per game you may pass instead of placing a mark! Passing flips the turn order — dodge a trap or change who has to move next.
+
+*   **Tic Tac Dice (`tic-tac-dice.html`)**
+    *   Roll with it! Each turn a die rolls a row and you may only play in that row — if that row is full, you may play anywhere.
+
+*   **Tic Tac Adjacent (`tic-tac-adjacent.html`)**
+    *   Stay close! Each new mark must be placed next to the last mark played — if every neighbouring cell is taken, you may play anywhere.
+
+*   **Tic Tac Double (`tic-tac-double.html`)**
+    *   Twice the move! Place 2 marks on every turn — X places only 1 mark to open, and a win is checked after every mark.
+
+*   **Tic Tac Corners (`tic-tac-corners.html`)**
+    *   Two ways to win! Get 3 in a row, or claim all four corners of the board to win instantly.
+
+*   **Tic Tac Steal (`tic-tac-steal.html`)**
+    *   Once per game, instead of placing a mark, steal an opponent's mark and flip it to yours — a steal can complete your line.
+
+*   **Tic Tac Core (`tic-tac-core.html`)**
+    *   Only lines through the center win! The outer rows and columns are decoys — the middle row, middle column and diagonals are the only paths to victory.
 
 ## How to Play
 
