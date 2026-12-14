@@ -82,7 +82,7 @@
         </div>
     </div>
 
-    <div id="messageModal" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center p-4 hidden">
+    <div id="messageModal" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="modalMessageText" aria-hidden="true">
         <div class="bg-slate-800 p-6 sm:p-8 rounded-xl shadow-2xl text-center max-w-xs sm:max-w-sm w-full transform transition-all duration-300 ease-out scale-95 opacity-0" id="modalDialog">
             <p id="modalMessageText" class="text-xl sm:text-2xl mb-6 font-medium text-slate-100"></p>
             <button id="modalCloseButton" class="w-full px-6 py-3 bg-indigo-500 hover:bg-indigo-600 focus:outline-none focus:ring-4 focus:ring-indigo-700 rounded-lg text-lg font-semibold transition-colors duration-150 ease-in-out shadow-md hover:shadow-lg active:scale-95 transform hover:scale-105">
@@ -467,6 +467,7 @@
         function showModalMessage(message) {
             modalMessageText.textContent = message;
             messageModal.classList.remove('hidden');
+            messageModal.removeAttribute('aria-hidden'); modalCloseButton.focus();
             messageModal.classList.add('flex'); // Use flex to center
             // Trigger reflow for transition
             void modalDialog.offsetWidth; 
@@ -483,6 +484,7 @@
             // Wait for transition to finish before hiding
             setTimeout(() => {
                 messageModal.classList.add('hidden');
+                messageModal.setAttribute('aria-hidden', 'true');
                 messageModal.classList.remove('flex');
             }, 300); // Match transition duration
         }
@@ -517,6 +519,7 @@
             hideModalMessage();
             initializeGame();
         });
+        document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !messageModal.classList.contains('hidden')) hideModalMessage(); });
 
         // Initial game setup when the script runs
         createBoard();

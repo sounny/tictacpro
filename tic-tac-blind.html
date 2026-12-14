@@ -131,7 +131,7 @@
         </div>
     </div>
 
-    <div id="messageModal" class="modal">
+    <div id="messageModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalMessage" aria-hidden="true">
         <div class="modal-content bg-slate-800 text-white p-6 rounded-lg shadow-xl max-w-sm mx-auto">
             <p id="modalMessage" class="text-lg mb-4"></p>
             <button id="modalCloseButton" class="modal-button bg-indigo-500 hover:bg-indigo-600 text-white font-semibold py-2 px-5 rounded-md">OK</button>
@@ -171,13 +171,13 @@
         // --- Modal Functions ---
         function showModal(message) {
             modalMessageElement.textContent = message;
-            messageModal.style.display = 'flex';
+            messageModal.style.display = 'flex'; messageModal.removeAttribute('aria-hidden'); modalCloseButton.focus();
             clearTimeout(hideTimeoutId); // Cancel any pending hide operations
             revealAllMarks(true); // Reveal board when modal shows, and ensure it stays revealed
         }
 
         function closeModal() {
-            messageModal.style.display = 'none';
+            messageModal.style.display = 'none'; messageModal.setAttribute('aria-hidden', 'true');
             if (gameActive) { // If game is still active, hide marks again after a delay
                 brieflyShowThenHideAll();
             } else { // If game ended, keep showing marks
@@ -186,6 +186,7 @@
         }
 
         modalCloseButton.addEventListener('click', closeModal);
+        document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && messageModal.style.display === 'flex') closeModal(); });
         window.addEventListener('click', (event) => {
             if (event.target === messageModal) {
                 closeModal();
