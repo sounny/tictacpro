@@ -54,6 +54,9 @@
                 scroll-behavior: auto !important;
             }
         }
+    
+        .skip-link { position: absolute; left: -9999px; top: 0; background: #0ea5e9; color: #ffffff; padding: 0.75rem 1.25rem; z-index: 100; border-radius: 0 0 8px 0; font-weight: 600; }
+        .skip-link:focus { left: 0; outline: 3px solid #38bdf8; outline-offset: 2px; }
     </style>
     <meta name="theme-color" content="#0f172a">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M12 12l18 18M30 12L12 30' stroke='%2322d3ee' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='41' cy='41' r='11' fill='none' stroke='%23f472b6' stroke-width='6'/%3E%3C/svg%3E">
@@ -66,10 +69,11 @@
     <meta name="twitter:description" content="Tic Tac Eclipse — Claim the center to cast a one-turn shadow that locks all four corners. Play free in Tic Tac Pro.">
 </head>
 <body class="bg-gradient-to-br from-slate-900 via-slate-800 to-black text-white min-h-screen flex items-center justify-center p-4">
+    <a href="#main-content" class="skip-link">Skip to game</a>
     <main class="bg-slate-800/70 backdrop-blur-lg border border-slate-700 rounded-2xl shadow-2xl w-full max-w-4xl p-6 sm:p-8 space-y-6">
         <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-                <h1 class="text-4xl sm:text-5xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500">Tic Tac Eclipse</h1>
+                <h1 id="main-content" tabindex="-1" class="text-4xl sm:text-5xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500">Tic Tac Eclipse</h1>
                 <p class="text-slate-200 max-w-2xl mt-2 leading-relaxed">
                     Claim the center to cast a brief eclipse: all four corners darken and are sealed for your opponent's next turn. When the shadow lifts, normal play resumes—plan your timing to bend the light in your favor.
                 </p>
