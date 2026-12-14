@@ -37,6 +37,7 @@
                 opacity: 0;
             }
         }
+            #gameBoard > div:focus { outline: 3px solid #38bdf8; outline-offset: 2px; }
     </style>
 </head>
 <body class="bg-slate-900 text-white min-h-screen flex flex-col items-center justify-center p-4 selection:bg-cyan-500 selection:text-white">
@@ -131,7 +132,11 @@
                     'transition-all', 'duration-150', 'ease-in-out'
                 );
                 cell.dataset.index = i; // Store cell index
+                cell.setAttribute('role', 'button');
+                cell.setAttribute('tabindex', '0');
+                cell.setAttribute('aria-label', `Cell ${i + 1}`);
                 cell.addEventListener('click', handleCellClick);
+                cell.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cell.click(); } });
                 boardElement.appendChild(cell);
             }
         }

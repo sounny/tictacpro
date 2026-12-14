@@ -46,6 +46,7 @@
                 font-size: 2rem;
             }
         }
+            .cell:focus { outline: 3px solid #38bdf8; outline-offset: 2px; }
     </style>
 </head>
 <body class="bg-slate-900 text-slate-300 flex flex-col items-center min-h-screen py-6">
@@ -92,7 +93,11 @@
                 const cell = document.createElement('div');
                 cell.classList.add('cell', 'rounded-md');
                 cell.dataset.index = i;
+                cell.setAttribute('role', 'button');
+                cell.setAttribute('tabindex', '0');
+                cell.setAttribute('aria-label', `Cell ${i + 1}`);
                 cell.addEventListener('click', handleCellClick);
+                cell.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cell.click(); } });
                 gameBoardElement.appendChild(cell);
             }
         }

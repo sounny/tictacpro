@@ -10,6 +10,7 @@
         .cell{width:70px;height:70px;display:flex;align-items:center;justify-content:center;font-size:1.75rem;font-weight:bold;cursor:pointer;border:2px solid #374151;background-color:#1e293b;}
         .x{color:#ef4444;} .o{color:#3b82f6;} .t{color:#facc15;}
         @media(max-width:600px){.cell{width:55px;height:55px;font-size:1.4rem;}}
+            .cell:focus { outline: 3px solid #38bdf8; outline-offset: 2px; }
     </style>
 </head>
 <body class="bg-slate-800 text-slate-100 p-4">
@@ -72,7 +73,10 @@
                 cell.textContent=m;
                 cell.dataset.index=i;
                 cell.tabIndex=0;
+                cell.setAttribute('role','button');
+                cell.setAttribute('aria-label',`Cell ${i + 1}`);
                 cell.addEventListener('click',handleClick);
+                cell.addEventListener('keydown',(e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); cell.click(); } });
                 gameBoardElement.appendChild(cell);
             });
         }

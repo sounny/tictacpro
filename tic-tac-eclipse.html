@@ -42,6 +42,7 @@
                 font-size: 2.5rem;
             }
         }
+            .cell:focus { outline: 3px solid #38bdf8; outline-offset: 2px; }
     </style>
 </head>
 <body class="bg-gradient-to-br from-slate-900 via-slate-800 to-black text-white min-h-screen flex items-center justify-center p-4">
@@ -124,7 +125,11 @@
                 const cell = document.createElement('div');
                 cell.className = 'cell rounded-lg select-none';
                 cell.dataset.index = i;
+                cell.setAttribute('role', 'button');
+                cell.setAttribute('tabindex', '0');
+                cell.setAttribute('aria-label', `Cell ${i + 1}`);
                 cell.addEventListener('click', () => handleMove(i));
+                cell.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cell.click(); } });
                 boardElement.appendChild(cell);
             }
             renderBoard();

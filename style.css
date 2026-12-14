@@ -237,3 +237,10 @@ footer a:hover {
 .game-card:nth-child(4) { animation-delay: 0.25s; }
 .game-card:nth-child(5) { animation-delay: 0.3s; }
 /* ... and so on for others if needed, but 1-5 gives a good initial flow */
+
+/* Visible keyboard focus (accessibility) */
+.play-button:focus-visible,
+footer p a:focus-visible {
+    outline: 3px solid #38bdf8; /* sky-400 */
+    outline-offset: 2px;
+}
