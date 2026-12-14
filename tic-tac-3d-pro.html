@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Tic Tac Toe 3D Pro — Play with a rotatable cube for a true 3D perspective. Play free in Tic Tac Pro.">
     <title>Tic Tac Toe 3D Pro</title>
     <script src="https://cdn.tailwindcss.com"></script>
 
@@ -23,7 +24,7 @@
             Spin the cube and place your marks in true 3D. First to line up three wins!
         </p>
         <div id="boardContainer" class="mb-4"></div>
-        <p id="status" class="text-center text-lg"></p>
+        <p id="status" class="text-center text-lg" role="status" aria-live="polite"></p>
         <div class="text-center">
             <button id="resetBtn" class="mt-4 bg-rose-500 hover:bg-rose-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md transition duration-150 ease-in-out">Start Game</button>
         </div>

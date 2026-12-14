@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Tic Tac Decay — A challenging twist where your oldest move disappears! Think ahead to win. Play free in Tic Tac Pro.">
     <title>Tic-Tac-Toe: Decay</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -58,7 +59,7 @@
         </div>
 
         <div id="gameArea" class="hidden w-full">
-            <div id="statusArea" class="mb-5 text-xl sm:text-2xl h-8 font-semibold text-slate-300 text-center"></div>
+            <div id="statusArea" class="mb-5 text-xl sm:text-2xl h-8 font-semibold text-slate-300 text-center" role="status" aria-live="polite"></div>
 
             <div id="gameBoard" class="grid grid-cols-3 gap-2 sm:gap-3 mb-6">
                 </div>

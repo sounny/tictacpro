@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Tic Tac Eclipse — Claim the center to cast a one-turn shadow that locks all four corners. Play free in Tic Tac Pro.">
     <title>Tic Tac Eclipse</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -62,7 +63,7 @@
 
         <section class="grid md:grid-cols-[1fr_auto] gap-6 items-start">
             <div class="space-y-4">
-                <div id="status" class="text-lg sm:text-xl font-semibold text-amber-100">Player X begins under clear skies.</div>
+                <div id="status" class="text-lg sm:text-xl font-semibold text-amber-100" role="status" aria-live="polite">Player X begins under clear skies.</div>
                 <div class="flex flex-wrap items-center gap-3 text-sm text-slate-200">
                     <span id="eclipseBadge" class="px-3 py-1 rounded-full bg-slate-700 border border-slate-600">Corners open</span>
                     <span class="px-3 py-1 rounded-full bg-slate-700 border border-slate-600">3x3 grid</span>

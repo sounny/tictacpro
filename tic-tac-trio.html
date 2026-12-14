@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Tic Tac Trio — Three players duel on a 5x5 board. Play free in Tic Tac Pro.">
     <title>Tic Tac Trio</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -21,7 +22,7 @@
     </div>
     <div id="gameArea" class="space-y-4 hidden">
         <div id="gameBoard" class="grid grid-cols-5 gap-1 justify-center mx-auto"></div>
-        <p id="status" class="text-lg text-center"></p>
+        <p id="status" class="text-lg text-center" role="status" aria-live="polite"></p>
         <div class="text-center space-x-2">
             <button id="resetButton" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded">Reset</button>
             <button id="changeModeButton" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded">Change Mode</button>
