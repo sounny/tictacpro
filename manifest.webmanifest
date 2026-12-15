@@ -1,0 +1,31 @@
+{
+  "name": "Tic Tac Pro",
+  "short_name": "Tic Tac Pro",
+  "description": "50 tic tac toe variants in your browser",
+  "id": "https://sounny.github.io/tictacpro/",
+  "start_url": "https://sounny.github.io/tictacpro/",
+  "scope": "https://sounny.github.io/tictacpro/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
