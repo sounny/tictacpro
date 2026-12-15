@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0f172a"/>
+  <rect x="430" y="95" width="340" height="340" rx="24" fill="#1e293b"/>
+  <g stroke="#334155" stroke-width="10">
+    <line x1="543" y1="95" x2="543" y2="435"/>
+    <line x1="657" y1="95" x2="657" y2="435"/>
+    <line x1="430" y1="208" x2="770" y2="208"/>
+    <line x1="430" y1="322" x2="770" y2="322"/>
+  </g>
+  <g stroke="#22d3ee" stroke-width="16" stroke-linecap="round">
+    <line x1="462" y1="127" x2="511" y2="176"/>
+    <line x1="511" y1="127" x2="462" y2="176"/>
+    <line x1="689" y1="355" x2="738" y2="404"/>
+    <line x1="738" y1="355" x2="689" y2="404"/>
+  </g>
+  <circle cx="600" cy="265" r="27" fill="none" stroke="#f472b6" stroke-width="16"/>
+  <text x="600" y="525" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="72" font-weight="700" fill="#e2e8f0">Tic Tac Pro</text>
+  <text x="600" y="575" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="32" font-weight="400" fill="#cbd5e1">50 tic tac toe variants in your browser</text>
+</svg>
