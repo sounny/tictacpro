@@ -74,11 +74,13 @@
 </head>
 <body class="bg-slate-900 text-slate-300 flex flex-col items-center min-h-screen py-6">
     <a href="#main-content" class="skip-link">Skip to game</a>
+    <main class="flex flex-col items-center w-full flex-1">
     <h1 id="main-content" tabindex="-1" class="text-3xl font-bold mb-2">Tic Tac Trivia</h1>
     <p class="mb-4">Answer a trivia question correctly to place your mark.</p>
     <div id="status" class="mb-4 text-xl" role="status" aria-live="polite"></div>
     <div id="gameBoard" class="grid grid-cols-3 gap-2 mb-4"></div>
     <button id="resetButton" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded mb-6">Reset Game</button>
+    </main>
     <script>
         const gameBoardElement = document.getElementById('gameBoard');
         const statusElement = document.getElementById('status');
