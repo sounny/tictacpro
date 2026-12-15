@@ -235,8 +235,8 @@
         resetButton.addEventListener('click',()=>{currentPlayer= gameMode==='PvC'&&Math.random()<0.5?'O':'X'; initializeGame();});
         changeModeButton.addEventListener('click',()=>{gameAreaDiv.classList.add('hidden'); modeSelectionDiv.classList.remove('hidden'); statusElement.textContent=''; gameActive=false;});
     </script>
-    <div class="mt-6 text-center">
+    <footer class="mt-6 text-center">
         <a href="index.html" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded">Return to Menu</a>
-    </div>
+    </footer>
 </body>
 </html>
