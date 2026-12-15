@@ -53,7 +53,7 @@
         <button type="button" id="vsComputer" class="px-4 py-2 bg-indigo-500 hover:bg-indigo-600 rounded">Vs Computer</button>
     </div>
     <div id="gameArea" class="space-y-4 hidden">
-        <div id="gameBoard" class="grid grid-cols-3 gap-2 justify-center"></div>
+        <div id="gameBoard" role="group" aria-label="Game board" class="grid grid-cols-3 gap-2 justify-center"></div>
         <p id="status" class="text-lg text-center" role="status" aria-live="polite"></p>
         <div class="text-center space-x-2">
             <button type="button" id="resetButton" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded">Reset</button>
