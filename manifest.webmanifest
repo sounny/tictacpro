@@ -2,6 +2,8 @@
   "name": "Tic Tac Pro",
   "short_name": "Tic Tac Pro",
   "description": "50 tic tac toe variants in your browser",
+  "lang": "en",
+  "dir": "ltr",
   "id": "https://sounny.github.io/tictacpro/",
   "start_url": "https://sounny.github.io/tictacpro/",
   "scope": "https://sounny.github.io/tictacpro/",
