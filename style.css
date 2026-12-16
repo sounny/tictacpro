@@ -257,6 +257,12 @@ footer p a:focus-visible {
     .skip-link, .play-button, footer { display: none !important; }
 }
 
+/* Forced colours (Windows High Contrast): let the system palette win, keep focus visible */
+@media (forced-colors: active) {
+    .game-card, .play-button, a { forced-color-adjust: auto; }
+    .play-button:focus-visible, footer p a:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; }
+}
+
 /* Reduced motion (accessibility) */
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
