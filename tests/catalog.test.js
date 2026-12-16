@@ -236,6 +236,33 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
     });
 
+    it('every page social card is complete and matches its title, description and image', function() {
+        const imageUrl = SITE + 'og-image.svg';
+        const imageAlt = 'Tic Tac Pro — 50 tic tac toe variants in your browser';
+        for (const file of allFiles) {
+            const html = read(file);
+            const title = stripTags(html.match(/<title>([\s\S]*?)<\/title>/)[1]);
+            const description = html.match(/<meta name="description" content="([^"]+)"/)[1];
+            for (const needle of [
+                `<meta property="og:title" content="${title}">`,
+                `<meta name="twitter:title" content="${title}">`,
+                `<meta property="og:description" content="${description}">`,
+                `<meta name="twitter:description" content="${description}">`,
+                `<meta property="og:image" content="${imageUrl}">`,
+                `<meta property="og:image:secure_url" content="${imageUrl}">`,
+                '<meta property="og:image:type" content="image/svg+xml">',
+                '<meta property="og:image:width" content="1200">',
+                '<meta property="og:image:height" content="630">',
+                `<meta property="og:image:alt" content="${imageAlt}">`,
+                `<meta name="twitter:image" content="${imageUrl}">`,
+                `<meta name="twitter:image:alt" content="${imageAlt}">`,
+            ]) {
+                assert.ok(html.includes(needle), `${file}: missing ${needle}`);
+            }
+        }
+        assert.ok(fs.existsSync(path.join(root, 'og-image.svg')), 'og-image.svg must exist');
+    });
+
     it('manifest.webmanifest is valid and every icon and shortcut it names exists or resolves', function() {
         const manifest = JSON.parse(read('manifest.webmanifest'));
         assert.strictEqual(manifest.name, 'Tic Tac Pro');
