@@ -107,7 +107,9 @@
     <p class="mb-4">Answer a trivia question correctly to place your mark.</p>
     <div id="status" class="mb-4 text-xl" role="status" aria-live="polite"></div>
     <div id="gameBoard" role="group" aria-label="Game board" class="grid grid-cols-3 gap-2 mb-4"></div>
+    <div role="group" aria-label="Game controls">
     <button type="button" id="resetButton" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded mb-6">Reset Game</button>
+    </div>
     </main>
     <script>
         const gameBoardElement = document.getElementById('gameBoard');
