@@ -263,6 +263,59 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.ok(fs.existsSync(path.join(root, 'og-image.svg')), 'og-image.svg must exist');
     });
 
+    it('every result modal is a labelled dialog that starts hidden', function() {
+        let modalPages = 0;
+        for (const file of gameFiles) {
+            const html = read(file);
+            const modal = html.match(/<[a-z]+[^>]*role="dialog"[^>]*>/);
+            if (!modal) continue;
+            modalPages += 1;
+            const tag = modal[0];
+            assert.ok(tag.includes('aria-modal="true"'), `${file}: dialog must be aria-modal`);
+            assert.ok(tag.includes('aria-hidden="true"'), `${file}: dialog must start aria-hidden`);
+            const labelledby = tag.match(/aria-labelledby="([^"]+)"/);
+            assert.ok(labelledby, `${file}: dialog must be aria-labelledby`);
+            assert.ok(html.includes(`id="${labelledby[1]}"`), `${file}: dialog label target #${labelledby[1]} must exist`);
+        }
+        assert.strictEqual(modalPages, 42, 'exactly 42 game pages have a result modal');
+    });
+
+    it('every game-area, mode and extra selection region is a labelled group', function() {
+        let gameAreas = 0;
+        let modeSelections = 0;
+        for (const file of gameFiles) {
+            const html = read(file);
+            if (html.includes('id="gameArea"')) {
+                gameAreas += 1;
+                assert.ok(/id="gameArea"[^>]*role="group" aria-label="Game area"/.test(html), `${file}: #gameArea must be a labelled group`);
+            }
+            if (html.includes('id="modeSelection"')) {
+                modeSelections += 1;
+                assert.ok(/id="modeSelection"[^>]*role="group" aria-label="Game mode selection"/.test(html), `${file}: #modeSelection must be a labelled group`);
+            }
+            for (const region of html.match(/<[a-z]+[^>]*id="[a-zA-Z]*Selection"[^>]*>/g) || []) {
+                assert.ok(region.includes('role="group"') && region.includes('aria-label="'), `${file}: selection region must be a labelled group: ${region}`);
+            }
+        }
+        assert.strictEqual(gameAreas, 47, 'exactly 47 game pages have a #gameArea');
+        assert.strictEqual(modeSelections, 47, 'exactly 47 game pages have a #modeSelection');
+        assert.ok(/id="difficultySelection"[^>]*aria-label="Difficulty selection"/.test(read('tic-tac-classic.html')), 'Classic #difficultySelection label required');
+        assert.ok(/id="symbolSelection"[^>]*aria-label="Symbol selection"/.test(read('tic-tac-wild.html')), 'Wild #symbolSelection label required');
+    });
+
+    it('every auxiliary dynamic indicator carries a polite live region', function() {
+        const aux = [
+            ['tic-tac-wind.html', 'windInfo'],
+            ['tic-tac-chaos.html', 'boardSizeIndicator'],
+            ['tic-tac-eclipse.html', 'eclipseBadge'],
+        ];
+        for (const [file, id] of aux) {
+            const tag = read(file).match(new RegExp(`<[a-z]+[^>]*id="${id}"[^>]*>`));
+            assert.ok(tag, `${file}: #${id} must exist`);
+            assert.ok(tag[0].includes('aria-live="polite"'), `${file}: #${id} must be aria-live="polite"`);
+        }
+    });
+
     it('manifest.webmanifest is valid and every icon and shortcut it names exists or resolves', function() {
         const manifest = JSON.parse(read('manifest.webmanifest'));
         assert.strictEqual(manifest.name, 'Tic Tac Pro');
