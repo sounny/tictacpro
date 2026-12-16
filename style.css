@@ -251,6 +251,12 @@ footer p a:focus-visible {
     color: #0f172a; /* slate-900 */
 }
 
+/* Print: light page, no interactive chrome */
+@media print {
+    body { background: #ffffff; color: #0f172a; }
+    .skip-link, .play-button, footer { display: none !important; }
+}
+
 /* Reduced motion (accessibility) */
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
