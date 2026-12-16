@@ -214,6 +214,7 @@
             // Place the current player's piece
             board[clickedCellIndex] = currentPlayer;
             clickedCell.textContent = currentPlayer;
+            clickedCell.setAttribute('aria-label', `Cell ${clickedCellIndex + 1}, marked as ${currentPlayer}`);
             clickedCell.classList.add(currentPlayer === 'X' ? 'text-red-500' : 'text-blue-500');
             clickedCell.classList.remove('hover:bg-slate-700'); // Disable hover on filled cell
             clickedCell.style.cursor = 'default'; // Change cursor for filled cell
@@ -235,6 +236,7 @@
                     
                     // Clear from DOM and reset styles
                     oldestPiece.element.textContent = ''; 
+                    oldestPiece.element.setAttribute('aria-label', `Cell ${oldestPiece.index + 1}, currently empty`);
                     oldestPiece.element.classList.remove('text-red-500', 'text-blue-500', 'fade-out');
                     oldestPiece.element.classList.add('hover:bg-slate-700'); // Re-enable hover
                     oldestPiece.element.style.cursor = 'pointer'; // Reset cursor
@@ -392,6 +394,7 @@
 
             board[index] = 'O'; // AI is 'O'
             cellElement.textContent = 'O';
+            cellElement.setAttribute('aria-label', `Cell ${index + 1}, marked as O`);
             cellElement.classList.remove('hover:bg-slate-700');
             cellElement.classList.add('text-blue-500'); // AI 'O' color
             cellElement.style.cursor = 'default';
@@ -405,6 +408,7 @@
                 setTimeout(() => {
                     board[oldestPiece.index] = '';
                     oldestPiece.element.textContent = '';
+                    oldestPiece.element.setAttribute('aria-label', `Cell ${oldestPiece.index + 1}, currently empty`);
                     oldestPiece.element.classList.remove('text-red-500', 'text-blue-500', 'fade-out'); // Ensure both player colors removed
                     oldestPiece.element.classList.add('hover:bg-slate-700');
                     oldestPiece.element.style.cursor = 'pointer';
@@ -494,6 +498,7 @@
             
             Array.from(boardElement.children).forEach(cell => {
                 cell.textContent = '';
+                cell.setAttribute('aria-label', `Cell ${parseInt(cell.dataset.index) + 1}, currently empty`);
                 cell.classList.remove('text-red-500', 'text-blue-500', 'bg-emerald-600', 'animate-pulse');
                 cell.classList.add('bg-slate-800', 'hover:bg-slate-700');
                 cell.style.cursor = 'pointer';

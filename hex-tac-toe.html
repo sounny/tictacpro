@@ -158,7 +158,7 @@ function renderBoard(){
         cell.dataset.index = idx;
         cell.setAttribute('role', 'button');
         cell.setAttribute('tabindex', '0');
-        cell.setAttribute('aria-label', `Cell ${idx + 1}`);
+        cell.setAttribute('aria-label', `Cell ${idx + 1}, currently ${mark || 'empty'}`);
         cell.addEventListener('click', handleCellClick);
         cell.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cell.click(); } });
         boardElement.appendChild(cell);

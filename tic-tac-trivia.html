@@ -187,6 +187,7 @@
             board[index] = player;
             const cell = gameBoardElement.children[index];
             cell.textContent = player;
+            cell.setAttribute('aria-label', `Cell ${index + 1}, marked as ${player}`);
             cell.classList.add(player === 'X' ? 'x' : 'o');
             if (checkWin(player)) {
                 statusElement.textContent = `Player ${player} wins!`;
