@@ -116,7 +116,7 @@
         <button type="button" id="vsPlayer" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 rounded">2 Player</button>
         <button type="button" id="vsComputer" class="px-4 py-2 bg-green-600 hover:bg-green-500 rounded">Vs Computer</button>
     </div>
-    <div id="gameArea" class="hidden flex flex-col items-center">
+    <div id="gameArea" role="group" aria-label="Game area" class="hidden flex flex-col items-center">
         <div id="board" role="group" class="board" aria-label="Game board"></div>
         <div id="status" class="status h-6" role="status" aria-live="polite"></div>
         <div class="mt-4 flex gap-2" role="group" aria-label="Game controls">

@@ -99,7 +99,7 @@
                 <button type="button" id="vsComputer" class="mode-button bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition duration-150 ease-in-out transform hover:scale-105">vs Computer</button>
             </div>
         </div>
-        <div id="gameArea" class="hidden">
+        <div id="gameArea" role="group" aria-label="Game area" class="hidden">
             <div id="cornerBoard" class="text-center text-lg mb-4 text-slate-200" aria-live="polite">Corners — X: 0/4 · O: 0/4</div>
             <div id="gameBoard" role="group" aria-label="Game board" class="grid grid-cols-3 gap-1.5 mx-auto bg-slate-500 rounded-lg overflow-hidden shadow-lg" style="width: fit-content;"></div>
             <p id="status" class="status text-xl text-center mt-6 mb-4 h-8 text-slate-300" role="status" aria-live="polite"></p>

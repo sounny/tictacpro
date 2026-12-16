@@ -99,7 +99,7 @@
                 <button type="button" id="vsComputer" class="mode-button bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition duration-150 ease-in-out transform hover:scale-105">vs Computer</button>
             </div>
         </div>
-        <div id="gameArea" class="hidden">
+        <div id="gameArea" role="group" aria-label="Game area" class="hidden">
             <div id="stealBoard" class="text-center text-lg mb-4 text-slate-200" aria-live="polite">Steals — X: 1 left · O: 1 left</div>
             <div class="text-center mb-4"><button type="button" id="stealButton" class="reset-button bg-violet-500 hover:bg-violet-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md transition duration-150 ease-in-out transform hover:scale-105">Steal a Mark</button></div>
             <div id="gameBoard" role="group" aria-label="Game board" class="grid grid-cols-3 gap-1.5 mx-auto bg-slate-500 rounded-lg overflow-hidden shadow-lg" style="width: fit-content;"></div>
