@@ -111,6 +111,10 @@
             body { background: #ffffff !important; }
             .skip-link, button, footer, .modal { display: none !important; }
         }
+        @media (forced-colors: active) {
+            .cell, button, a { forced-color-adjust: auto; }
+            button:focus-visible, a:focus-visible, .cell:focus { outline: 3px solid Highlight !important; outline-offset: 2px; }
+        }
     </style>
     <meta name="theme-color" content="#0f172a">
     <meta name="application-name" content="Tic Tac Pro">
