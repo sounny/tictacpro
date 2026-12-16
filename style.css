@@ -151,6 +151,12 @@ footer p a:focus-visible {
     outline-offset: 2px;
 }
 
+/* Text selection (branding) */
+::selection {
+    background: #38bdf8; /* sky-400 */
+    color: #0f172a; /* slate-900 */
+}
+
 /* Reduced motion (accessibility) */
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
