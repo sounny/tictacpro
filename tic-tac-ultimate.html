@@ -167,7 +167,7 @@
                     cell.addEventListener('click', handleCellClick);
                     cell.setAttribute('tabindex','0');
                     cell.setAttribute('role','button');
-                    cell.setAttribute('aria-label',`Board ${bIndex + 1}, cell ${cIndex + 1}`);
+                    cell.setAttribute('aria-label',`Board ${bIndex + 1}, cell ${cIndex + 1}, currently ${mark || 'empty'}`);
                     cell.addEventListener('keydown',(e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); cell.click(); } });
                     miniDiv.appendChild(cell);
                 });

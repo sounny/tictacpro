@@ -236,6 +236,7 @@
                 cell.dataset.index = i;
                 cell.setAttribute('role', 'button');
                 cell.setAttribute('tabindex', '0');
+                cell.setAttribute('aria-label', `Cell ${i + 1}, currently ${mark || 'empty'}`);
                 cell.addEventListener('click', handleCellClick);
                 cell.addEventListener('touchend', handleCellClick, { passive: false });
                 gameBoardElement.appendChild(cell);

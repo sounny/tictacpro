@@ -132,7 +132,7 @@
                 cell.dataset.index=i;
                 cell.tabIndex=0;
                 cell.setAttribute('role','button');
-                cell.setAttribute('aria-label',`Cell ${i + 1}`);
+                cell.setAttribute('aria-label',`Cell ${i + 1}, currently ${m || 'empty'}`);
                 cell.addEventListener('click',handleClick);
                 cell.addEventListener('keydown',(e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); cell.click(); } });
                 gameBoardElement.appendChild(cell);

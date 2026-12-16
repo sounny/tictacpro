@@ -242,6 +242,7 @@
                 cell.classList.toggle('x', board[index] === 'X');
                 cell.classList.toggle('o', board[index] === 'O');
                 const shadowed = cornersShadowed && cornerIndices.includes(index) && !board[index];
+                cell.setAttribute('aria-label', `Cell ${index + 1}, currently ${board[index] || (shadowed ? 'shadowed' : 'empty')}`);
                 cell.classList.toggle('shadowed', shadowed);
                 cell.classList.toggle('cursor-not-allowed', shadowed);
             });

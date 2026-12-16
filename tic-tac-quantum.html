@@ -149,7 +149,7 @@
                 }
                 cell.setAttribute('tabindex','0');
                 cell.setAttribute('role','button');
-                cell.setAttribute('aria-label',`Cell ${idx + 1}`);
+                cell.setAttribute('aria-label', typeof marks==='string' ? `Cell ${idx + 1}, currently ${marks}` : (marks.length ? `Cell ${idx + 1}, quantum ${marks.map(m=>`${m.player}${m.id}`).join(' and ')}` : `Cell ${idx + 1}, currently empty`));
                 cell.addEventListener('keydown',(e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); cell.click(); } });
                 gameBoardElement.appendChild(cell);
             });
