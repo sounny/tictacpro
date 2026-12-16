@@ -55,6 +55,10 @@
         .skip-link:focus { left: 0; outline: 3px solid #38bdf8; outline-offset: 2px; }
         button:focus-visible, a:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
         ::selection { background: #38bdf8; color: #0f172a; }
+        @media print {
+            body { background: #ffffff !important; }
+            .skip-link, button, footer, .modal { display: none !important; }
+        }
     </style>
     <meta name="theme-color" content="#0f172a">
     <meta name="application-name" content="Tic Tac Pro">
