@@ -124,6 +124,19 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
     });
 
+    it('every page links the sitemap and it matches the robots.txt Sitemap line', function() {
+        const sitemapUrl = SITE + 'sitemap.xml';
+        for (const file of allFiles) {
+            const html = read(file);
+            assert.ok(
+                html.includes(`<link rel="sitemap" type="application/xml" title="Sitemap" href="${sitemapUrl}">`),
+                `${file}: sitemap link must point at ${sitemapUrl}`
+            );
+        }
+        assert.ok(read('robots.txt').includes(`Sitemap: ${sitemapUrl}`), 'robots.txt Sitemap line must match the sitemap link');
+        assert.ok(fs.existsSync(path.join(root, 'sitemap.xml')), 'sitemap.xml must exist');
+    });
+
     it('every page carries favicon, manifest, touch icon, description and keywords', function() {
         for (const file of allFiles) {
             const html = read(file);
