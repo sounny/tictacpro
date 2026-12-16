@@ -205,6 +205,37 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.strictEqual(indexData.mainEntity.itemListElement.length, 50, 'index JSON-LD ItemList must list all 50 variants');
     });
 
+    it('every page carries the shared identity, indexing and social metas', function() {
+        const shared = [
+            '<meta name="referrer" content="strict-origin-when-cross-origin">',
+            '<meta name="author" content="Sounny">',
+            '<meta name="color-scheme" content="dark">',
+            '<meta name="robots" content="index, follow">',
+            '<meta name="format-detection" content="telephone=no">',
+            '<meta name="application-name" content="Tic Tac Pro">',
+            '<meta name="apple-mobile-web-app-title" content="Tic Tac Pro">',
+            '<meta name="mobile-web-app-capable" content="yes">',
+            '<meta name="apple-mobile-web-app-capable" content="yes">',
+            '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">',
+            '<meta property="og:site_name" content="Tic Tac Pro">',
+            '<meta property="og:locale" content="en_US">',
+            '<meta property="og:type" content="website">',
+            '<meta name="twitter:card" content="summary_large_image">',
+            '<meta name="twitter:domain" content="sounny.github.io">',
+        ];
+        for (const file of allFiles) {
+            const html = read(file);
+            for (const needle of shared) {
+                assert.ok(html.includes(needle), `${file}: missing ${needle}`);
+            }
+            const canonical = canonicalOf(html);
+            assert.ok(
+                html.includes(`<meta name="twitter:url" content="${canonical}">`),
+                `${file}: twitter:url must equal canonical`
+            );
+        }
+    });
+
     it('manifest.webmanifest is valid and every icon and shortcut it names exists or resolves', function() {
         const manifest = JSON.parse(read('manifest.webmanifest'));
         assert.strictEqual(manifest.name, 'Tic Tac Pro');
