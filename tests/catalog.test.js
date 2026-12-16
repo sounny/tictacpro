@@ -137,6 +137,16 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.ok(fs.existsSync(path.join(root, 'sitemap.xml')), 'sitemap.xml must exist');
     });
 
+    it('every page dns-prefetch set matches its preconnect set', function() {
+        for (const file of allFiles) {
+            const html = read(file);
+            const pre = [...html.matchAll(/rel="preconnect" href="([^"]+)"/g)].map(m => m[1]).sort();
+            const dns = [...html.matchAll(/rel="dns-prefetch" href="([^"]+)"/g)].map(m => m[1]).sort();
+            assert.ok(pre.length > 0, `${file}: at least one preconnect required`);
+            assert.deepStrictEqual(dns, pre, `${file}: dns-prefetch hrefs must match preconnect hrefs`);
+        }
+    });
+
     it('every page carries favicon, manifest, touch icon, description and keywords', function() {
         for (const file of allFiles) {
             const html = read(file);
