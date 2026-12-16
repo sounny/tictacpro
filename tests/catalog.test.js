@@ -54,13 +54,22 @@ describe('Catalog integrity (index, README, sitemap)', function() {
     });
 
     it('every sitemap entry carries a valid lastmod date not in the future', function() {
-        const entries = [...read('sitemap.xml').matchAll(/<url><loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod><\/url>/g)];
+        const entries = [...read('sitemap.xml').matchAll(/<url><loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)];
         assert.strictEqual(entries.length, 51, 'every sitemap <url> must carry a <lastmod>');
         const today = new Date().toISOString().slice(0, 10);
         for (const [, loc, lastmod] of entries) {
             assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(lastmod), `${loc}: lastmod must be YYYY-MM-DD, got ${lastmod}`);
             assert.ok(!Number.isNaN(Date.parse(lastmod)), `${loc}: lastmod must be a real date`);
             assert.ok(lastmod <= today, `${loc}: lastmod ${lastmod} must not be in the future`);
+        }
+    });
+
+    it('every sitemap entry carries changefreq monthly and a priority (root 1.0, games 0.8)', function() {
+        const entries = [...read('sitemap.xml').matchAll(/<url><loc>([^<]+)<\/loc><lastmod>[^<]+<\/lastmod><changefreq>([^<]+)<\/changefreq><priority>([^<]+)<\/priority><\/url>/g)];
+        assert.strictEqual(entries.length, 51, 'every sitemap <url> must carry changefreq and priority after lastmod');
+        for (const [, loc, changefreq, priority] of entries) {
+            assert.strictEqual(changefreq, 'monthly', `${loc}: changefreq must be monthly`);
+            assert.strictEqual(priority, loc === SITE ? '1.0' : '0.8', `${loc}: priority must be ${loc === SITE ? '1.0' : '0.8'}`);
         }
     });
 
