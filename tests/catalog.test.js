@@ -94,3 +94,106 @@ describe('Catalog integrity (index, README, sitemap)', function() {
         assert.strictEqual(suites.length, 50);
     });
 });
+
+describe('Polish consistency (head, accessibility, PWA)', function() {
+    const allFiles = ['index.html', ...gameFiles];
+
+    function canonicalOf(html) {
+        const match = html.match(/<link rel="canonical" href="([^"]+)">/);
+        assert.ok(match, 'page must carry a canonical link');
+        return match[1];
+    }
+
+    it('every page declares lang/dir, charset, viewport and the slate theme colour', function() {
+        for (const file of allFiles) {
+            const html = read(file);
+            assert.ok(html.includes('<html lang="en" dir="ltr">'), `${file}: <html lang="en" dir="ltr"> required`);
+            assert.ok(/<meta charset="[^"]+">/.test(html), `${file}: charset required`);
+            assert.ok(/<meta name="viewport" content="[^"]+"/.test(html), `${file}: viewport required`);
+            assert.ok(html.includes('<meta name="theme-color" content="#0f172a">'), `${file}: theme-color required`);
+        }
+    });
+
+    it('every page canonical matches its og:url and hreflang alternates', function() {
+        for (const file of allFiles) {
+            const html = read(file);
+            const canonical = canonicalOf(html);
+            assert.ok(html.includes(`<meta property="og:url" content="${canonical}">`), `${file}: og:url must equal canonical`);
+            assert.ok(html.includes(`hreflang="en" href="${canonical}"`), `${file}: hreflang="en" must point at canonical`);
+            assert.ok(html.includes(`hreflang="x-default" href="${canonical}"`), `${file}: hreflang="x-default" must point at canonical`);
+        }
+    });
+
+    it('every page carries favicon, manifest, touch icon, description and keywords', function() {
+        for (const file of allFiles) {
+            const html = read(file);
+            assert.ok(html.includes('rel="icon"'), `${file}: favicon required`);
+            assert.ok(html.includes('<link rel="manifest" href="manifest.webmanifest">'), `${file}: manifest link required`);
+            assert.ok(html.includes('rel="apple-touch-icon"'), `${file}: apple-touch-icon required`);
+            assert.ok(/<meta name="description" content="[^"]+"/.test(html), `${file}: meta description required`);
+            assert.ok(/<meta name="keywords" content="[^"]+"/.test(html), `${file}: meta keywords required`);
+        }
+    });
+
+    it('every game page has a working skip link and a noscript notice', function() {
+        for (const file of gameFiles) {
+            const html = read(file);
+            assert.ok(html.includes('href="#main-content"'), `${file}: skip link must target #main-content`);
+            assert.ok(html.includes('id="main-content"'), `${file}: skip-link target #main-content must exist`);
+            assert.ok(html.includes('<noscript'), `${file}: noscript notice required`);
+        }
+        assert.ok(indexHtml.includes('href="#main-content"'), 'index.html: skip link must target #main-content');
+        assert.ok(indexHtml.includes('id="main-content"'), 'index.html: skip-link target must exist');
+    });
+
+    it('every game page style block carries reduced-motion, print, forced-colors, selection and focus-visible rules', function() {
+        for (const file of gameFiles) {
+            const html = read(file);
+            for (const needle of ['prefers-reduced-motion', '@media print', 'forced-colors', '::selection', ':focus-visible']) {
+                assert.ok(html.includes(needle), `${file}: style must include ${needle}`);
+            }
+        }
+        const css = read('style.css');
+        for (const needle of ['prefers-reduced-motion', '@media print', 'forced-colors', '::selection', ':focus-visible']) {
+            assert.ok(css.includes(needle), `style.css (index.html): must include ${needle}`);
+        }
+    });
+
+    it('every static game-page button is type="button" and board/controls groups are labelled', function() {
+        for (const file of gameFiles) {
+            const html = read(file);
+            for (const button of html.match(/<button[^>]*>/g) || []) {
+                assert.ok(button.includes('type="button"'), `${file}: button must be type="button": ${button}`);
+            }
+            assert.ok(html.includes('aria-label="Game board'), `${file}: board group label required`);
+            assert.ok(html.includes('aria-label="Game controls"'), `${file}: controls group label required`);
+        }
+    });
+
+    it('every page JSON-LD parses and its url matches the canonical URL', function() {
+        for (const file of allFiles) {
+            const html = read(file);
+            const scripts = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+            assert.strictEqual(scripts.length, 1, `${file}: exactly one JSON-LD script required`);
+            const data = JSON.parse(scripts[0][1]);
+            assert.strictEqual(data.url, canonicalOf(html), `${file}: JSON-LD url must equal canonical`);
+        }
+        const indexData = JSON.parse([...indexHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+        assert.strictEqual(indexData.mainEntity.itemListElement.length, 50, 'index JSON-LD ItemList must list all 50 variants');
+    });
+
+    it('manifest.webmanifest is valid and every icon and shortcut it names exists or resolves', function() {
+        const manifest = JSON.parse(read('manifest.webmanifest'));
+        assert.strictEqual(manifest.name, 'Tic Tac Pro');
+        for (const icon of manifest.icons) {
+            assert.ok(fs.existsSync(path.join(root, icon.src)), `manifest icon ${icon.src} must exist`);
+        }
+        const shortcutUrls = (manifest.shortcuts || []).map(s => s.url);
+        assert.ok(shortcutUrls.length >= 1, 'manifest must declare at least one shortcut');
+        for (const url of shortcutUrls) {
+            assert.ok(url.startsWith(SITE), `shortcut ${url} must be on the canonical site`);
+            const file = url.slice(SITE.length);
+            assert.ok(gameFiles.includes(file), `shortcut ${url} must name a real game page`);
+        }
+    });
+});
