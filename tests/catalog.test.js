@@ -120,6 +120,7 @@ describe('Catalog integrity (index, README, sitemap)', function() {
         const html = read('404.html');
         assert.ok(html.includes('<title>Page Not Found - Tic Tac Pro</title>'), '404 title required');
         assert.ok(html.includes('<meta name="robots" content="noindex, follow">'), '404 must be noindex');
+        assert.ok(html.includes('<meta name="rating" content="general">'), '404 must carry the shared rating meta');
         assert.ok(html.includes('href="index.html"'), '404 must link back to index.html');
         assert.ok(html.includes('href="style.css"'), '404 must use the shared style.css');
         assert.ok(!read('sitemap.xml').includes('404.html'), '404 must not be in the sitemap');
