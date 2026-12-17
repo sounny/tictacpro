@@ -173,6 +173,8 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             const html = read(file);
             assert.ok(html.includes('rel="icon"'), `${file}: favicon required`);
             assert.ok(html.includes('<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,'), `${file}: scalable SVG favicon with type/sizes required`);
+            assert.ok(html.includes('<link rel="icon" type="image/png" sizes="16x16" href="icon-16.png">'), `${file}: 16px PNG icon required`);
+            assert.ok(html.includes('<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">'), `${file}: 32px PNG icon required`);
             assert.ok(html.includes('<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">'), `${file}: 192px PNG icon required`);
             assert.ok(html.includes('<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">'), `${file}: 512px PNG icon required`);
             assert.ok(html.includes('<link rel="manifest" href="manifest.webmanifest">'), `${file}: manifest link required`);
@@ -308,6 +310,16 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const colours = [...svg.matchAll(/(?:stroke|fill)="(?!none)([^"]+)"/g)].map(m => m[1]);
         assert.ok(colours.length > 0, 'mask-icon.svg must draw the X and O marks');
         assert.deepStrictEqual([...new Set(colours)], ['#000'], 'mask-icon.svg must be a single colour (#000)');
+    });
+
+    it('small PNG favicons exist at exactly 16x16 and 32x32', function() {
+        for (const size of [16, 32]) {
+            const iconPath = path.join(root, `icon-${size}.png`);
+            assert.ok(fs.existsSync(iconPath), `icon-${size}.png must exist`);
+            const png = fs.readFileSync(iconPath);
+            assert.strictEqual(png.readUInt32BE(16), size, `icon-${size}.png must be ${size}px wide`);
+            assert.strictEqual(png.readUInt32BE(20), size, `icon-${size}.png must be ${size}px high`);
+        }
     });
 
     it('every result modal is a labelled dialog that starts hidden', function() {
