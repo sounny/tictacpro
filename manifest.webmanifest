@@ -49,6 +49,7 @@
   "shortcuts": [
     {
       "name": "Tic Tac Classic",
+      "short_name": "Classic",
       "url": "https://sounny.github.io/tictacpro/tic-tac-classic.html",
       "description": "The timeless game of X's and O's",
       "icons": [
@@ -61,6 +62,7 @@
     },
     {
       "name": "Tic Tac Ultimate",
+      "short_name": "Ultimate",
       "url": "https://sounny.github.io/tictacpro/tic-tac-ultimate.html",
       "description": "Win small boards to claim spots on the big board",
       "icons": [
@@ -73,6 +75,7 @@
     },
     {
       "name": "Tic Tac Quantum",
+      "short_name": "Quantum",
       "url": "https://sounny.github.io/tictacpro/tic-tac-quantum.html",
       "description": "Place quantum moves in two squares until collisions collapse them into reality",
       "icons": [

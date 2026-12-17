@@ -392,8 +392,11 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const wide = manifest.screenshots.find(s => s.form_factor === 'wide');
         assert.strictEqual(wide.src, 'og-image.png', 'wide screenshot must be the raster og-image.png (installers do not render SVG screenshots)');
         assert.strictEqual(wide.type, 'image/png', 'wide screenshot type must be image/png');
-        const widePng = fs.readFileSync(path.join(root, wide.src));
-        assert.strictEqual(`${widePng.readUInt32BE(16)}x${widePng.readUInt32BE(20)}`, wide.sizes, 'wide screenshot declared sizes must match the PNG dimensions');
+        for (const shot of manifest.screenshots) {
+            assert.strictEqual(shot.type, 'image/png', `screenshot ${shot.src} type must be image/png`);
+            const png = fs.readFileSync(path.join(root, shot.src));
+            assert.strictEqual(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, shot.sizes, `screenshot ${shot.src} declared sizes must match the PNG dimensions`);
+        }
     });
 
     it('browserconfig.xml names a 150x150 tile logo that exists and the slate tile colour', function() {
@@ -412,7 +415,16 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const manifest = JSON.parse(read('manifest.webmanifest'));
         assert.strictEqual(manifest.name, 'Tic Tac Pro');
         for (const icon of manifest.icons) {
-            assert.ok(fs.existsSync(path.join(root, icon.src)), `manifest icon ${icon.src} must exist`);
+            const iconPath = path.join(root, icon.src);
+            assert.ok(fs.existsSync(iconPath), `manifest icon ${icon.src} must exist`);
+            assert.ok(['any', 'maskable', 'monochrome'].includes(icon.purpose), `manifest icon ${icon.src} purpose must be a valid purpose, got ${icon.purpose}`);
+            if (icon.type === 'image/png') {
+                const png = fs.readFileSync(iconPath);
+                assert.strictEqual(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, icon.sizes, `manifest icon ${icon.src} declared sizes must match the PNG dimensions`);
+            } else {
+                assert.strictEqual(icon.type, 'image/svg+xml', `manifest icon ${icon.src} must be PNG or SVG, got ${icon.type}`);
+                assert.strictEqual(icon.sizes, 'any', `manifest SVG icon ${icon.src} must declare sizes "any"`);
+            }
         }
         const shortcutUrls = (manifest.shortcuts || []).map(s => s.url);
         assert.ok(shortcutUrls.length >= 1, 'manifest must declare at least one shortcut');
@@ -422,6 +434,8 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             assert.ok(gameFiles.includes(file), `shortcut ${url} must name a real game page`);
         }
         for (const shortcut of manifest.shortcuts || []) {
+            assert.ok(shortcut.short_name, `shortcut ${shortcut.name} must declare a short_name for shortcut menus`);
+            assert.ok(shortcut.short_name.length < shortcut.name.length, `shortcut ${shortcut.name} short_name must be shorter than its name`);
             assert.ok(Array.isArray(shortcut.icons) && shortcut.icons.length >= 1, `shortcut ${shortcut.name} must declare at least one icon`);
             for (const icon of shortcut.icons) {
                 const iconPath = path.join(root, icon.src);
