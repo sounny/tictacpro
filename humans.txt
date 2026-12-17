@@ -1,0 +1,10 @@
+/* TEAM */
+Creator: Sounny
+Site: https://sounny.github.io/tictacpro/
+Contact: https://github.com/sounny/tictacpro/issues
+
+/* SITE */
+Last update: 2026-12-17
+Language: English
+Standards: HTML, CSS, JavaScript
+Components: 50 tic tac toe variants in standalone pages, no build step
