@@ -172,6 +172,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         for (const file of allFiles) {
             const html = read(file);
             assert.ok(html.includes('rel="icon"'), `${file}: favicon required`);
+            assert.ok(html.includes('<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,'), `${file}: scalable SVG favicon with type/sizes required`);
             assert.ok(html.includes('<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">'), `${file}: 192px PNG icon required`);
             assert.ok(html.includes('<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">'), `${file}: 512px PNG icon required`);
             assert.ok(html.includes('<link rel="manifest" href="manifest.webmanifest">'), `${file}: manifest link required`);
