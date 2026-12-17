@@ -174,7 +174,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             assert.ok(html.includes('<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">'), `${file}: 192px PNG icon required`);
             assert.ok(html.includes('<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">'), `${file}: 512px PNG icon required`);
             assert.ok(html.includes('<link rel="manifest" href="manifest.webmanifest">'), `${file}: manifest link required`);
-            assert.ok(html.includes('rel="apple-touch-icon"'), `${file}: apple-touch-icon required`);
+            assert.ok(html.includes('<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">'), `${file}: 180x180 apple-touch-icon required`);
             assert.ok(/<meta name="description" content="[^"]+"/.test(html), `${file}: meta description required`);
             assert.ok(/<meta name="keywords" content="[^"]+"/.test(html), `${file}: meta keywords required`);
         }
