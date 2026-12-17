@@ -411,6 +411,20 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.strictEqual(png.readUInt32BE(20), 150, 'tile logo height must be 150');
     });
 
+    it('security.txt is a valid RFC 9116 file with a future Expires and the repo contact', function() {
+        const text = read('security.txt');
+        const field = name => {
+            const m = text.match(new RegExp(`^${name}: (.+)$`, 'm'));
+            assert.ok(m, `security.txt must carry a ${name} field`);
+            return m[1].trim();
+        };
+        assert.strictEqual(field('Contact'), 'https://github.com/sounny/tictacpro/issues');
+        assert.strictEqual(field('Canonical'), SITE + 'security.txt');
+        const expires = Date.parse(field('Expires'));
+        assert.ok(!Number.isNaN(expires), 'security.txt Expires must be a real date');
+        assert.ok(expires > Date.now(), 'security.txt Expires must be in the future');
+    });
+
     it('manifest.webmanifest is valid and every icon and shortcut it names exists or resolves', function() {
         const manifest = JSON.parse(read('manifest.webmanifest'));
         assert.strictEqual(manifest.name, 'Tic Tac Pro');
