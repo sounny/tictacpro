@@ -15,7 +15,7 @@ function stripTags(html) {
 
 // Game pages are every .html file in the repo root except the catalog itself.
 const gameFiles = fs.readdirSync(root)
-    .filter(name => name.endsWith('.html') && name !== 'index.html')
+    .filter(name => name.endsWith('.html') && name !== 'index.html' && name !== '404.html')
     .sort();
 
 const indexHtml = read('index.html');
@@ -113,6 +113,17 @@ describe('Catalog integrity (index, README, sitemap)', function() {
         const suites = fs.readdirSync(path.join(root, 'tests'))
             .filter(name => name.endsWith('.test.js') && name !== 'catalog.test.js');
         assert.strictEqual(suites.length, 50);
+    });
+
+    it('404.html is a branded not-found page that links home and stays out of the sitemap', function() {
+        assert.ok(fs.existsSync(path.join(root, '404.html')), '404.html must exist for GitHub Pages');
+        const html = read('404.html');
+        assert.ok(html.includes('<title>Page Not Found - Tic Tac Pro</title>'), '404 title required');
+        assert.ok(html.includes('<meta name="robots" content="noindex, follow">'), '404 must be noindex');
+        assert.ok(html.includes('href="index.html"'), '404 must link back to index.html');
+        assert.ok(html.includes('href="style.css"'), '404 must use the shared style.css');
+        assert.ok(!read('sitemap.xml').includes('404.html'), '404 must not be in the sitemap');
+        assert.ok(!indexLinks.includes('404.html'), '404 must not be a catalog card');
     });
 });
 
