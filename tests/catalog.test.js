@@ -336,6 +336,22 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
     });
 
+    it('manifest declares display fallback, orientation, no related apps and screenshots that exist', function() {
+        const manifest = JSON.parse(read('manifest.webmanifest'));
+        assert.deepStrictEqual(manifest.display_override, ['standalone', 'minimal-ui']);
+        assert.strictEqual(manifest.display, 'standalone');
+        assert.strictEqual(manifest.orientation, 'any');
+        assert.strictEqual(manifest.prefer_related_applications, false);
+        assert.ok(Array.isArray(manifest.screenshots) && manifest.screenshots.length >= 2, 'manifest must declare screenshots');
+        const factors = manifest.screenshots.map(s => s.form_factor).sort();
+        assert.deepStrictEqual(factors, ['narrow', 'wide']);
+        for (const shot of manifest.screenshots) {
+            assert.ok(fs.existsSync(path.join(root, shot.src)), `screenshot ${shot.src} must exist`);
+            assert.ok(/^\d+x\d+$/.test(shot.sizes), `screenshot ${shot.src} must declare sizes`);
+            assert.ok(shot.label, `screenshot ${shot.src} must carry a label`);
+        }
+    });
+
     it('manifest.webmanifest is valid and every icon and shortcut it names exists or resolves', function() {
         const manifest = JSON.parse(read('manifest.webmanifest'));
         assert.strictEqual(manifest.name, 'Tic Tac Pro');

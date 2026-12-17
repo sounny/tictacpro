@@ -8,9 +8,18 @@
   "start_url": "https://sounny.github.io/tictacpro/",
   "scope": "https://sounny.github.io/tictacpro/",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
-  "categories": ["games", "entertainment"],
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "icon-192.png",
@@ -52,6 +61,22 @@
       "name": "Tic Tac Quantum",
       "url": "https://sounny.github.io/tictacpro/tic-tac-quantum.html",
       "description": "Place quantum moves in two squares until collisions collapse them into reality"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "og-image.svg",
+      "sizes": "1200x630",
+      "type": "image/svg+xml",
+      "form_factor": "wide",
+      "label": "Tic Tac Pro \u2014 50 tic tac toe variants in your browser"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Tic Tac Pro app icon"
     }
   ]
 }
