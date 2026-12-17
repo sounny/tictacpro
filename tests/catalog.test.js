@@ -267,7 +267,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
     });
 
     it('every page social card is complete and matches its title, description and image', function() {
-        const imageUrl = SITE + 'og-image.svg';
+        const imageUrl = SITE + 'og-image.png';
         const imageAlt = 'Tic Tac Pro — 50 tic tac toe variants in your browser';
         for (const file of allFiles) {
             const html = read(file);
@@ -280,7 +280,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
                 `<meta name="twitter:description" content="${description}">`,
                 `<meta property="og:image" content="${imageUrl}">`,
                 `<meta property="og:image:secure_url" content="${imageUrl}">`,
-                '<meta property="og:image:type" content="image/svg+xml">',
+                '<meta property="og:image:type" content="image/png">',
                 '<meta property="og:image:width" content="1200">',
                 '<meta property="og:image:height" content="630">',
                 `<meta property="og:image:alt" content="${imageAlt}">`,
@@ -290,7 +290,11 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
                 assert.ok(html.includes(needle), `${file}: missing ${needle}`);
             }
         }
-        assert.ok(fs.existsSync(path.join(root, 'og-image.svg')), 'og-image.svg must exist');
+        const pngPath = path.join(root, 'og-image.png');
+        assert.ok(fs.existsSync(pngPath), 'og-image.png must exist');
+        const png = fs.readFileSync(pngPath);
+        assert.strictEqual(png.readUInt32BE(16), 1200, 'og-image.png must be 1200px wide');
+        assert.strictEqual(png.readUInt32BE(20), 630, 'og-image.png must be 630px high');
     });
 
     it('mask-icon.svg exists, is a single-colour silhouette and has no background', function() {
