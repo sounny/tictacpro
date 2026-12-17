@@ -232,6 +232,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             '<meta name="color-scheme" content="dark">',
             '<meta name="robots" content="index, follow">',
             '<meta name="format-detection" content="telephone=no">',
+            '<meta name="msapplication-TileColor" content="#0f172a">',
             '<meta name="application-name" content="Tic Tac Pro">',
             '<meta name="apple-mobile-web-app-title" content="Tic Tac Pro">',
             '<meta name="mobile-web-app-capable" content="yes">',
