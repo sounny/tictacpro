@@ -249,6 +249,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             '<meta name="author" content="Sounny">',
             '<meta name="color-scheme" content="dark">',
             '<meta name="robots" content="index, follow">',
+            '<meta name="rating" content="general">',
             '<meta name="format-detection" content="telephone=no">',
             '<meta name="msapplication-TileColor" content="#0f172a">',
             '<meta name="msapplication-config" content="browserconfig.xml">',
