@@ -462,6 +462,12 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.ok(text.includes('Permission to use, copy, modify, and/or distribute this software'), 'LICENSE must carry the ISC permission grant');
         assert.ok(text.includes('THE SOFTWARE IS PROVIDED "AS IS"'), 'LICENSE must carry the ISC warranty disclaimer');
         assert.ok(read('README.md').includes('[LICENSE](LICENSE)'), 'README must link to the LICENSE file');
+        for (const file of [...allFiles, '404.html']) {
+            assert.ok(
+                read(file).includes('<link rel="license" href="LICENSE">'),
+                `${file}: license link to LICENSE required`
+            );
+        }
     });
 
     it('manifest.webmanifest is valid and every icon and shortcut it names exists or resolves', function() {
