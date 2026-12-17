@@ -175,6 +175,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             assert.ok(html.includes('<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">'), `${file}: 512px PNG icon required`);
             assert.ok(html.includes('<link rel="manifest" href="manifest.webmanifest">'), `${file}: manifest link required`);
             assert.ok(html.includes('<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">'), `${file}: 180x180 apple-touch-icon required`);
+            assert.ok(html.includes('<link rel="mask-icon" href="mask-icon.svg" color="#0f172a">'), `${file}: Safari mask-icon required`);
             assert.ok(/<meta name="description" content="[^"]+"/.test(html), `${file}: meta description required`);
             assert.ok(/<meta name="keywords" content="[^"]+"/.test(html), `${file}: meta keywords required`);
         }
@@ -290,6 +291,17 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             }
         }
         assert.ok(fs.existsSync(path.join(root, 'og-image.svg')), 'og-image.svg must exist');
+    });
+
+    it('mask-icon.svg exists, is a single-colour silhouette and has no background', function() {
+        const svgPath = path.join(root, 'mask-icon.svg');
+        assert.ok(fs.existsSync(svgPath), 'mask-icon.svg must exist');
+        const svg = read('mask-icon.svg');
+        assert.ok(svg.includes('viewBox="0 0 64 64"'), 'mask-icon.svg must use the 64x64 viewBox');
+        assert.ok(!/<rect/.test(svg), 'mask-icon.svg must have no background rect (Safari applies the colour)');
+        const colours = [...svg.matchAll(/(?:stroke|fill)="(?!none)([^"]+)"/g)].map(m => m[1]);
+        assert.ok(colours.length > 0, 'mask-icon.svg must draw the X and O marks');
+        assert.deepStrictEqual([...new Set(colours)], ['#000'], 'mask-icon.svg must be a single colour (#000)');
     });
 
     it('every result modal is a labelled dialog that starts hidden', function() {
