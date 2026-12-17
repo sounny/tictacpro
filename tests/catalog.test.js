@@ -376,6 +376,11 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             assert.ok(/^\d+x\d+$/.test(shot.sizes), `screenshot ${shot.src} must declare sizes`);
             assert.ok(shot.label, `screenshot ${shot.src} must carry a label`);
         }
+        const wide = manifest.screenshots.find(s => s.form_factor === 'wide');
+        assert.strictEqual(wide.src, 'og-image.png', 'wide screenshot must be the raster og-image.png (installers do not render SVG screenshots)');
+        assert.strictEqual(wide.type, 'image/png', 'wide screenshot type must be image/png');
+        const widePng = fs.readFileSync(path.join(root, wide.src));
+        assert.strictEqual(`${widePng.readUInt32BE(16)}x${widePng.readUInt32BE(20)}`, wide.sizes, 'wide screenshot declared sizes must match the PNG dimensions');
     });
 
     it('browserconfig.xml names a 150x150 tile logo that exists and the slate tile colour', function() {
