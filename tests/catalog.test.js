@@ -256,6 +256,10 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
                 html.includes(`<meta name="twitter:url" content="${canonical}">`),
                 `${file}: twitter:url must equal canonical`
             );
+            assert.ok(
+                html.includes(`<meta name="msapplication-starturl" content="${canonical}">`),
+                `${file}: msapplication-starturl must equal canonical`
+            );
         }
     });
 
