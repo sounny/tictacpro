@@ -61,6 +61,7 @@ describe('Catalog integrity (index, README, sitemap)', function() {
             assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(lastmod), `${loc}: lastmod must be YYYY-MM-DD, got ${lastmod}`);
             assert.ok(!Number.isNaN(Date.parse(lastmod)), `${loc}: lastmod must be a real date`);
             assert.ok(lastmod <= today, `${loc}: lastmod ${lastmod} must not be in the future`);
+            assert.ok(lastmod >= '2026-12-17', `${loc}: lastmod ${lastmod} is stale — every page last changed 2026-12-17`);
         }
     });
 
