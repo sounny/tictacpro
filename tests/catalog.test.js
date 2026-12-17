@@ -425,6 +425,21 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.ok(expires > Date.now(), 'security.txt Expires must be in the future');
     });
 
+    it('humans.txt credits the creator and every page links it as the author file', function() {
+        assert.ok(fs.existsSync(path.join(root, 'humans.txt')), 'humans.txt must exist');
+        const text = read('humans.txt');
+        assert.ok(text.includes('Creator: Sounny'), 'humans.txt must credit Sounny');
+        assert.ok(text.includes(`Site: ${SITE}`), 'humans.txt Site must be the canonical site root');
+        assert.ok(text.includes('Contact: https://github.com/sounny/tictacpro/issues'), 'humans.txt Contact must be the repo issues URL');
+        assert.ok(text.includes('Language: English'), 'humans.txt must declare the site language');
+        for (const file of allFiles) {
+            assert.ok(
+                read(file).includes('<link rel="author" type="text/plain" href="humans.txt">'),
+                `${file}: author link to humans.txt required`
+            );
+        }
+    });
+
     it('LICENSE matches the package.json license and the README names it', function() {
         const pkg = JSON.parse(read('package.json'));
         assert.strictEqual(pkg.license, 'ISC', 'package.json must declare the ISC license');
