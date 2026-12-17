@@ -334,6 +334,29 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
     });
 
+    it('favicon.ico is a valid multi-size ICO built from the 16 and 32 PNG favicons', function() {
+        const icoPath = path.join(root, 'favicon.ico');
+        assert.ok(fs.existsSync(icoPath), 'favicon.ico must exist at the site root (browsers request it by default)');
+        const ico = fs.readFileSync(icoPath);
+        assert.strictEqual(ico.readUInt16LE(0), 0, 'favicon.ico reserved field must be 0');
+        assert.strictEqual(ico.readUInt16LE(2), 1, 'favicon.ico type must be 1 (icon)');
+        assert.strictEqual(ico.readUInt16LE(4), 2, 'favicon.ico must contain exactly 2 images');
+        const sizes = [];
+        for (let i = 0; i < 2; i++) {
+            const entry = 6 + i * 16;
+            const size = ico[entry] || 256;
+            sizes.push(size);
+            const bytes = ico.readUInt32LE(entry + 8);
+            const offset = ico.readUInt32LE(entry + 12);
+            const png = ico.subarray(offset, offset + bytes);
+            assert.strictEqual(png.toString('latin1', 1, 4), 'PNG', `favicon.ico ${size}px entry must embed a PNG`);
+            assert.strictEqual(png.readUInt32BE(16), size, `favicon.ico ${size}px entry PNG must be ${size}px wide`);
+            assert.strictEqual(png.readUInt32BE(20), size, `favicon.ico ${size}px entry PNG must be ${size}px high`);
+            assert.ok(png.equals(fs.readFileSync(path.join(root, `icon-${size}.png`))), `favicon.ico ${size}px entry must match icon-${size}.png`);
+        }
+        assert.deepStrictEqual(sizes, [16, 32], 'favicon.ico must carry the 16px and 32px sizes');
+    });
+
     it('every result modal is a labelled dialog that starts hidden', function() {
         let modalPages = 0;
         for (const file of gameFiles) {
