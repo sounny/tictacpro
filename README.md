@@ -172,5 +172,9 @@ Here are the 50 Tic Tac Toe variations currently available, in the same order as
 
 While this project was primarily developed by an AI assistant, ideas and contributions for new game modes or improvements are conceptually welcome. (Standard contribution guidelines would typically follow here if it were a human-managed public project).
 
+## License
+
+This project is licensed under the ISC License — see the [LICENSE](LICENSE) file for details.
+
 ---
 Enjoy playing!
