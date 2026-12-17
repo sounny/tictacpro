@@ -233,6 +233,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             '<meta name="robots" content="index, follow">',
             '<meta name="format-detection" content="telephone=no">',
             '<meta name="msapplication-TileColor" content="#0f172a">',
+            '<meta name="msapplication-config" content="browserconfig.xml">',
             '<meta name="application-name" content="Tic Tac Pro">',
             '<meta name="apple-mobile-web-app-title" content="Tic Tac Pro">',
             '<meta name="mobile-web-app-capable" content="yes">',
@@ -351,6 +352,18 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             assert.ok(/^\d+x\d+$/.test(shot.sizes), `screenshot ${shot.src} must declare sizes`);
             assert.ok(shot.label, `screenshot ${shot.src} must carry a label`);
         }
+    });
+
+    it('browserconfig.xml names a 150x150 tile logo that exists and the slate tile colour', function() {
+        const xml = read('browserconfig.xml');
+        assert.ok(xml.includes('<TileColor>#0f172a</TileColor>'), 'browserconfig TileColor must match theme-color');
+        const logo = xml.match(/<square150x150logo src="([^"]+)"\/>/);
+        assert.ok(logo, 'browserconfig must declare a square150x150logo');
+        const logoPath = path.join(root, logo[1]);
+        assert.ok(fs.existsSync(logoPath), `tile logo ${logo[1]} must exist`);
+        const png = fs.readFileSync(logoPath);
+        assert.strictEqual(png.readUInt32BE(16), 150, 'tile logo width must be 150');
+        assert.strictEqual(png.readUInt32BE(20), 150, 'tile logo height must be 150');
     });
 
     it('manifest.webmanifest is valid and every icon and shortcut it names exists or resolves', function() {
