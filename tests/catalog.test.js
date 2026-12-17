@@ -425,6 +425,18 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.ok(expires > Date.now(), 'security.txt Expires must be in the future');
     });
 
+    it('LICENSE matches the package.json license and the README names it', function() {
+        const pkg = JSON.parse(read('package.json'));
+        assert.strictEqual(pkg.license, 'ISC', 'package.json must declare the ISC license');
+        assert.ok(fs.existsSync(path.join(root, 'LICENSE')), 'LICENSE file must exist');
+        const text = read('LICENSE');
+        assert.ok(text.startsWith('ISC License'), 'LICENSE must be the ISC License text');
+        assert.ok(text.includes('Copyright (c) 2025-2026 Sounny'), 'LICENSE must carry the Sounny copyright line');
+        assert.ok(text.includes('Permission to use, copy, modify, and/or distribute this software'), 'LICENSE must carry the ISC permission grant');
+        assert.ok(text.includes('THE SOFTWARE IS PROVIDED "AS IS"'), 'LICENSE must carry the ISC warranty disclaimer');
+        assert.ok(read('README.md').includes('[LICENSE](LICENSE)'), 'README must link to the LICENSE file');
+    });
+
     it('manifest.webmanifest is valid and every icon and shortcut it names exists or resolves', function() {
         const manifest = JSON.parse(read('manifest.webmanifest'));
         assert.strictEqual(manifest.name, 'Tic Tac Pro');
