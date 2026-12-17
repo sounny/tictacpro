@@ -421,5 +421,15 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             const file = url.slice(SITE.length);
             assert.ok(gameFiles.includes(file), `shortcut ${url} must name a real game page`);
         }
+        for (const shortcut of manifest.shortcuts || []) {
+            assert.ok(Array.isArray(shortcut.icons) && shortcut.icons.length >= 1, `shortcut ${shortcut.name} must declare at least one icon`);
+            for (const icon of shortcut.icons) {
+                const iconPath = path.join(root, icon.src);
+                assert.ok(fs.existsSync(iconPath), `shortcut ${shortcut.name} icon ${icon.src} must exist`);
+                assert.strictEqual(icon.type, 'image/png', `shortcut ${shortcut.name} icon ${icon.src} must be image/png`);
+                const png = fs.readFileSync(iconPath);
+                assert.strictEqual(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, icon.sizes, `shortcut ${shortcut.name} icon ${icon.src} declared sizes must match the PNG dimensions`);
+            }
+        }
     });
 });

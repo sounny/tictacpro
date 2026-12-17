@@ -50,17 +50,38 @@
     {
       "name": "Tic Tac Classic",
       "url": "https://sounny.github.io/tictacpro/tic-tac-classic.html",
-      "description": "The timeless game of X's and O's"
+      "description": "The timeless game of X's and O's",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     },
     {
       "name": "Tic Tac Ultimate",
       "url": "https://sounny.github.io/tictacpro/tic-tac-ultimate.html",
-      "description": "Win small boards to claim spots on the big board"
+      "description": "Win small boards to claim spots on the big board",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     },
     {
       "name": "Tic Tac Quantum",
       "url": "https://sounny.github.io/tictacpro/tic-tac-quantum.html",
-      "description": "Place quantum moves in two squares until collisions collapse them into reality"
+      "description": "Place quantum moves in two squares until collisions collapse them into reality",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ],
   "screenshots": [
