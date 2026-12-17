@@ -184,6 +184,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             const html = read(file);
             assert.ok(html.includes('rel="icon"'), `${file}: favicon required`);
             assert.ok(html.includes('<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,'), `${file}: scalable SVG favicon with type/sizes required`);
+            assert.ok(html.includes('<link rel="shortcut icon" href="favicon.ico">'), `${file}: shortcut icon link to favicon.ico required`);
             assert.ok(html.includes('<link rel="icon" type="image/png" sizes="16x16" href="icon-16.png">'), `${file}: 16px PNG icon required`);
             assert.ok(html.includes('<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">'), `${file}: 32px PNG icon required`);
             assert.ok(html.includes('<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">'), `${file}: 192px PNG icon required`);
@@ -355,6 +356,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             assert.ok(png.equals(fs.readFileSync(path.join(root, `icon-${size}.png`))), `favicon.ico ${size}px entry must match icon-${size}.png`);
         }
         assert.deepStrictEqual(sizes, [16, 32], 'favicon.ico must carry the 16px and 32px sizes');
+        assert.ok(read('404.html').includes('<link rel="shortcut icon" href="favicon.ico">'), '404.html: shortcut icon link to favicon.ico required');
     });
 
     it('every result modal is a labelled dialog that starts hidden', function() {
