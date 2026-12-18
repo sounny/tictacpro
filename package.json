@@ -1,8 +1,7 @@
 {
-  "name": "app",
+  "name": "tictacpro",
   "version": "1.0.0",
   "description": "Welcome to Tic Tac Pro, a collection of classic and innovative Tic Tac Toe game variations!",
-  "main": "index.js",
   "scripts": {
     "test": "mocha tests/*.test.js"
   },
@@ -10,14 +9,20 @@
     "type": "git",
     "url": "git+https://github.com/sounny/tictacpro.git"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "tic tac toe",
+    "tic tac toe variants",
+    "browser game",
+    "online game",
+    "Tic Tac Pro"
+  ],
+  "author": "Sounny",
   "license": "ISC",
   "type": "commonjs",
   "bugs": {
     "url": "https://github.com/sounny/tictacpro/issues"
   },
-  "homepage": "https://github.com/sounny/tictacpro#readme",
+  "homepage": "https://sounny.github.io/tictacpro/",
   "devDependencies": {
     "canvas": "^3.2.3",
     "jsdom": "^29.1.1",
