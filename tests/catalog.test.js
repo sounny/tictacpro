@@ -854,6 +854,67 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.strictEqual(descriptions.size, 52, 'all 52 pages must carry distinct meta descriptions');
     });
 
+    it('every page title, H1 and keywords are unique across all 52 pages', function() {
+        // Only meta descriptions were guarded for uniqueness; a copied
+        // page that kept its donor's title, H1 or keywords would blur
+        // two variants in search results and screen-reader outlines
+        // while passing every other guard.
+        const seen = { title: new Map(), h1: new Map(), keywords: new Map() };
+        for (const file of [...allFiles, '404.html']) {
+            const html = read(file);
+            const values = {
+                title: stripTags(html.match(/<title>([\s\S]*?)<\/title>/)[1]),
+                h1: stripTags(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1]),
+                keywords: html.match(/<meta name="keywords" content="([^"]+)"/)[1],
+            };
+            for (const [field, value] of Object.entries(values)) {
+                assert.ok(!seen[field].has(value), `${file}: ${field} "${value}" duplicates ${seen[field].get(value)}`);
+                seen[field].set(value, file);
+            }
+        }
+        for (const field of Object.keys(seen)) {
+            assert.strictEqual(seen[field].size, 52, `all 52 pages must carry distinct ${field} values`);
+        }
+    });
+
+    it('AGENTS_IDEAS.md Existing list names every variant exactly once, by its title or catalog name', function() {
+        // AGENTS_IDEAS.md is the agents' variant backlog/reference and
+        // was never guarded against the collection: a new variant added
+        // without moving it to Existing (or a rename on only one side)
+        // would leave the reference list silently incomplete. Each entry
+        // must match a game's page <title> or its index card heading —
+        // Decay's title is "Tic-Tac-Toe: Decay" while its catalog and
+        // Existing name is "Tic Tac Decay", so either source counts.
+        const ideas = read('AGENTS_IDEAS.md');
+        const existingSection = ideas.split('### Existing Variants (Reference)')[1];
+        assert.ok(existingSection, 'AGENTS_IDEAS.md must carry an Existing Variants section');
+        const entries = existingSection.split(/\r?\n/)
+            .filter(line => line.trim().startsWith('*'))
+            .map(line => line.replace(/^\s*\*\s*/, '').trim())
+            .filter(Boolean);
+        assert.strictEqual(entries.length, 50, 'Existing list must name exactly 50 variants');
+        assert.strictEqual(new Set(entries).size, 50, 'Existing list entries must be unique');
+        const cards = indexHtml.split('<div class="game-card">').slice(1);
+        const cardNameByFile = new Map(cards.map(card => [
+            card.match(/<a href="([^"]+\.html)"/)[1],
+            stripTags(card.match(/<h2>([\s\S]*?)<\/h2>/)[1]),
+        ]));
+        for (const file of gameFiles) {
+            const title = stripTags(read(file).match(/<title>([\s\S]*?)<\/title>/)[1]);
+            assert.ok(
+                entries.includes(title) || entries.includes(cardNameByFile.get(file)),
+                `${file}: neither its title "${title}" nor its catalog name "${cardNameByFile.get(file)}" appears in the AGENTS_IDEAS.md Existing list`
+            );
+        }
+        const knownNames = new Set(gameFiles.flatMap(file => [
+            stripTags(read(file).match(/<title>([\s\S]*?)<\/title>/)[1]),
+            cardNameByFile.get(file),
+        ]));
+        for (const entry of entries) {
+            assert.ok(knownNames.has(entry), `AGENTS_IDEAS.md Existing entry "${entry}" must name a real variant`);
+        }
+    });
+
     it('manifest.webmanifest is valid and every icon and shortcut it names exists or resolves', function() {
         const manifest = JSON.parse(read('manifest.webmanifest'));
         assert.strictEqual(manifest.name, 'Tic Tac Pro');
