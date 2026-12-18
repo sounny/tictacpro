@@ -1117,4 +1117,37 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             }
         }
     });
+
+    it('every manifest shortcut name and description matches its game page title and index card', function() {
+        // Shortcut names/descriptions were copied from the catalog when
+        // the manifest gained shortcuts, but no guard covered them: the
+        // Classic and Ultimate descriptions had already drifted to a
+        // truncated first sentence of their card descriptions, so an
+        // installed app's shortcut menu described two games differently
+        // from the site itself. Each shortcut's name must equal its
+        // linked page's <title>, its description must equal that game's
+        // index card description exactly, and its short_name must be
+        // the name's final word (Classic / Ultimate / Quantum).
+        const manifest = JSON.parse(read('manifest.webmanifest'));
+        assert.strictEqual(manifest.shortcuts.length, 3, 'manifest must declare exactly 3 shortcuts');
+        const cards = indexHtml.split('<div class="game-card">').slice(1);
+        const cardByFile = new Map(cards.map(card => [
+            card.match(/<a href="([^"]+\.html)"/)[1],
+            {
+                name: stripTags(card.match(/<h2>([\s\S]*?)<\/h2>/)[1]),
+                description: stripTags(card.match(/<p>([\s\S]*?)<\/p>/)[1]),
+            },
+        ]));
+        for (const shortcut of manifest.shortcuts) {
+            assert.ok(shortcut.url.startsWith(SITE), `shortcut ${shortcut.name}: url must be on the canonical site`);
+            const file = shortcut.url.slice(SITE.length);
+            const card = cardByFile.get(file);
+            assert.ok(card, `shortcut ${shortcut.name}: url must name an index card game (${file})`);
+            const title = stripTags(read(file).match(/<title>([\s\S]*?)<\/title>/)[1]);
+            assert.strictEqual(shortcut.name, title, `shortcut for ${file}: name must equal the page title`);
+            assert.strictEqual(shortcut.name, card.name, `shortcut for ${file}: name must equal its index card heading`);
+            assert.strictEqual(shortcut.description, card.description, `shortcut for ${file}: description must equal its index card description exactly`);
+            assert.strictEqual(shortcut.short_name, shortcut.name.split(' ').pop(), `shortcut for ${file}: short_name must be the final word of its name`);
+        }
+    });
 });
