@@ -623,6 +623,30 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.ok(!('main' in pkg) || fs.existsSync(path.join(root, pkg.main)), 'package.json main, if declared, must point at a file that exists');
     });
 
+    it('every local href/src in every HTML page resolves to a file that exists', function() {
+        // Broken-link checks were previously run by hand each polish run;
+        // this guard makes them permanent, covering the 404 page too (it is
+        // not part of allFiles). Remote, data:, mailto: and in-page fragment
+        // references are not local files and are skipped.
+        for (const file of [...allFiles, '404.html']) {
+            const html = read(file);
+            const refs = [...html.matchAll(/(?:href|src)="([^"]+)"/g)].map(m => m[1]);
+            assert.ok(refs.length > 0, `${file}: at least one href/src expected`);
+            let localCount = 0;
+            for (const ref of refs) {
+                if (/^(?:https?:|data:|mailto:|#)/.test(ref)) continue;
+                const target = ref.split('#')[0].split('?')[0];
+                if (!target) continue;
+                localCount += 1;
+                assert.ok(
+                    fs.existsSync(path.join(root, target)),
+                    `${file}: local reference ${ref} must resolve to an existing file`
+                );
+            }
+            assert.ok(localCount > 0, `${file}: at least one local href/src expected`);
+        }
+    });
+
     it('manifest.webmanifest is valid and every icon and shortcut it names exists or resolves', function() {
         const manifest = JSON.parse(read('manifest.webmanifest'));
         assert.strictEqual(manifest.name, 'Tic Tac Pro');
