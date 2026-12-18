@@ -703,6 +703,43 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
     });
 
+    it('every game page loads Tailwind and Inter exactly once, after its preconnects, and index/404 load only style.css', function() {
+        // Resource loading was standardised by the Inter-font polish run
+        // (every game page loads Inter, not just Decay) but never guarded;
+        // a dropped Tailwind script or font link would silently unstyle a
+        // page, and a duplicate would double-load it.
+        const tailwindScript = '<script src="https://cdn.tailwindcss.com"></script>';
+        const interLink = '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">';
+        for (const file of gameFiles) {
+            const html = read(file);
+            assert.strictEqual(html.split(tailwindScript).length - 1, 1, `${file}: exactly one Tailwind CDN script required`);
+            assert.strictEqual(html.split(interLink).length - 1, 1, `${file}: exactly one Inter stylesheet (400;500;600;700) required`);
+            const order = [
+                'rel="preconnect" href="https://cdn.tailwindcss.com"',
+                'rel="preconnect" href="https://fonts.googleapis.com"',
+                'rel="preconnect" href="https://fonts.gstatic.com"',
+                tailwindScript,
+                interLink,
+            ].map(needle => html.indexOf(needle));
+            assert.ok(order.every(pos => pos >= 0), `${file}: all preconnects, Tailwind and Inter must be present`);
+            assert.deepStrictEqual(order, [...order].sort((a, b) => a - b), `${file}: preconnects must come before Tailwind, and Tailwind before Inter`);
+            assert.ok(html.includes('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'), `${file}: fonts.gstatic.com preconnect must carry crossorigin (font files are CORS-fetched)`);
+            assert.ok(!html.includes('href="style.css"'), `${file}: game pages must not load style.css (it belongs to index/404)`);
+        }
+        for (const file of ['index.html', '404.html']) {
+            const html = read(file);
+            assert.strictEqual(html.split('<link rel="stylesheet" href="style.css">').length - 1, 1, `${file}: exactly one style.css stylesheet required`);
+            assert.ok(!html.includes('cdn.tailwindcss.com"></script>'), `${file}: must not load the Tailwind CDN script`);
+            assert.ok(!html.includes('css2?family=Inter'), `${file}: must not load Inter directly (style.css imports it)`);
+        }
+        // style.css imports Inter with the extra 300 weight its own
+        // font-weight: 300 rule uses — game pages have no 300 rule.
+        assert.ok(
+            read('style.css').includes("@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');"),
+            'style.css must import Inter (300;400;500;600;700) for index/404'
+        );
+    });
+
     it('manifest.webmanifest is valid and every icon and shortcut it names exists or resolves', function() {
         const manifest = JSON.parse(read('manifest.webmanifest'));
         assert.strictEqual(manifest.name, 'Tic Tac Pro');
