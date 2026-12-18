@@ -823,6 +823,37 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.strictEqual(blankLinks, 4, 'exactly 4 target="_blank" links exist (Sounny + Contribute footers on index and 404)');
     });
 
+    it('every page has exactly one title/html/head/body, a unique meta description, and no empty link or button', function() {
+        // Document structure and accessible names were never guarded: a
+        // second <title> or <body>, a duplicated meta description (which
+        // would blur two variants in search results), or a link/button
+        // with no text and no aria-label (invisible to screen readers)
+        // would pass every existing guard silently. Static source only —
+        // cells and other runtime elements are created by script.
+        const descriptions = new Map();
+        for (const file of [...allFiles, '404.html']) {
+            const html = read(file);
+            for (const tag of ['title', 'html', 'head', 'body']) {
+                const opens = (html.match(new RegExp(`<${tag}[\\s>]`, 'g')) || []).length;
+                const closes = (html.match(new RegExp(`</${tag}>`, 'g')) || []).length;
+                assert.strictEqual(opens, 1, `${file}: exactly one <${tag}> required, found ${opens}`);
+                assert.strictEqual(closes, 1, `${file}: exactly one </${tag}> required, found ${closes}`);
+            }
+            const description = html.match(/<meta name="description" content="([^"]+)"/);
+            assert.ok(description, `${file}: meta description required`);
+            assert.ok(!descriptions.has(description[1]), `${file}: meta description duplicates ${descriptions.get(description[1])}`);
+            descriptions.set(description[1], file);
+            for (const match of html.matchAll(/<a\s([^>]*)>([\s\S]*?)<\/a>/g)) {
+                assert.ok(/(?:^|\s)href="[^"]+"/.test(match[1]), `${file}: every link must carry an href: <a ${match[1]}>`);
+                assert.ok(stripTags(match[2]).length > 0 || /aria-label="[^"]+"/.test(match[1]), `${file}: link must have visible text or an aria-label: <a ${match[1]}>`);
+            }
+            for (const match of html.matchAll(/<button\s([^>]*)>([\s\S]*?)<\/button>/g)) {
+                assert.ok(stripTags(match[2]).length > 0 || /aria-label="[^"]+"/.test(match[1]), `${file}: button must have visible text or an aria-label: <button ${match[1]}>`);
+            }
+        }
+        assert.strictEqual(descriptions.size, 52, 'all 52 pages must carry distinct meta descriptions');
+    });
+
     it('manifest.webmanifest is valid and every icon and shortcut it names exists or resolves', function() {
         const manifest = JSON.parse(read('manifest.webmanifest'));
         assert.strictEqual(manifest.name, 'Tic Tac Pro');
