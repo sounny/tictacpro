@@ -789,6 +789,40 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.deepStrictEqual([...seen].sort(), gameFiles, 'index cards must cover every game exactly once');
     });
 
+    it('every page starts with the HTML5 doctype, declares UTF-8 and the exact viewport, and every target=_blank link is rel-hardened', function() {
+        // The head guards above check only that a charset and a viewport
+        // meta exist, not their values, and no guard covered the doctype
+        // or the external footer links: a charset drift (e.g. to a legacy
+        // encoding), a viewport change (e.g. maximum-scale, which blocks
+        // pinch-zoom and hurts accessibility), a missing doctype
+        // (quirks mode) or a target="_blank" link without
+        // rel="noopener noreferrer" (reverse tabnabbing) would pass
+        // silently. The only http:// references allowed are the SVG XML
+        // namespace and the URL-encoded favicon data URI, never a
+        // fetched resource.
+        let blankLinks = 0;
+        for (const file of [...allFiles, '404.html']) {
+            const html = read(file);
+            assert.ok(html.startsWith('<!DOCTYPE html>'), `${file}: must start with the HTML5 doctype`);
+            assert.ok(html.includes('<meta charset="UTF-8">'), `${file}: charset must be exactly UTF-8`);
+            assert.ok(
+                html.includes('<meta name="viewport" content="width=device-width, initial-scale=1.0">'),
+                `${file}: viewport must be exactly width=device-width, initial-scale=1.0 (no zoom-blocking directives)`
+            );
+            for (const tag of html.match(/<a [^>]*>/g) || []) {
+                if (tag.includes('target="_blank"')) {
+                    blankLinks += 1;
+                    assert.ok(tag.includes('rel="noopener noreferrer"'), `${file}: target="_blank" link must carry rel="noopener noreferrer": ${tag}`);
+                    assert.ok(/href="https:\/\//.test(tag), `${file}: target="_blank" link must be HTTPS: ${tag}`);
+                }
+            }
+            const insecure = [...html.matchAll(/http:\/\/[^\s"']+/g)].map(m => m[0])
+                .filter(url => url !== 'http://www.w3.org/2000/svg' && !url.startsWith('http://www.w3.org/2000/svg\''));
+            assert.deepStrictEqual(insecure, [], `${file}: insecure http:// references must be only the SVG namespace: ${insecure.join(', ')}`);
+        }
+        assert.strictEqual(blankLinks, 4, 'exactly 4 target="_blank" links exist (Sounny + Contribute footers on index and 404)');
+    });
+
     it('manifest.webmanifest is valid and every icon and shortcut it names exists or resolves', function() {
         const manifest = JSON.parse(read('manifest.webmanifest'));
         assert.strictEqual(manifest.name, 'Tic Tac Pro');
