@@ -1167,6 +1167,36 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
     });
 
+    it('every page carries each singleton head element exactly once (404.html has no canonical by design)', function() {
+        // Singleton head elements were only checked for presence (or a
+        // first match), never for duplication: a page template copied
+        // with its head pasted twice would carry two canonicals, two
+        // descriptions or two viewports, and browsers/crawlers would
+        // pick one unpredictably while every presence guard still
+        // passed. 404.html is the one intentional exception for the
+        // canonical link only (a noindex error page must not declare
+        // one, guarded above); every other singleton applies to it too.
+        const singletons = [
+            ['<meta charset=', 'charset'],
+            ['<meta name="viewport"', 'viewport meta'],
+            ['<meta name="description"', 'description meta'],
+            ['<meta name="theme-color"', 'theme-color meta'],
+            ['<link rel="manifest"', 'manifest link'],
+            ['<link rel="canonical"', 'canonical link'],
+        ];
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            for (const [needle, label] of singletons) {
+                const count = html.split(needle).length - 1;
+                const expected = (file === '404.html' && label === 'canonical link') ? 0 : 1;
+                assert.strictEqual(count, expected, `${file}: exactly ${expected} ${label} required, found ${count}`);
+            }
+            const metaNames = [...html.matchAll(/<meta (?:name|property)="([^"]+)"/g)].map(m => m[1]);
+            const duplicates = [...new Set(metaNames.filter((name, i) => metaNames.indexOf(name) !== i))];
+            assert.deepStrictEqual(duplicates, [], `${file}: duplicate meta name/property values: ${duplicates.join(', ')}`);
+        }
+    });
+
     it('every aria reference resolves, no page uses a positive tabindex, and every image carries alt text', function() {
         // Accessibility references must point at real elements: a
         // dangling aria-labelledby/describedby/controls/owns id leaves
