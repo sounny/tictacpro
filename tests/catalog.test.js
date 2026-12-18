@@ -551,6 +551,12 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.ok(expires > Date.now(), 'security.txt Expires must be in the future');
     });
 
+    it('.well-known/security.txt exists and is identical to the root security.txt', function() {
+        const wellKnownPath = path.join(root, '.well-known', 'security.txt');
+        assert.ok(fs.existsSync(wellKnownPath), '.well-known/security.txt must exist at the standard RFC 9116 location (servable now that .nojekyll disables Jekyll)');
+        assert.strictEqual(fs.readFileSync(wellKnownPath, 'utf8'), read('security.txt'), '.well-known/security.txt must be identical to the root security.txt (its Canonical field points at the root copy)');
+    });
+
     it('.nojekyll exists so GitHub Pages serves the static site without Jekyll processing', function() {
         assert.ok(fs.existsSync(path.join(root, '.nojekyll')), '.nojekyll must exist at the site root (Jekyll would drop dotfolders such as .well-known and process static files)');
     });
