@@ -756,6 +756,39 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
     });
 
+    it('every index card heading, Play link and description matches the linked game page meta description', function() {
+        // The index cards were never guarded against the game pages they
+        // link to: a renamed variant, a reworded card or an edited meta
+        // description on either side would silently split the catalog's
+        // name and blurb for a game from the page's own. Each card's
+        // heading is the game's catalog name (Decay's page <title> is
+        // "Tic-Tac-Toe: Decay", so the card name — not the title — is the
+        // source here), its Play link text is "Play <name>", and the
+        // linked page's meta description is exactly
+        // "<name> — <card description> Play free in Tic Tac Pro."
+        // (meta descriptions encode apostrophes as &#x27;).
+        const cards = indexHtml.split('<div class="game-card">').slice(1);
+        assert.strictEqual(cards.length, 50, 'index must carry exactly 50 game cards');
+        const seen = [];
+        for (const card of cards) {
+            const heading = stripTags(card.match(/<h2>([\s\S]*?)<\/h2>/)[1]);
+            const link = card.match(/<a href="([^"]+\.html)"[^>]*>([\s\S]*?)<\/a>/);
+            assert.ok(link, `card "${heading}" must carry a Play link`);
+            const [file, linkText] = [link[1], stripTags(link[2])];
+            seen.push(file);
+            assert.strictEqual(linkText, `Play ${heading}`, `${file}: Play link text must be "Play ${heading}"`);
+            const description = stripTags(card.match(/<p>([\s\S]*?)<\/p>/)[1]);
+            assert.ok(description.length > 0, `${file}: card description must not be empty`);
+            const meta = read(file).match(/<meta name="description" content="([^"]+)"/)[1].replace(/&#x27;/g, "'");
+            assert.strictEqual(
+                meta,
+                `${heading} — ${description} Play free in Tic Tac Pro.`,
+                `${file}: meta description must be built from its index card heading and description`
+            );
+        }
+        assert.deepStrictEqual([...seen].sort(), gameFiles, 'index cards must cover every game exactly once');
+    });
+
     it('manifest.webmanifest is valid and every icon and shortcut it names exists or resolves', function() {
         const manifest = JSON.parse(read('manifest.webmanifest'));
         assert.strictEqual(manifest.name, 'Tic Tac Pro');
