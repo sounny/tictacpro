@@ -1022,6 +1022,40 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
     });
 
+    it('every game page mode selection matches its Change Mode control and its footer Return to Menu link', function() {
+        // No catalog guard covered the exit controls: the earlier
+        // link-back test only checked that *some* index.html link
+        // exists, and the mode/group guards never checked the button
+        // that returns to the mode picker. A page that lost its
+        // Change Mode button would trap players in the chosen mode,
+        // and a renamed or duplicated Return link would break the
+        // consistent footer navigation. The 47 pages with a
+        // #modeSelection region each carry exactly one "Change Mode"
+        // button; the 3 without one (Eclipse, Trivia, 3D Pro) carry
+        // none. Every game page carries exactly one footer link to
+        // index.html whose text is exactly "Return to Menu".
+        assert.strictEqual(gameFiles.length, 50);
+        let withMode = 0;
+        for (const file of gameFiles) {
+            const html = read(file);
+            const buttons = [...html.matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g)]
+                .map(m => m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+            const changeMode = buttons.filter(text => text === 'Change Mode');
+            if (html.includes('id="modeSelection"')) {
+                withMode += 1;
+                assert.strictEqual(changeMode.length, 1, `${file}: page with #modeSelection must have exactly one Change Mode button, got ${JSON.stringify(buttons)}`);
+            } else {
+                assert.strictEqual(changeMode.length, 0, `${file}: page without #modeSelection must have no Change Mode button`);
+            }
+            const returnLinks = [...html.matchAll(/<a[^>]*href="index\.html"[^>]*>([\s\S]*?)<\/a>/g)]
+                .map(m => m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+            assert.deepStrictEqual(returnLinks, ['Return to Menu'], `${file}: exactly one Return to Menu link to index.html required, got ${JSON.stringify(returnLinks)}`);
+            const footer = html.match(/<footer[\s\S]*?<\/footer>/);
+            assert.ok(footer && footer[0].includes('href="index.html"'), `${file}: the Return to Menu link must live inside the footer`);
+        }
+        assert.strictEqual(withMode, 47, `expected 47 pages with #modeSelection, got ${withMode}`);
+    });
+
     it('manifest.webmanifest is valid and every icon and shortcut it names exists or resolves', function() {
         const manifest = JSON.parse(read('manifest.webmanifest'));
         assert.strictEqual(manifest.name, 'Tic Tac Pro');
