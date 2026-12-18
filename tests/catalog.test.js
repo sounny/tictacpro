@@ -551,6 +551,10 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.ok(expires > Date.now(), 'security.txt Expires must be in the future');
     });
 
+    it('.nojekyll exists so GitHub Pages serves the static site without Jekyll processing', function() {
+        assert.ok(fs.existsSync(path.join(root, '.nojekyll')), '.nojekyll must exist at the site root (Jekyll would drop dotfolders such as .well-known and process static files)');
+    });
+
     it('humans.txt credits the creator and every page links it as the author file', function() {
         assert.ok(fs.existsSync(path.join(root, 'humans.txt')), 'humans.txt must exist');
         const text = read('humans.txt');
