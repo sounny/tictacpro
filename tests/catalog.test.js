@@ -789,6 +789,32 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.deepStrictEqual([...seen].sort(), gameFiles, 'index cards must cover every game exactly once');
     });
 
+    it('every index card has exactly one decorative SVG hidden from assistive tech, one heading, one description and one Play link', function() {
+        // The index-card accessibility polish hid every card icon from
+        // assistive tech (each card already has a heading, description
+        // and a labelled Play link), but no guard covered the card
+        // structure itself: a new card added without aria-hidden, or a
+        // card losing its heading/description/Play link, would pass
+        // every existing guard silently.
+        const cards = indexHtml.split('<div class="game-card">').slice(1);
+        assert.strictEqual(cards.length, 50, 'index must carry exactly 50 game cards');
+        for (const rawCard of cards) {
+            // The last card's split segment runs into the page footer,
+            // so scope every count to the part before its Play link.
+            const card = rawCard.split(/<a href="[^"]+\.html" class="play-button">/)[0];
+            const heading = stripTags(card.match(/<h2>([\s\S]*?)<\/h2>/)[1]);
+            const svgs = card.match(/<svg[^>]*>/g) || [];
+            assert.strictEqual(svgs.length, 1, `card "${heading}": exactly one preview SVG required`);
+            assert.ok(svgs[0].includes('aria-hidden="true"'), `card "${heading}": preview SVG must be aria-hidden="true"`);
+            assert.ok(svgs[0].includes('focusable="false"'), `card "${heading}": preview SVG must be focusable="false"`);
+            assert.strictEqual((card.match(/<h2>/g) || []).length, 1, `card "${heading}": exactly one <h2> required`);
+            assert.strictEqual((card.match(/<p>/g) || []).length, 1, `card "${heading}": exactly one description <p> required`);
+            const playLinks = [...rawCard.matchAll(/<a href="[^"]+\.html" class="play-button">/g)];
+            assert.strictEqual(playLinks.length, 1, `card "${heading}": exactly one play-button link required`);
+            assert.ok(/class="game-preview/.test(card), `card "${heading}": game-preview container required`);
+        }
+    });
+
     it('README Game Variations list mirrors the index cards in order, name and description', function() {
         // The README list was rewritten to cover all 50 variants in
         // index.html order, but only its file names and the count were
