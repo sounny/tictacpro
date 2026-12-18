@@ -967,6 +967,36 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
     });
 
+    it('every playable game page gives its cells keyboard support (button role, focus, label, Enter/Space activation)', function() {
+        // Keyboard support was added page by page (the last 8 pages in
+        // the 2026-12-14 keyboard polish run) but no guard covered it:
+        // a new or edited page whose cells lost their role, focusability,
+        // label or Enter/Space activation would pass every existing
+        // guard silently, leaving the game mouse-only. Two activation
+        // styles exist in the collection and both count: a keydown
+        // listener on each cell that clicks it, and a delegated keydown
+        // listener on the board that plays the focused cell. Trio and
+        // Twin set focus via the tabIndex property instead of
+        // setAttribute. 3D Pro is the one exclusion: it is a WebGL
+        // canvas game with no DOM cells, as in the keyboard polish run.
+        const playable = gameFiles.filter(file => file !== 'tic-tac-3d-pro.html');
+        assert.strictEqual(playable.length, 49, 'exactly 49 DOM-cell game pages must carry keyboard support (3D Pro excluded)');
+        for (const file of playable) {
+            const html = read(file);
+            assert.ok(/setAttribute\(['"]role['"],?\s*['"]button['"]\)/.test(html), `${file}: cells must carry role="button"`);
+            assert.ok(/setAttribute\(['"]tabindex['"],|\.tabIndex\s*=\s*0/.test(html), `${file}: cells must be focusable (tabindex 0)`);
+            assert.ok(/setAttribute\(['"]aria-label['"]/.test(html), `${file}: cells must carry an aria-label set at render`);
+            const keydownStarts = [...html.matchAll(/addEventListener\(['"]keydown['"]/g)].map(m => m.index);
+            const activation = keydownStarts.some(start => {
+                const snippet = html.slice(start, start + 400);
+                return snippet.includes('Enter')
+                    && (snippet.includes("' '") || snippet.includes('" "'))
+                    && (snippet.includes('.click()') || snippet.includes('handleCellClick') || snippet.includes('handleClick'));
+            });
+            assert.ok(activation, `${file}: a keydown listener must activate the focused cell on Enter/Space`);
+        }
+    });
+
     it('manifest.webmanifest is valid and every icon and shortcut it names exists or resolves', function() {
         const manifest = JSON.parse(read('manifest.webmanifest'));
         assert.strictEqual(manifest.name, 'Tic Tac Pro');
