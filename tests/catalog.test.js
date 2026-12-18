@@ -997,6 +997,31 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
     });
 
+    it('every game page has exactly one reset or start control', function() {
+        // Every variant's own suite exercises reset in jsdom, but no
+        // catalog guard covered the control itself: a page whose Reset
+        // button was renamed, duplicated or dropped would leave a game
+        // that cannot be restarted without reloading, and only that
+        // variant's suite (if it happened to click the exact label)
+        // could notice. 49 pages carry exactly one "Reset" / "Reset
+        // Game" button; 3D Pro is the sole exception — its single
+        // "Start Game" button starts the game and is relabelled by its
+        // reset flow, as documented in its own suite.
+        assert.strictEqual(gameFiles.length, 50);
+        for (const file of gameFiles) {
+            const html = read(file);
+            const buttons = [...html.matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g)]
+                .map(m => m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+            const controls = buttons.filter(text => text === 'Reset' || text === 'Reset Game' || text === 'Start Game');
+            assert.strictEqual(controls.length, 1, `${file}: exactly one Reset/Reset Game/Start Game button required, got ${JSON.stringify(buttons)}`);
+            if (file === 'tic-tac-3d-pro.html') {
+                assert.strictEqual(controls[0], 'Start Game', `${file}: 3D Pro's restart control must be its Start Game button`);
+            } else {
+                assert.ok(controls[0] === 'Reset' || controls[0] === 'Reset Game', `${file}: restart control must be Reset or Reset Game, got "${controls[0]}"`);
+            }
+        }
+    });
+
     it('manifest.webmanifest is valid and every icon and shortcut it names exists or resolves', function() {
         const manifest = JSON.parse(read('manifest.webmanifest'));
         assert.strictEqual(manifest.name, 'Tic Tac Pro');
