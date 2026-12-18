@@ -1166,4 +1166,33 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             assert.ok(!/(?:href|src)\s*=\s*"\s*javascript:/i.test(html), `${file}: no javascript: URL allowed`);
         }
     });
+
+    it('every aria reference resolves, no page uses a positive tabindex, and every image carries alt text', function() {
+        // Accessibility references must point at real elements: a
+        // dangling aria-labelledby/describedby/controls/owns id leaves
+        // a screen reader with no label at all. A positive tabindex
+        // breaks the natural tab order (only -1 for the skip-link
+        // target and 0 for playable cells are used here), and an
+        // <img> without an alt attribute is announced by filename.
+        // Pre-audit: all 42 aria references (the result-modal labels)
+        // resolve, static tabindex values are only -1, and no page
+        // uses <img> at all — this guards all three against drift.
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]));
+            for (const attr of ['aria-labelledby', 'aria-describedby', 'aria-controls', 'aria-owns']) {
+                for (const m of html.matchAll(new RegExp(attr + '="([^"]+)"', 'g'))) {
+                    for (const token of m[1].split(/\s+/).filter(Boolean)) {
+                        assert.ok(ids.has(token), `${file}: ${attr} references missing id "${token}"`);
+                    }
+                }
+            }
+            for (const m of html.matchAll(/\stabindex="(-?\d+)"/g)) {
+                assert.ok(parseInt(m[1], 10) <= 0, `${file}: no positive tabindex allowed, found ${m[1]}`);
+            }
+            for (const m of html.matchAll(/<img\b[^>]*>/gi)) {
+                assert.ok(/\salt\s*=/.test(m[0]), `${file}: every <img> must carry an alt attribute`);
+            }
+        }
+    });
 });
