@@ -647,6 +647,62 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
     });
 
+    it('manifest identity fields match the site, the theme colour and the page language', function() {
+        // The manifest's identity fields were added across several polish
+        // runs but never guarded; a drift in id/start_url/scope would break
+        // the installed app's launch URL, and a theme drift would split the
+        // installed UI from every page's theme-color meta.
+        const manifest = JSON.parse(read('manifest.webmanifest'));
+        assert.strictEqual(manifest.name, 'Tic Tac Pro');
+        assert.strictEqual(manifest.short_name, 'Tic Tac Pro');
+        assert.strictEqual(manifest.description, '50 tic tac toe variants in your browser');
+        assert.strictEqual(manifest.lang, 'en');
+        assert.strictEqual(manifest.dir, 'ltr');
+        assert.strictEqual(manifest.id, SITE, 'manifest id must be the canonical site root');
+        assert.strictEqual(manifest.start_url, SITE, 'manifest start_url must be the canonical site root');
+        assert.strictEqual(manifest.scope, SITE, 'manifest scope must be the canonical site root');
+        assert.strictEqual(manifest.theme_color, '#0f172a', 'manifest theme_color must match every page theme-color');
+        assert.strictEqual(manifest.background_color, '#0f172a', 'manifest background_color must match the slate theme');
+        assert.deepStrictEqual(manifest.categories, ['games', 'entertainment']);
+    });
+
+    it('every game page JSON-LD is a complete VideoGame and the index ItemList mirrors the catalog order', function() {
+        // The earlier JSON-LD guard checked only url == canonical (and the
+        // index item count); the remaining fields were built from each
+        // page's title and meta description in the JSON-LD run and could
+        // drift silently. Meta descriptions encode apostrophes as &#x27;,
+        // so decode that entity before comparing.
+        const decode = text => text.replace(/&#x27;/g, "'");
+        for (const file of gameFiles) {
+            const html = read(file);
+            const data = JSON.parse([...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+            const title = stripTags(html.match(/<title>([\s\S]*?)<\/title>/)[1]);
+            const description = html.match(/<meta name="description" content="([^"]+)"/)[1];
+            assert.strictEqual(data['@context'], 'https://schema.org', `${file}: JSON-LD @context required`);
+            assert.strictEqual(data['@type'], 'VideoGame', `${file}: JSON-LD @type must be VideoGame`);
+            assert.strictEqual(data.name, title, `${file}: JSON-LD name must equal the page title`);
+            assert.strictEqual(data.description, decode(description), `${file}: JSON-LD description must equal the meta description`);
+            assert.strictEqual(data.applicationCategory, 'Game', `${file}: JSON-LD applicationCategory must be Game`);
+            assert.strictEqual(data.genre, 'Tic Tac Toe', `${file}: JSON-LD genre must be Tic Tac Toe`);
+            assert.strictEqual(data.gamePlatform, 'Web browser', `${file}: JSON-LD gamePlatform must be Web browser`);
+            assert.deepStrictEqual(data.playMode, ['SinglePlayer', 'MultiPlayer'], `${file}: JSON-LD playMode must list SinglePlayer and MultiPlayer`);
+        }
+        const indexData = JSON.parse([...indexHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+        assert.strictEqual(indexData['@context'], 'https://schema.org', 'index: JSON-LD @context required');
+        assert.strictEqual(indexData['@type'], 'CollectionPage', 'index: JSON-LD @type must be CollectionPage');
+        assert.strictEqual(indexData.mainEntity['@type'], 'ItemList', 'index: mainEntity must be an ItemList');
+        assert.strictEqual(indexData.mainEntity.numberOfItems, 50, 'index: ItemList numberOfItems must be 50');
+        const items = indexData.mainEntity.itemListElement;
+        assert.deepStrictEqual(items.map(item => item.position), items.map((_, i) => i + 1), 'index: ItemList positions must run 1..50 in order');
+        assert.deepStrictEqual(items.map(item => item.url), indexLinks.map(file => SITE + file), 'index: ItemList urls must mirror the catalog card order');
+        for (const item of items) {
+            assert.strictEqual(item['@type'], 'ListItem', 'index: every ItemList element must be a ListItem');
+            const file = item.url.slice(SITE.length);
+            const title = stripTags(read(file).match(/<title>([\s\S]*?)<\/title>/)[1]);
+            assert.strictEqual(item.name, title, `index: ItemList name for ${file} must equal its page title`);
+        }
+    });
+
     it('manifest.webmanifest is valid and every icon and shortcut it names exists or resolves', function() {
         const manifest = JSON.parse(read('manifest.webmanifest'));
         assert.strictEqual(manifest.name, 'Tic Tac Pro');
