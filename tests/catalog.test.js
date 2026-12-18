@@ -1150,4 +1150,20 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             assert.strictEqual(shortcut.short_name, shortcut.name.split(' ').pop(), `shortcut for ${file}: short_name must be the final word of its name`);
         }
     });
+
+    it('no page uses an inline event-handler attribute or a javascript: URL', function() {
+        // Every page wires its behaviour with addEventListener in its
+        // script block; no page has ever carried an inline on* handler
+        // or a javascript: href/src, but nothing guarded that, so a
+        // future variant copied from an outside template could silently
+        // introduce one (an XSS / CSP regression on a purely static
+        // site). All 52 pages (index + 50 games + 404.html) must stay
+        // free of both.
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            const handlers = [...html.matchAll(/\s(on[a-z]+)\s*=/gi)].map(m => m[1]);
+            assert.deepStrictEqual(handlers, [], `${file}: no inline event-handler attributes allowed, found ${handlers.join(', ')}`);
+            assert.ok(!/(?:href|src)\s*=\s*"\s*javascript:/i.test(html), `${file}: no javascript: URL allowed`);
+        }
+    });
 });
