@@ -1225,4 +1225,35 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             }
         }
     });
+
+    it('every external script and stylesheet comes from the known CDN allowlist, and no page embeds frames or objects', function() {
+        // External resources were standardised (Tailwind CDN + Inter on
+        // game pages, local style.css on index/404, Three.js only on
+        // 3D Pro) but never allowlisted: a future variant copied from
+        // an outside template could silently load a script or stylesheet
+        // from an arbitrary origin — a supply-chain and privacy
+        // regression on a purely static site — while every existing
+        // guard still passed. Pre-audit: all 52 pages already comply.
+        const tailwind = 'https://cdn.tailwindcss.com';
+        const inter = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap';
+        const threeModule = 'https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.module.js';
+        const orbitControls = 'https://cdn.jsdelivr.net/npm/three@0.152.2/examples/jsm/controls/OrbitControls.js';
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            const isGame = gameFiles.includes(file);
+            const scriptSrcs = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map(m => m[1]);
+            assert.deepStrictEqual(scriptSrcs, isGame ? [tailwind] : [], `${file}: external scripts must be ${isGame ? 'exactly the Tailwind CDN' : 'none'}, got ${JSON.stringify(scriptSrcs)}`);
+            const sheetHrefs = [...html.matchAll(/<link[^>]+rel="stylesheet"[^>]*>/g)]
+                .map(tag => (tag[0].match(/href="([^"]+)"/) || [])[1])
+                .filter(href => href && /^https?:/.test(href));
+            assert.deepStrictEqual(sheetHrefs, isGame ? [inter] : [], `${file}: external stylesheets must be ${isGame ? 'exactly Inter' : 'none'}, got ${JSON.stringify(sheetHrefs)}`);
+            assert.ok(!/<(?:iframe|object|embed)\b/i.test(html), `${file}: no iframe/object/embed allowed`);
+            const jsdelivr = [...html.matchAll(/https:\/\/cdn\.jsdelivr\.net\/[^\s"'<]+/g)].map(m => m[0]);
+            if (file === 'tic-tac-3d-pro.html') {
+                assert.deepStrictEqual([...new Set(jsdelivr)].sort(), [orbitControls, threeModule].sort(), `${file}: 3D Pro may load only its two pinned Three.js modules from jsdelivr`);
+            } else {
+                assert.deepStrictEqual(jsdelivr, [], `${file}: no jsdelivr resources allowed outside 3D Pro`);
+            }
+        }
+    });
 });
