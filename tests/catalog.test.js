@@ -126,6 +126,94 @@ describe('Catalog integrity (index, README, sitemap)', function() {
         assert.ok(!read('sitemap.xml').includes('404.html'), '404 must not be in the sitemap');
         assert.ok(!indexLinks.includes('404.html'), '404 must not be a catalog card');
     });
+
+    it('404.html carries the shared head, landmarks and social card, minus its intentional exclusions', function() {
+        // 404.html is not part of allFiles (index + games), so the polish guards
+        // below do not cover it — it drifted three times before (rating meta,
+        // license link, shortcut icon each needed a separate fix-up run).
+        const html = read('404.html');
+        assert.ok(html.includes('<html lang="en" dir="ltr">'), '404: <html lang="en" dir="ltr"> required');
+        assert.ok(/<meta charset="[^"]+">/.test(html), '404: charset required');
+        assert.ok(/<meta name="viewport" content="[^"]+"/.test(html), '404: viewport required');
+        assert.ok(html.includes('<meta name="theme-color" content="#0f172a">'), '404: theme-color required');
+        for (const needle of [
+            '<meta name="referrer" content="strict-origin-when-cross-origin">',
+            '<meta name="author" content="Sounny">',
+            '<meta name="color-scheme" content="dark">',
+            '<meta name="format-detection" content="telephone=no">',
+            '<meta name="msapplication-TileColor" content="#0f172a">',
+            '<meta name="msapplication-config" content="browserconfig.xml">',
+            '<meta name="msapplication-TileImage" content="mstile-150x150.png">',
+            '<meta name="application-name" content="Tic Tac Pro">',
+            '<meta name="apple-mobile-web-app-title" content="Tic Tac Pro">',
+            '<meta name="mobile-web-app-capable" content="yes">',
+            '<meta name="apple-mobile-web-app-capable" content="yes">',
+            '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">',
+            '<meta property="og:site_name" content="Tic Tac Pro">',
+            '<meta property="og:locale" content="en_US">',
+            '<meta property="og:type" content="website">',
+            '<meta name="twitter:card" content="summary_large_image">',
+            '<meta name="twitter:domain" content="sounny.github.io">',
+            '<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,',
+            '<link rel="shortcut icon" href="favicon.ico">',
+            '<link rel="icon" type="image/png" sizes="16x16" href="icon-16.png">',
+            '<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">',
+            '<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">',
+            '<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">',
+            '<link rel="manifest" href="manifest.webmanifest">',
+            '<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">',
+            '<link rel="mask-icon" href="mask-icon.svg" color="#0f172a">',
+            `<link rel="sitemap" type="application/xml" title="Sitemap" href="${SITE}sitemap.xml">`,
+            '<link rel="author" type="text/plain" href="humans.txt">',
+        ]) {
+            assert.ok(html.includes(needle), `404: missing ${needle}`);
+        }
+        assert.ok(/<meta name="description" content="[^"]+"/.test(html), '404: meta description required');
+        assert.ok(/<meta name="keywords" content="[^"]+"/.test(html), '404: meta keywords required');
+        // With no canonical of its own, every URL meta on 404 points at the catalog root.
+        for (const needle of [
+            `<meta property="og:url" content="${SITE}">`,
+            `<meta name="twitter:url" content="${SITE}">`,
+            `<meta name="msapplication-starturl" content="${SITE}">`,
+        ]) {
+            assert.ok(html.includes(needle), `404: missing ${needle}`);
+        }
+        // Social card must match its own title and description, like every other page.
+        const title = stripTags(html.match(/<title>([\s\S]*?)<\/title>/)[1]);
+        const description = html.match(/<meta name="description" content="([^"]+)"/)[1];
+        const imageUrl = SITE + 'og-image.png';
+        const imageAlt = 'Tic Tac Pro — 50 tic tac toe variants in your browser';
+        for (const needle of [
+            `<meta property="og:title" content="${title}">`,
+            `<meta name="twitter:title" content="${title}">`,
+            `<meta property="og:description" content="${description}">`,
+            `<meta name="twitter:description" content="${description}">`,
+            `<meta property="og:image" content="${imageUrl}">`,
+            `<meta property="og:image:secure_url" content="${imageUrl}">`,
+            '<meta property="og:image:type" content="image/png">',
+            '<meta property="og:image:width" content="1200">',
+            '<meta property="og:image:height" content="630">',
+            `<meta property="og:image:alt" content="${imageAlt}">`,
+            `<meta name="twitter:image" content="${imageUrl}">`,
+            `<meta name="twitter:image:alt" content="${imageAlt}">`,
+        ]) {
+            assert.ok(html.includes(needle), `404: missing ${needle}`);
+        }
+        const pre = [...html.matchAll(/rel="preconnect" href="([^"]+)"/g)].map(m => m[1]).sort();
+        const dns = [...html.matchAll(/rel="dns-prefetch" href="([^"]+)"/g)].map(m => m[1]).sort();
+        assert.ok(pre.length > 0, '404: at least one preconnect required');
+        assert.deepStrictEqual(dns, pre, '404: dns-prefetch hrefs must match preconnect hrefs');
+        for (const tag of ['main', 'header', 'footer']) {
+            const count = (html.match(new RegExp(`<${tag}[\\s>]`, 'g')) || []).length;
+            assert.strictEqual(count, 1, `404 must have exactly one <${tag}>`);
+        }
+        assert.ok(html.includes('href="#main-content"'), '404: skip link must target #main-content');
+        assert.ok(html.includes('id="main-content"'), '404: skip-link target #main-content must exist');
+        // Intentional exclusions for a noindex error page — they must stay excluded.
+        assert.ok(!html.includes('rel="canonical"'), '404 must not carry a canonical link');
+        assert.ok(!html.includes('hreflang'), '404 must not carry hreflang alternates');
+        assert.ok(!html.includes('application/ld+json'), '404 must not carry JSON-LD');
+    });
 });
 
 describe('Polish consistency (head, accessibility, PWA)', function() {
