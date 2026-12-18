@@ -789,6 +789,32 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.deepStrictEqual([...seen].sort(), gameFiles, 'index cards must cover every game exactly once');
     });
 
+    it('README Game Variations list mirrors the index cards in order, name and description', function() {
+        // The README list was rewritten to cover all 50 variants in
+        // index.html order, but only its file names and the count were
+        // guarded: a reordered list, a renamed entry or a reworded
+        // description on either side would silently split the README's
+        // catalog from the live one. Entries are parsed only from the
+        // Game Variations section (its intro mentions index.html, which
+        // is not an entry).
+        const cards = indexHtml.split('<div class="game-card">').slice(1);
+        const expected = cards.map(card => ({
+            file: card.match(/<a href="([^"]+\.html)"/)[1],
+            name: stripTags(card.match(/<h2>([\s\S]*?)<\/h2>/)[1]),
+            description: stripTags(card.match(/<p>([\s\S]*?)<\/p>/)[1]),
+        }));
+        const section = read('README.md').split('## Game Variations')[1].split(/\n## /)[0];
+        assert.ok(section, 'README must carry a Game Variations section');
+        const entries = [...section.matchAll(/\*\s+\*\*(.+?) \(`([^`]+\.html)`\)\*\*\s*\n\s+\*\s+([\s\S]+?)(?=\n\n|\n\*|\s*$)/g)]
+            .map(m => ({ name: m[1], file: m[2], description: m[3].replace(/\s+/g, ' ').trim() }));
+        assert.strictEqual(entries.length, 50, 'README Game Variations list must name exactly 50 variants');
+        assert.deepStrictEqual(
+            entries,
+            expected.map(e => ({ name: e.name, file: e.file, description: e.description })),
+            'README Game Variations entries must mirror the index cards in order, name and description'
+        );
+    });
+
     it('every page starts with the HTML5 doctype, declares UTF-8 and the exact viewport, and every target=_blank link is rel-hardened', function() {
         // The head guards above check only that a charset and a viewport
         // meta exist, not their values, and no guard covered the doctype
