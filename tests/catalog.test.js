@@ -740,6 +740,22 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         );
     });
 
+    it('every page has exactly one H1 and no duplicate id attributes', function() {
+        // Heading and id structure was never guarded: a second H1 would
+        // split the page outline (and break the title == H1 check's
+        // assumption), and a duplicate id makes aria-labelledby,
+        // getElementById and the #main-content skip-link target ambiguous.
+        // Static source only — cells created at runtime are not in the HTML.
+        for (const file of [...allFiles, '404.html']) {
+            const html = read(file);
+            const h1Count = (html.match(/<h1[\s>]/g) || []).length;
+            assert.strictEqual(h1Count, 1, `${file}: exactly one <h1> required, found ${h1Count}`);
+            const ids = [...html.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
+            const duplicates = [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
+            assert.deepStrictEqual(duplicates, [], `${file}: duplicate id attributes: ${duplicates.join(', ')}`);
+        }
+    });
+
     it('manifest.webmanifest is valid and every icon and shortcut it names exists or resolves', function() {
         const manifest = JSON.parse(read('manifest.webmanifest'));
         assert.strictEqual(manifest.name, 'Tic Tac Pro');
