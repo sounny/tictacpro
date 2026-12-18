@@ -65,6 +65,32 @@ describe('Catalog integrity (index, README, sitemap)', function() {
         }
     });
 
+    it('every sitemap lastmod matches that page\'s last git commit date', function() {
+        this.timeout(15000);
+        const { execFileSync } = require('child_process');
+        const entries = [...read('sitemap.xml').matchAll(/<url><loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)];
+        assert.strictEqual(entries.length, 51, 'every sitemap <url> must carry a <lastmod>');
+        // One git log pass over all history: the first date a file appears under is its last commit date.
+        let log;
+        try {
+            log = execFileSync('git', ['log', '--format=%cs', '--name-only', '--', 'index.html', ...gameFiles], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+        } catch (err) {
+            return; // No git history available (e.g. a source tarball): the format/freshness guard above still applies.
+        }
+        const lastCommit = {};
+        let currentDate = null;
+        for (const line of log.split('\n')) {
+            if (/^\d{4}-\d{2}-\d{2}$/.test(line)) { currentDate = line; continue; }
+            if (line && currentDate && !(line in lastCommit)) lastCommit[line] = currentDate;
+        }
+        for (const [, loc, lastmod] of entries) {
+            const file = loc === SITE ? 'index.html' : loc.slice(SITE.length);
+            const committed = lastCommit[file];
+            if (!committed) continue; // File not tracked by git: nothing to compare against.
+            assert.strictEqual(lastmod, committed, `${file}: sitemap lastmod ${lastmod} must equal its last commit date ${committed} — refresh sitemap.xml when a page changes`);
+        }
+    });
+
     it('every sitemap entry carries changefreq monthly and a priority (root 1.0, games 0.8)', function() {
         const entries = [...read('sitemap.xml').matchAll(/<url><loc>([^<]+)<\/loc><lastmod>[^<]+<\/lastmod><changefreq>([^<]+)<\/changefreq><priority>([^<]+)<\/priority><\/url>/g)];
         assert.strictEqual(entries.length, 51, 'every sitemap <url> must carry changefreq and priority after lastmod');
