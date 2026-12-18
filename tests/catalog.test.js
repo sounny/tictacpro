@@ -496,6 +496,20 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
     });
 
+    it('package.json metadata matches the repo, the live site and the byline', function() {
+        const pkg = JSON.parse(read('package.json'));
+        assert.strictEqual(pkg.name, 'tictacpro', 'package.json name must be the repo name');
+        assert.strictEqual(pkg.author, 'Sounny', 'package.json author must match the LICENSE / humans.txt byline');
+        assert.strictEqual(pkg.homepage, SITE, 'package.json homepage must be the live site, not the repo readme');
+        assert.strictEqual(pkg.repository.url, 'git+https://github.com/sounny/tictacpro.git', 'package.json repository must be the GitHub repo');
+        assert.strictEqual(pkg.bugs.url, 'https://github.com/sounny/tictacpro/issues', 'package.json bugs must be the repo issues URL');
+        assert.ok(Array.isArray(pkg.keywords) && pkg.keywords.length >= 1, 'package.json keywords must not be empty');
+        for (const keyword of ['tic tac toe', 'browser game', 'Tic Tac Pro']) {
+            assert.ok(pkg.keywords.includes(keyword), `package.json keywords must include "${keyword}"`);
+        }
+        assert.ok(!('main' in pkg) || fs.existsSync(path.join(root, pkg.main)), 'package.json main, if declared, must point at a file that exists');
+    });
+
     it('manifest.webmanifest is valid and every icon and shortcut it names exists or resolves', function() {
         const manifest = JSON.parse(read('manifest.webmanifest'));
         assert.strictEqual(manifest.name, 'Tic Tac Pro');
