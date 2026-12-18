@@ -258,6 +258,21 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.ok(fs.existsSync(path.join(root, 'sitemap.xml')), 'sitemap.xml must exist');
     });
 
+    it('robots.txt allows every crawler and points only at the canonical sitemap', function() {
+        // robots.txt was previously guarded only for its Sitemap line; its
+        // allow rules must match the index,follow meta on every page, or a
+        // stray Disallow could silently de-index the collection.
+        const text = read('robots.txt');
+        const lines = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+        assert.deepStrictEqual(lines, [
+            'User-agent: *',
+            'Allow: /',
+            `Sitemap: ${SITE}sitemap.xml`,
+        ], 'robots.txt must allow all crawlers and point only at the canonical sitemap');
+        assert.ok(!/^Disallow:/mi.test(text), 'robots.txt must not carry any Disallow rule');
+        assert.strictEqual((text.match(/^Sitemap:/gm) || []).length, 1, 'robots.txt must carry exactly one Sitemap line');
+    });
+
     it('every page dns-prefetch set matches its preconnect set', function() {
         for (const file of allFiles) {
             const html = read(file);
