@@ -1369,4 +1369,20 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             }
         }
     });
+
+    it('no page uses a dead anchor or placeholder filler text', function() {
+        // A href="#" or href="" link looks clickable but goes nowhere
+        // (or reloads the page), and lorem-ipsum filler would mean a
+        // page shipped unfinished — neither is caught by the broken-
+        // link guard, which skips fragment-only refs, or by the
+        // empty-link guard, which only checks for visible text.
+        // Pre-audit: all 52 pages already comply (no dead anchors,
+        // no lorem ipsum anywhere).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/href\s*=\s*["']#["']/i.test(html), `${file}: no dead href="#" anchor allowed`);
+            assert.ok(!/href\s*=\s*["']["']/i.test(html), `${file}: no empty href allowed`);
+            assert.ok(!/lorem\s+ipsum/i.test(html), `${file}: no lorem ipsum placeholder text allowed`);
+        }
+    });
 });
