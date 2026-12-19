@@ -10,12 +10,12 @@ Follow these steps precisely to add a new game to the collection.
 
 ### 2. Implementation
 1.  **Create File**: Copy `tic-tac-classic.html` to `tic-tac-[variant-name].html`.
-2.  **Implement Logic**: 
+2.  **Implement Logic**:
     *   Keep all JS inline within the `<script>` tag at the bottom of the body.
     *   Maintain the `gameState` object structure.
     *   Ensure the `checkWin()` function covers your new mechanics.
     *   **AI Opponent**: If possible, implement a basic minimax or heuristic AI.
-3.  **Apply Styles**: 
+3.  **Apply Styles**:
     *   Use the classes defined in `style.css` (or equivalent Tailwind classes).
     *   Ensure the board is responsive.
 
