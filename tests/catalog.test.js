@@ -1663,4 +1663,37 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             assert.ok(!/\bshowDirectoryPicker\b/.test(html), `${file}: no File System Access directory picker allowed`);
         }
     });
+
+    it('no page uses a sensor, media-capture, speech, fullscreen or wake-lock API', function() {
+        // Every game is a self-contained page played with clicks,
+        // taps and keys: nothing needs motion/orientation sensors,
+        // a microphone/camera/screen recording, speech synthesis or
+        // recognition, WebRTC, WebAudio, fullscreen or pointer-lock
+        // immersion, picture-in-picture, or a screen wake lock. Each
+        // of these would prompt the visitor, capture media, or take
+        // over the display, and none was guarded before (the device
+        // guard above covers notifications, geolocation, getUserMedia
+        // and clipboard only), so a copied-in snippet could add one
+        // silently. Pre-audit: all 52 pages already comply (none of
+        // these APIs appear in any page or in style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\bDeviceOrientationEvent\b/.test(html), `${file}: no Device Orientation API allowed`);
+            assert.ok(!/\bDeviceMotionEvent\b/.test(html), `${file}: no Device Motion API allowed`);
+            assert.ok(!/\bMediaRecorder\b/.test(html), `${file}: no MediaRecorder allowed`);
+            assert.ok(!/\bgetDisplayMedia\b/.test(html), `${file}: no screen capture (getDisplayMedia) allowed`);
+            assert.ok(!/\bspeechSynthesis\b/.test(html), `${file}: no Speech Synthesis API allowed`);
+            assert.ok(!/\bSpeechRecognition\b/.test(html), `${file}: no Speech Recognition API allowed`);
+            assert.ok(!/\bRTCPeerConnection\b/.test(html), `${file}: no WebRTC allowed`);
+            assert.ok(!/\bAudioContext\b/.test(html), `${file}: no Web Audio API allowed`);
+            assert.ok(!/\brequestFullscreen\b/.test(html), `${file}: no fullscreen request allowed`);
+            assert.ok(!/\bexitFullscreen\b/.test(html), `${file}: no fullscreen exit allowed`);
+            assert.ok(!/\brequestPointerLock\b/.test(html), `${file}: no Pointer Lock API allowed`);
+            assert.ok(!/\bpictureInPicture\b/.test(html), `${file}: no Picture-in-Picture API allowed`);
+            assert.ok(!/\bnavigator\.wakeLock\b/.test(html), `${file}: no Screen Wake Lock API allowed`);
+            assert.ok(!/\bnavigator\.locks\b/.test(html), `${file}: no Web Locks API allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\bDeviceOrientationEvent\b|\bMediaRecorder\b|\bspeechSynthesis\b|\bRTCPeerConnection\b|\bAudioContext\b|\bwakeLock\b/.test(css), 'style.css: no sensor, media, speech, WebRTC, WebAudio or wake-lock API allowed');
+    });
 });
