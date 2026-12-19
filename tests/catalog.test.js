@@ -1603,4 +1603,32 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             assert.ok(!/\bBroadcastChannel\b/.test(html), `${file}: no BroadcastChannel allowed`);
         }
     });
+
+    it('no page uses a permission-gated device API or loads code dynamically', function() {
+        // Every game is a self-contained page of static markup and
+        // inline logic: nothing needs the visitor's location,
+        // camera/microphone, clipboard, or notifications, and no
+        // page registers a service worker, compiles WebAssembly,
+        // parses markup with DOMParser, embeds a srcdoc document,
+        // or pulls in code at runtime with a dynamic import() —
+        // 3D Pro's Three.js modules load through static import
+        // statements, which the CDN allowlist guard covers. None of
+        // these was guarded before, so a copied-in snippet could
+        // silently prompt for a device permission or fetch code
+        // outside the allowlist without any existing guard noticing.
+        // Pre-audit: all 52 pages already comply (none of these
+        // APIs appear in any page).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\bNotification\b/.test(html), `${file}: no Notification API allowed`);
+            assert.ok(!/\bgeolocation\b/.test(html), `${file}: no geolocation allowed`);
+            assert.ok(!/\bgetUserMedia\b/.test(html), `${file}: no getUserMedia allowed`);
+            assert.ok(!/\bclipboard\b/.test(html), `${file}: no clipboard API allowed`);
+            assert.ok(!/\bserviceWorker\b/.test(html), `${file}: no service worker registration allowed`);
+            assert.ok(!/\bWebAssembly\b/.test(html), `${file}: no WebAssembly allowed`);
+            assert.ok(!/\bDOMParser\b/.test(html), `${file}: no DOMParser allowed`);
+            assert.ok(!/\bsrcdoc\b/.test(html), `${file}: no srcdoc allowed`);
+            assert.ok(!/\bimport\s*\(/.test(html), `${file}: no dynamic import() allowed (static imports only)`);
+        }
+    });
 });
