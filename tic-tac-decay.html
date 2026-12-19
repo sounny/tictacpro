@@ -385,7 +385,6 @@
             } else {
                 // This case (no available moves and no win/block) should ideally not happen if game isn't over.
                 // If it's a draw (board full), endGame(true) should have been called.
-                console.log("AI: No move found or game ended.");
                 // If AI truly has no move and game isn't over (e.g. a bug or weird state), re-enable board for player.
                 // This case should ideally be handled by draw detection before AI's turn.
                 if (gameActive) {
@@ -411,7 +410,6 @@
         function handleAIMove(index) {
             if (board[index] !== '' || !gameActive || currentPlayer !== 'O') {
                 // Should not happen if computerMove logic is correct and it's AI's turn
-                console.error("AI move attempted on occupied cell or wrong turn/state.");
                 // Potentially switch back to player or re-evaluate if stuck
                 toggleBoardInteraction(true); // Re-enable board for player
                 currentPlayer = 'X'; // Assume it should be player's turn if AI fails

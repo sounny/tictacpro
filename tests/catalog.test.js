@@ -1530,4 +1530,30 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.ok(!css.includes('http://'), 'style.css: no http:// URL allowed');
         assert.ok(!/url\(\s*["']?\s*(?:http:|\/\/)/i.test(css), 'style.css: no http:// or protocol-relative CSS url() allowed');
     });
+
+    it('no page uses storage, cookies, code-generation or HTML-injection sinks, or console output', function() {
+        // Every game is a self-contained page with in-memory state:
+        // no game needs Web Storage, cookies, window.open, dynamic
+        // code generation (new Function, alongside the eval guard
+        // above), or the HTML-injection sinks insertAdjacentHTML /
+        // outerHTML assignment (boards are built with DOM methods;
+        // the innerHTML uses that remain assign only the game's own
+        // static markup). None of these was guarded before. Console
+        // output is also banned: Decay shipped two debug console
+        // calls (an AI log and an error) that this run removed —
+        // they leaked internal state narration to every visitor's
+        // devtools and no other page had any.
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\blocalStorage\b/.test(html), `${file}: no localStorage allowed (game state is in-memory only)`);
+            assert.ok(!/\bsessionStorage\b/.test(html), `${file}: no sessionStorage allowed (game state is in-memory only)`);
+            assert.ok(!/document\.cookie\b/.test(html), `${file}: no document.cookie allowed`);
+            assert.ok(!/document\.domain\b/.test(html), `${file}: no document.domain allowed`);
+            assert.ok(!/window\.open\s*\(/.test(html), `${file}: no window.open() allowed`);
+            assert.ok(!/new\s+Function\s*\(/.test(html), `${file}: no new Function() allowed`);
+            assert.ok(!/insertAdjacentHTML\s*\(/.test(html), `${file}: no insertAdjacentHTML() allowed`);
+            assert.ok(!/\.outerHTML\s*=/.test(html), `${file}: no outerHTML assignment allowed`);
+            assert.ok(!/\bconsole\s*\./.test(html), `${file}: no console.* output allowed in shipped pages`);
+        }
+    });
 });
