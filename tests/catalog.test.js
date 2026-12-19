@@ -1349,4 +1349,24 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             }
         }
     });
+
+    it('no page uses an obsolete or deprecated HTML element', function() {
+        // Presentational and frame-era elements (<center>, <font>,
+        // <marquee>, <blink>, <frameset>/<frame>, <applet>, <strike>,
+        // <tt>, <big>, <basefont>, <acronym>, <dir>, <noframes>,
+        // <isindex>, <keygen>, <listing>, <xmp>, <plaintext>) are
+        // obsolete in HTML5: browsers render them inconsistently,
+        // assistive tech handles them poorly, and a template copied
+        // in from elsewhere could introduce one without any existing
+        // guard noticing — styling here is Tailwind/CSS and layout
+        // is flex/grid throughout. Pre-audit: all 52 pages already
+        // comply (none of these elements appear anywhere).
+        const obsolete = ['center', 'font', 'marquee', 'blink', 'frameset', 'frame', 'applet', 'basefont', 'big', 'strike', 'tt', 'dir', 'acronym', 'noframes', 'isindex', 'keygen', 'listing', 'plaintext', 'xmp', 'nextid', 'rb', 'rtc'];
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            for (const tag of obsolete) {
+                assert.ok(!new RegExp(`<${tag}[\\s/>]`, 'i').test(html), `${file}: no obsolete <${tag}> element allowed`);
+            }
+        }
+    });
 });
