@@ -1696,4 +1696,39 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/\bDeviceOrientationEvent\b|\bMediaRecorder\b|\bspeechSynthesis\b|\bRTCPeerConnection\b|\bAudioContext\b|\bwakeLock\b/.test(css), 'style.css: no sensor, media, speech, WebRTC, WebAudio or wake-lock API allowed');
     });
+
+    it('no page uses an observer, idle-scheduling, gamepad, XR, GPU or ambient-detection API', function() {
+        // Every game is a turn-based page played with clicks, taps
+        // and keys, and renders synchronously on each move: nothing
+        // needs to observe layout, DOM or performance changes, run
+        // work in idle time, poll a gamepad, enter an XR session,
+        // talk to the GPU directly, sample colours from the screen,
+        // or detect whether the visitor is idle. Each of these would
+        // add background work or a permission prompt a copied-in
+        // snippet could introduce silently, and none was guarded
+        // before (3D Pro's requestAnimationFrame render loop is its
+        // own Three.js rendering, not one of these APIs, and stays
+        // allowed). Pre-audit: all 52 pages already comply (none of
+        // these APIs appear in any page or in style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\bIntersectionObserver\b/.test(html), `${file}: no IntersectionObserver allowed`);
+            assert.ok(!/\bResizeObserver\b/.test(html), `${file}: no ResizeObserver allowed`);
+            assert.ok(!/\bMutationObserver\b/.test(html), `${file}: no MutationObserver allowed`);
+            assert.ok(!/\bPerformanceObserver\b/.test(html), `${file}: no PerformanceObserver allowed`);
+            assert.ok(!/\brequestIdleCallback\b/.test(html), `${file}: no requestIdleCallback allowed`);
+            assert.ok(!/\bcancelIdleCallback\b/.test(html), `${file}: no cancelIdleCallback allowed`);
+            assert.ok(!/\bpostTask\b/.test(html), `${file}: no scheduler postTask allowed`);
+            assert.ok(!/\bgetGamepads\b/.test(html), `${file}: no Gamepad API allowed`);
+            assert.ok(!/\bGamepadEvent\b/.test(html), `${file}: no Gamepad events allowed`);
+            assert.ok(!/\bnavigator\.xr\b/.test(html), `${file}: no WebXR allowed`);
+            assert.ok(!/\bWebXR\b/.test(html), `${file}: no WebXR API allowed`);
+            assert.ok(!/\bnavigator\.gpu\b/.test(html), `${file}: no WebGPU allowed`);
+            assert.ok(!/\bGPUAdapter\b/.test(html), `${file}: no WebGPU adapter allowed`);
+            assert.ok(!/\bEyeDropper\b/.test(html), `${file}: no EyeDropper API allowed`);
+            assert.ok(!/\bIdleDetector\b/.test(html), `${file}: no Idle Detection API allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\bIntersectionObserver\b|\bResizeObserver\b|\bMutationObserver\b|\bgetGamepads\b|\bEyeDropper\b|\bIdleDetector\b/.test(css), 'style.css: no observer, gamepad, eyedropper or idle-detection API allowed');
+    });
 });
