@@ -1287,4 +1287,30 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
         assert.ok(read('style.css').includes('.skip-link'), 'style.css must carry the .skip-link rule for index/404');
     });
+
+    it('every page is a well-ordered document: charset early, title inside head, body after head, and exactly one closing body/html at the end', function() {
+        // The document-structure guard counted opening <title>/<html>/
+        // <head>/<body> tags only: a page with a missing or duplicated
+        // closing tag, a title outside the head, or a charset declared
+        // too late for a parser to honour it (the HTML spec requires
+        // the encoding declaration within the first 1024 bytes) would
+        // have passed every existing guard. Pre-audit: all 52 pages
+        // already comply (charset at byte ~60, single closings,
+        // documents end with </html>).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.strictEqual((html.match(/<\/head>/g) || []).length, 1, `${file}: exactly one </head> required`);
+            assert.strictEqual((html.match(/<\/body>/g) || []).length, 1, `${file}: exactly one </body> required`);
+            assert.strictEqual((html.match(/<\/html>/g) || []).length, 1, `${file}: exactly one </html> required`);
+            assert.ok(html.trimEnd().endsWith('</html>'), `${file}: document must end with </html>`);
+            const charsetAt = html.indexOf('charset');
+            assert.ok(charsetAt >= 0 && charsetAt < 1024, `${file}: charset must be declared within the first 1024 bytes (found at ${charsetAt})`);
+            const headOpen = html.indexOf('<head>');
+            const headClose = html.indexOf('</head>');
+            const titleAt = html.indexOf('<title>');
+            assert.ok(headOpen < titleAt && titleAt < headClose, `${file}: <title> must sit inside <head>`);
+            assert.ok(headClose < html.indexOf('<body'), `${file}: <body> must follow </head>`);
+            assert.ok(html.indexOf('</body>') < html.indexOf('</html>'), `${file}: </body> must precede </html>`);
+        }
+    });
 });
