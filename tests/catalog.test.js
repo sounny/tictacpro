@@ -1808,4 +1808,48 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/\buserAgentData\b|\bhardwareConcurrency\b|\bdeviceMemory\b|\bmaxTouchPoints\b/.test(css), 'style.css: no browser or device fingerprinting API allowed');
     });
+
+    it('no page uses a timing, window-geometry or visibility introspection API', function() {
+        // Every game is turn-based and renders synchronously on
+        // each move: nothing needs high-resolution timing
+        // (performance.now / the Performance Timing and Navigation
+        // Timing entries, or Date.now), the window's inner/outer
+        // size or on-screen position, the current scroll offset,
+        // or whether the tab is hidden/visible. Each of these is
+        // an introspection surface a copied-in snippet could use
+        // to profile the visitor's device, branch behaviour per
+        // viewport, or build a timing side channel, and none was
+        // guarded before (the Screen API guard above covers
+        // screen.* only, and the programmatic-scroll guard covers
+        // scrollTo/scrollBy/scrollIntoView, not reading the scroll
+        // offset). 3D Pro's requestAnimationFrame render loop and
+        // Decay/3D Pro's layout reads (offset*/client*/
+        // getBoundingClientRect) are their own rendering, not
+        // these APIs, and stay allowed. Pre-audit: all 52 pages
+        // already comply (none of these APIs appear in any page
+        // or in style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\bperformance\s*\./.test(html), `${file}: no Performance API allowed`);
+            assert.ok(!/\bPerformance(?:Timing|Navigation|NavigationTiming|ResourceTiming)\b/.test(html), `${file}: no Performance Timing API allowed`);
+            assert.ok(!/\bDate\.now\s*\(/.test(html), `${file}: no Date.now() allowed`);
+            assert.ok(!/\binnerWidth\b/.test(html), `${file}: no window.innerWidth allowed`);
+            assert.ok(!/\binnerHeight\b/.test(html), `${file}: no window.innerHeight allowed`);
+            assert.ok(!/\bouterWidth\b/.test(html), `${file}: no window.outerWidth allowed`);
+            assert.ok(!/\bouterHeight\b/.test(html), `${file}: no window.outerHeight allowed`);
+            assert.ok(!/\bscreenX\b/.test(html), `${file}: no window.screenX allowed`);
+            assert.ok(!/\bscreenY\b/.test(html), `${file}: no window.screenY allowed`);
+            assert.ok(!/\bscreenLeft\b/.test(html), `${file}: no window.screenLeft allowed`);
+            assert.ok(!/\bscreenTop\b/.test(html), `${file}: no window.screenTop allowed`);
+            assert.ok(!/\bscrollX\b/.test(html), `${file}: no window.scrollX allowed`);
+            assert.ok(!/\bscrollY\b/.test(html), `${file}: no window.scrollY allowed`);
+            assert.ok(!/\bpageXOffset\b/.test(html), `${file}: no window.pageXOffset allowed`);
+            assert.ok(!/\bpageYOffset\b/.test(html), `${file}: no window.pageYOffset allowed`);
+            assert.ok(!/\bvisibilityState\b/.test(html), `${file}: no document.visibilityState allowed`);
+            assert.ok(!/document\.hidden\b/.test(html), `${file}: no document.hidden allowed`);
+            assert.ok(!/\bvisibilitychange\b/.test(html), `${file}: no visibilitychange listener allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\bperformance\b|\binnerWidth\b|\bvisibilityState\b/.test(css), 'style.css: no timing, window-geometry or visibility API allowed');
+    });
 });
