@@ -1556,4 +1556,26 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             assert.ok(!/\bconsole\s*\./.test(html), `${file}: no console.* output allowed in shipped pages`);
         }
     });
+
+    it('no page navigates programmatically, rewrites history, uses a string timer, or spawns a worker', function() {
+        // Every page is a self-contained game reached by ordinary
+        // links: no game needs to assign location, call
+        // location.replace/assign, or rewrite the URL/history with
+        // pushState/replaceState — navigation is the Return to Menu
+        // and Play links, and the http-equiv guard already bans a
+        // meta refresh. A setTimeout/setInterval call whose first
+        // argument is a string is eval in disguise (the function
+        // form is what every game uses), and no game needs a Web
+        // Worker or importScripts. None of these was guarded
+        // before. Pre-audit: all 52 pages already comply (the word
+        // location does not appear in any page at all).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\blocation\b/.test(html), `${file}: no location reference allowed (navigation is by links only)`);
+            assert.ok(!/\bhistory\s*\.\s*(?:pushState|replaceState)\b/.test(html), `${file}: no history.pushState/replaceState allowed`);
+            assert.ok(!/\bset(?:Timeout|Interval)\s*\(\s*['"]/.test(html), `${file}: no string-argument setTimeout/setInterval allowed (use the function form)`);
+            assert.ok(!/\bnew\s+(?:Shared)?Worker\s*\(/.test(html), `${file}: no Worker allowed`);
+            assert.ok(!/\bimportScripts\s*\(/.test(html), `${file}: no importScripts() allowed`);
+        }
+    });
 });
