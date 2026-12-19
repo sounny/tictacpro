@@ -1766,4 +1766,46 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/\bmatchMedia\b|\bFileReader\b|\bcreateObjectURL\b|\bvisualViewport\b/.test(css), 'style.css: no media-query, file, object-URL or viewport API allowed');
     });
+
+    it('no page fingerprints the visitor browser, device or arrival source', function() {
+        // Every game plays identically for every visitor: nothing
+        // needs to read the user-agent string or its Client Hints
+        // successor, the platform, language list, CPU core count,
+        // device memory, touch-point count, plugin/MIME lists,
+        // cookie/online/webdriver flags, the Do Not Track signal,
+        // the referring page, or the window name, and nothing may
+        // read or mutate the visitor's text selection or switch the
+        // document into design mode / run a legacy editing command.
+        // Each of these is a fingerprinting or introspection surface
+        // a copied-in snippet could use to profile visitors or
+        // branch behaviour per browser, and none was guarded before
+        // (the Screen API guard above covers screen.* only; the
+        // language a page declares is its own static lang attribute,
+        // not navigator.language). Pre-audit: all 52 pages already
+        // comply (none of these APIs appear in any page or in
+        // style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/navigator\.userAgent\b/.test(html), `${file}: no navigator.userAgent allowed`);
+            assert.ok(!/\buserAgentData\b/.test(html), `${file}: no User-Agent Client Hints (userAgentData) allowed`);
+            assert.ok(!/navigator\.platform\b/.test(html), `${file}: no navigator.platform allowed`);
+            assert.ok(!/navigator\.languages?\b/.test(html), `${file}: no navigator.language/languages allowed`);
+            assert.ok(!/\bhardwareConcurrency\b/.test(html), `${file}: no hardwareConcurrency allowed`);
+            assert.ok(!/\bdeviceMemory\b/.test(html), `${file}: no navigator.deviceMemory allowed`);
+            assert.ok(!/\bmaxTouchPoints\b/.test(html), `${file}: no maxTouchPoints allowed`);
+            assert.ok(!/navigator\.plugins\b/.test(html), `${file}: no navigator.plugins allowed`);
+            assert.ok(!/navigator\.mimeTypes\b/.test(html), `${file}: no navigator.mimeTypes allowed`);
+            assert.ok(!/navigator\.cookieEnabled\b/.test(html), `${file}: no navigator.cookieEnabled allowed`);
+            assert.ok(!/navigator\.onLine\b/.test(html), `${file}: no navigator.onLine allowed`);
+            assert.ok(!/navigator\.webdriver\b/.test(html), `${file}: no navigator.webdriver allowed`);
+            assert.ok(!/\bdoNotTrack\b/.test(html), `${file}: no Do Not Track introspection allowed`);
+            assert.ok(!/document\.referrer\b/.test(html), `${file}: no document.referrer allowed`);
+            assert.ok(!/window\.name\b/.test(html), `${file}: no window.name allowed`);
+            assert.ok(!/\bgetSelection\s*\(/.test(html), `${file}: no Selection API allowed`);
+            assert.ok(!/document\.execCommand\b/.test(html), `${file}: no document.execCommand allowed`);
+            assert.ok(!/document\.designMode\b/.test(html), `${file}: no document.designMode allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\buserAgentData\b|\bhardwareConcurrency\b|\bdeviceMemory\b|\bmaxTouchPoints\b/.test(css), 'style.css: no browser or device fingerprinting API allowed');
+    });
 });
