@@ -1385,4 +1385,22 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             assert.ok(!/lorem\s+ipsum/i.test(html), `${file}: no lorem ipsum placeholder text allowed`);
         }
     });
+
+    it('no page carries an unfinished-work marker or a deprecated presentational attribute', function() {
+        // A TODO/FIXME/XXX/HACK marker or a "coming soon" note left in
+        // a shipped page means unfinished work reached the live site,
+        // and deprecated presentational attributes (bgcolor, align,
+        // valign, cellpadding, cellspacing) belong in CSS, not markup
+        // — styling here is Tailwind/CSS throughout. Neither is caught
+        // by the dead-anchor guard (different placeholder family) or
+        // the obsolete-element guard (elements, not attributes).
+        // Pre-audit: all 52 pages already comply (no markers, no
+        // deprecated presentational attributes anywhere).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\b(TODO|FIXME|XXX|HACK)\b/.test(html), `${file}: no unfinished-work marker (TODO/FIXME/XXX/HACK) allowed`);
+            assert.ok(!/coming\s+soon/i.test(html), `${file}: no "coming soon" placeholder text allowed`);
+            assert.ok(!/\s(bgcolor|align|valign|cellpadding|cellspacing)\s*=/i.test(html), `${file}: no deprecated presentational attribute allowed`);
+        }
+    });
 });
