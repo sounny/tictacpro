@@ -1578,4 +1578,29 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             assert.ok(!/\bimportScripts\s*\(/.test(html), `${file}: no importScripts() allowed`);
         }
     });
+
+    it('no page makes a runtime network request or opens a cross-context message channel', function() {
+        // Every resource the site needs (Tailwind, Inter, and 3D
+        // Pro's pinned Three.js modules) is loaded declaratively
+        // from markup, and every game is fully local: no game
+        // needs fetch, XMLHttpRequest, a WebSocket, an EventSource
+        // (server-sent events), navigator.sendBeacon, window
+        // postMessage, or a BroadcastChannel. None of these was
+        // guarded before, so a copied-in snippet could silently
+        // phone home or open a channel to another origin without
+        // any existing guard noticing — the CDN allowlist guard
+        // covers only markup-level loads, not script-level calls.
+        // Pre-audit: all 52 pages already comply (none of these
+        // APIs appear in any page).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\bfetch\s*\(/.test(html), `${file}: no fetch() allowed (resources load from markup only)`);
+            assert.ok(!/\bXMLHttpRequest\b/.test(html), `${file}: no XMLHttpRequest allowed`);
+            assert.ok(!/\bWebSocket\b/.test(html), `${file}: no WebSocket allowed`);
+            assert.ok(!/\bEventSource\b/.test(html), `${file}: no EventSource allowed`);
+            assert.ok(!/\bsendBeacon\b/.test(html), `${file}: no navigator.sendBeacon allowed`);
+            assert.ok(!/\bpostMessage\s*\(/.test(html), `${file}: no postMessage() allowed`);
+            assert.ok(!/\bBroadcastChannel\b/.test(html), `${file}: no BroadcastChannel allowed`);
+        }
+    });
 });
