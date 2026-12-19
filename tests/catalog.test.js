@@ -1313,4 +1313,22 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             assert.ok(html.indexOf('</body>') < html.indexOf('</html>'), `${file}: </body> must precede </html>`);
         }
     });
+
+    it('every page heading hierarchy starts with its H1 and never skips a level', function() {
+        // The single-H1 guard counted H1s only: a page whose first
+        // heading was an H2, or that jumped H1 -> H3, would have passed
+        // every existing guard while breaking the heading outline
+        // screen readers navigate by. Pre-audit: all 52 pages comply
+        // (first heading is the H1; levels only ever rise by one,
+        // H1 -> H2, and fall freely).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            const levels = [...html.matchAll(/<h([1-6])\b/g)].map(m => Number(m[1]));
+            assert.ok(levels.length >= 1, `${file}: at least one heading required`);
+            assert.strictEqual(levels[0], 1, `${file}: first heading must be the H1 (found h${levels[0]})`);
+            for (let i = 1; i < levels.length; i++) {
+                assert.ok(levels[i] <= levels[i - 1] + 1, `${file}: heading ${i + 1} skips a level (h${levels[i - 1]} -> h${levels[i]})`);
+            }
+        }
+    });
 });
