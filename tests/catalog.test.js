@@ -1444,4 +1444,22 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             assert.ok(!raw.endsWith('\n\n'), `${file}: must end with exactly one trailing newline, not a blank line`);
         }
     });
+
+    it('no page or shared stylesheet carries trailing whitespace or tab characters', function() {
+        // Trailing whitespace was never guarded: 328 lines across all
+        // 52 pages and style.css carried it (whitespace-only blank lines
+        // in style blocks, plus stray spaces at line ends in a handful
+        // of older game scripts). It bloats diffs, makes later edits
+        // look like they touch unrelated lines, and a tab sneaking in
+        // would fight the space indentation used everywhere else.
+        // This run stripped every trailing space/tab; no page uses a
+        // <pre> block, so no content depends on trailing whitespace.
+        for (const file of ['index.html', '404.html', 'style.css', ...gameFiles]) {
+            const raw = fs.readFileSync(path.join(root, file), 'utf8');
+            assert.ok(!raw.includes('\t'), `${file}: no tab characters allowed (space indentation only)`);
+            raw.split('\n').forEach((line, i) => {
+                assert.strictEqual(line, line.trimEnd(), `${file}:${i + 1}: no trailing whitespace allowed`);
+            });
+        }
+    });
 });

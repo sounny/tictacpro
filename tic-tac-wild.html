@@ -100,7 +100,7 @@
             border-radius: 5px;
             cursor: pointer;
         }
-    
+
         /* Reduced motion (accessibility) */
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
@@ -110,7 +110,7 @@
                 scroll-behavior: auto !important;
             }
         }
-    
+
         .skip-link { position: absolute; left: -9999px; top: 0; background: #0ea5e9; color: #ffffff; padding: 0.75rem 1.25rem; z-index: 100; border-radius: 0 0 8px 0; font-weight: 600; }
         .skip-link:focus { left: 0; outline: 3px solid #38bdf8; outline-offset: 2px; }
         button:focus-visible, a:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
@@ -401,7 +401,7 @@
                 });
             }
         }
-        
+
         function toggleBoardInteraction(enable) {
             const cells = document.querySelectorAll('.cell');
             cells.forEach(cell => {
@@ -440,7 +440,7 @@
             }
             initializeGame();
         });
-        
+
         changeModeButton.addEventListener('click', () => {
             gameAreaDiv.classList.add('hidden');
             modeSelectionDiv.classList.remove('hidden');
@@ -453,7 +453,7 @@
         chooseOButton.addEventListener('click', () => {
             selectedSymbol = 'O';
         });
-        
+
         gameBoardElement.addEventListener('keydown', (event) => {
             if (event.key === 'Enter' || event.key === ' ') {
                 const activeElement = document.activeElement;
