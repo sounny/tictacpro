@@ -1427,4 +1427,21 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             }
         }
     });
+
+    it('every page uses LF line endings and ends with a single trailing newline after </html>', function() {
+        // File-ending hygiene was never guarded: 4 game pages (Blitz,
+        // Classic, Time, Two) ended at "</html>" with no final newline,
+        // unlike the other 48 pages — a missing final newline makes
+        // POSIX tools and some diff/concat pipelines treat the last
+        // line as incomplete, and a CRLF sneaking in from a Windows
+        // editor would rewrite every line of a page in one diff.
+        // This run added the missing newline to those 4 pages and
+        // refreshed their sitemap lastmod dates to match.
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const raw = fs.readFileSync(path.join(root, file), 'utf8');
+            assert.ok(!raw.includes('\r'), `${file}: no CR/CRLF line endings allowed (LF only)`);
+            assert.ok(raw.endsWith('</html>\n'), `${file}: must end with "</html>" followed by a newline`);
+            assert.ok(!raw.endsWith('\n\n'), `${file}: must end with exactly one trailing newline, not a blank line`);
+        }
+    });
 });
