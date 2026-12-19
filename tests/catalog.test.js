@@ -1731,4 +1731,39 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/\bIntersectionObserver\b|\bResizeObserver\b|\bMutationObserver\b|\bgetGamepads\b|\bEyeDropper\b|\bIdleDetector\b/.test(css), 'style.css: no observer, gamepad, eyedropper or idle-detection API allowed');
     });
+
+    it('no page uses a web-animation, screen, crypto, blob/file or programmatic scroll/print API', function() {
+        // Every game animates with CSS transitions and renders
+        // synchronously on each move: nothing needs the Web
+        // Animations API, JS media queries, screen/viewport
+        // introspection, Web Crypto, Blob or File reading,
+        // object URLs, programmatic scrolling, or printing.
+        // Each would add behaviour a copied-in snippet could
+        // introduce silently, and none was guarded before (CSS
+        // @media print rules and 3D Pro's requestAnimationFrame
+        // render loop are not these APIs and stay allowed).
+        // Pre-audit: all 52 pages already comply (none of these
+        // APIs appear in any page or in style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\.animate\s*\(/.test(html), `${file}: no Web Animations animate() allowed`);
+            assert.ok(!/\bgetAnimations\b/.test(html), `${file}: no getAnimations allowed`);
+            assert.ok(!/\bAnimationTimeline\b/.test(html), `${file}: no AnimationTimeline allowed`);
+            assert.ok(!/\bmatchMedia\b/.test(html), `${file}: no matchMedia allowed`);
+            assert.ok(!/\bscreen\./.test(html), `${file}: no Screen API allowed`);
+            assert.ok(!/\bvisualViewport\b/.test(html), `${file}: no VisualViewport API allowed`);
+            assert.ok(!/\bdevicePixelRatio\b/.test(html), `${file}: no devicePixelRatio allowed`);
+            assert.ok(!/\bcrypto\./.test(html), `${file}: no Web Crypto API allowed`);
+            assert.ok(!/\bFileReader\b/.test(html), `${file}: no FileReader allowed`);
+            assert.ok(!/\bnew\s+Blob\b/.test(html), `${file}: no Blob construction allowed`);
+            assert.ok(!/\bcreateObjectURL\b/.test(html), `${file}: no object URL creation allowed`);
+            assert.ok(!/\brevokeObjectURL\b/.test(html), `${file}: no object URL revocation allowed`);
+            assert.ok(!/\bURLSearchParams\b/.test(html), `${file}: no URLSearchParams allowed`);
+            assert.ok(!/\.(?:scrollTo|scrollBy|scrollIntoView)\s*\(/.test(html), `${file}: no programmatic scrolling allowed`);
+            assert.ok(!/\bwindow\.print\b/.test(html), `${file}: no window.print allowed`);
+            assert.ok(!/(?<![\w.])print\s*\(/.test(html), `${file}: no print() call allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\bmatchMedia\b|\bFileReader\b|\bcreateObjectURL\b|\bvisualViewport\b/.test(css), 'style.css: no media-query, file, object-URL or viewport API allowed');
+    });
 });
