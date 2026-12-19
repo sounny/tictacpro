@@ -1314,6 +1314,24 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
     });
 
+    it('no page uses a form or a form control element', function() {
+        // Every game is driven by buttons and clickable cells wired
+        // with addEventListener; the type="button" guard exists
+        // precisely because a button's default type is "submit".
+        // A <form> (or an <input>/<select>/<textarea>) copied in
+        // from a template would submit and reload the page mid-game
+        // and lose the board state, and no existing guard would
+        // catch it. Pre-audit: all 52 pages already comply (no form
+        // elements anywhere; number/trivia input goes through the
+        // JS prompt() dialog, not a form field).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            for (const tag of ['form', 'input', 'select', 'textarea']) {
+                assert.ok(!new RegExp(`<${tag}[\\s>]`, 'i').test(html), `${file}: no <${tag}> element allowed`);
+            }
+        }
+    });
+
     it('every page heading hierarchy starts with its H1 and never skips a level', function() {
         // The single-H1 guard counted H1s only: a page whose first
         // heading was an H2, or that jumped H1 -> H3, would have passed
