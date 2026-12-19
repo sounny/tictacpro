@@ -100,7 +100,7 @@
             border-radius: 5px;
             cursor: pointer;
         }
-    
+
         /* Reduced motion (accessibility) */
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
@@ -110,7 +110,7 @@
                 scroll-behavior: auto !important;
             }
         }
-    
+
         .skip-link { position: absolute; left: -9999px; top: 0; background: #0ea5e9; color: #ffffff; padding: 0.75rem 1.25rem; z-index: 100; border-radius: 0 0 8px 0; font-weight: 600; }
         .skip-link:focus { left: 0; outline: 3px solid #38bdf8; outline-offset: 2px; }
         button:focus-visible, a:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
@@ -265,18 +265,18 @@
             availableNumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9];
             // playerNumbers = { 'X': [], 'O': [] }; // Reset if using
             gameActive = true;
-            
+
             // Player X always starts in 2P mode, random in PvC
             if (gameMode === '2P') {
                 currentPlayer = 'X';
             } else if (gameMode === 'PvC') {
                 // currentPlayer = Math.random() < 0.5 ? 'X' : 'O'; // Randomly decide who starts
                 // Let's make Player X (human) always start for now in PvC for easier testing. Can be changed later.
-                currentPlayer = 'X'; 
+                currentPlayer = 'X';
             }
 
             updateStatus();
-            renderBoard(); 
+            renderBoard();
 
             if (gameMode === 'PvC' && currentPlayer === 'O' && gameActive) {
                 statusElement.textContent = "Computer's (O) thinking...";
@@ -284,7 +284,7 @@
                 setTimeout(() => {
                     computerMove();
                     toggleBoardInteraction(true);
-                }, 1000); 
+                }, 1000);
             }
         }
 
@@ -313,7 +313,7 @@
                 cell.setAttribute('aria-label', `Cell ${index + 1}, currently ${number || 'empty'}`);
                 cell.setAttribute('role', 'button');
                 cell.setAttribute('tabindex', '0');
-                
+
                 if (number === null) { // Only add listeners to empty cells
                     cell.addEventListener('click', handleCellClick);
                     cell.addEventListener('touchend', handleCellClick, { passive: false });
@@ -324,14 +324,14 @@
 
         // Function to handle a cell click
         function handleCellClick(event) {
-            event.preventDefault(); 
+            event.preventDefault();
             if (!gameActive) return;
 
-            const clickedCell = event.currentTarget; 
+            const clickedCell = event.currentTarget;
             const clickedCellIndex = parseInt(clickedCell.dataset.index);
 
             if (board[clickedCellIndex] !== null) { // Cell already taken
-                return; 
+                return;
             }
 
             if (availableNumbers.length === 0) {
@@ -340,7 +340,7 @@
                 // The makeMove function will check availableNumbers.length === 0 for a draw.
                 return;
             }
-            
+
             let chosenNumberStr;
             let chosenNumber;
 
@@ -360,7 +360,7 @@
 
             makeMove(clickedCellIndex, chosenNumber, currentPlayer);
 
-            if (!gameActive) return; 
+            if (!gameActive) return;
 
             // PvC: Computer's turn
             if (gameMode === 'PvC' && currentPlayer === 'O' && gameActive) {
@@ -368,8 +368,8 @@
                 toggleBoardInteraction(false);
                 setTimeout(() => {
                     computerMove();
-                    toggleBoardInteraction(true); 
-                }, 700); 
+                    toggleBoardInteraction(true);
+                }, 700);
             }
         }
 
@@ -377,7 +377,7 @@
         function makeMove(index, number, player) {
             if (board[index] === null && availableNumbers.includes(number) && gameActive) {
                 board[index] = number;
-                
+
                 // Remove number from availableNumbers
                 availableNumbers = availableNumbers.filter(n => n !== number);
                 // if (player === 'X') playerNumbers.X.push(number); // Optional tracking
@@ -385,22 +385,22 @@
 
                 renderBoard(); // Re-render to update the cell and remove listeners from played cell
 
-                if (checkWin()) { 
+                if (checkWin()) {
                     endGame(false, player); // Player who made the move is the winner
                 } else if (availableNumbers.length === 0) { // Draw if no numbers left and no win
-                    endGame(true); 
+                    endGame(true);
                 } else {
                     switchPlayer();
                 }
             }
         }
-        
+
         // function checkNoValidMoves() { // Simplified - primarily based on availableNumbers now
         //     if (availableNumbers.length === 0) return true; // No numbers left
         //     // Check if there are empty cells
         //     const emptyCells = getEmptyCellsIndices();
         //     if (emptyCells.length === 0) return true; // No empty cells left
-        //     return false; 
+        //     return false;
         // }
 
 
@@ -435,11 +435,11 @@
 
             // 1. Check if computer ('O') can win in the next move
             for (const cellIndex of getEmptyCellsIndices()) {
-                for (const number of availableNumbers) { 
+                for (const number of availableNumbers) {
                     board[cellIndex] = number; // Try move
                     if (checkWin()) {
                         // Winning move found, make it definitively
-                        makeMove(cellIndex, number, 'O'); 
+                        makeMove(cellIndex, number, 'O');
                         // makeMove will handle availableNumbers, render, and endGame
                         return; // Exit computerMove after making a winning move
                     }
@@ -449,11 +449,11 @@
 
             // 2. Check if player ('X') can win in the next move, and block them
             for (const cellIndex of getEmptyCellsIndices()) {
-                for (const playerNumber of availableNumbers) { 
+                for (const playerNumber of availableNumbers) {
                     board[cellIndex] = playerNumber; // Player's hypothetical move
-                    if (checkWin()) { 
+                    if (checkWin()) {
                         board[cellIndex] = null; // Undo player's hypothetical move
-                        
+
                         let computerNumberToBlock;
                         const potentialBlockNumbers = availableNumbers.filter(n => n !== playerNumber);
                         if (potentialBlockNumbers.length > 0) {
@@ -461,7 +461,7 @@
                         } else {
                             // This means playerNumber is the only number left in availableNumbers.
                             // Computer must use it if it's going to block that cell.
-                            computerNumberToBlock = playerNumber; 
+                            computerNumberToBlock = playerNumber;
                         }
 
                         if (computerNumberToBlock && availableNumbers.includes(computerNumberToBlock)) {
@@ -473,7 +473,7 @@
                     board[cellIndex] = null; // Undo player's hypothetical move
                 }
             }
-            
+
             // 3. Basic Strategy: Try to take the center cell (index 4) if it's empty
             if (board[4] === null) {
                 if (availableNumbers.length > 0) {
@@ -493,11 +493,11 @@
                 makeMove(randomCellIndex, randomNumber, 'O');
                 return;
             }
-            
+
             // If no move was made and game should end (e.g. no numbers, no cells empty)
             // This check is likely redundant if makeMove covers all end conditions.
             if (gameActive && (availableNumbers.length === 0 || getEmptyCellsIndices().length === 0) ) {
-                 endGame(true); 
+                 endGame(true);
             }
         }
 
@@ -522,13 +522,13 @@
                         [a, b, c].forEach(idx => gameBoardElement.children[idx].classList.add('bg-yellow-400', 'text-slate-800'));
                     }
                 });
-                
+
                 const winnerName = (gameMode === 'PvC' && winner === 'O') ? "Computer (O)" : `Player ${winner}`;
                 statusElement.textContent = `${winnerName} wins!`;
                 showModal(`${winnerName} wins by making 15! Congratulations!`);
             }
         }
-        
+
         function toggleBoardInteraction(enable) {
             const cells = document.querySelectorAll('.cell');
             cells.forEach(cell => {
@@ -563,13 +563,13 @@
             // currentPlayer will be reset in initializeGame based on mode
             initializeGame();
         });
-        
+
         changeModeButton.addEventListener('click', () => {
             gameAreaDiv.classList.add('hidden');
             modeSelectionDiv.classList.remove('hidden');
-            statusElement.textContent = ""; 
+            statusElement.textContent = "";
         });
-        
+
         gameBoardElement.addEventListener('keydown', (event) => {
             if (event.key === 'Enter' || event.key === ' ') {
                 const activeElement = document.activeElement;

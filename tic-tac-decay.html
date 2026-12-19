@@ -52,7 +52,7 @@
             }
         }
             #gameBoard > div:focus { outline: 3px solid #38bdf8; outline-offset: 2px; }
-    
+
         /* Reduced motion (accessibility) */
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
@@ -62,7 +62,7 @@
                 scroll-behavior: auto !important;
             }
         }
-    
+
         .skip-link { position: absolute; left: -9999px; top: 0; background: #0ea5e9; color: #ffffff; padding: 0.75rem 1.25rem; z-index: 100; border-radius: 0 0 8px 0; font-weight: 600; }
         .skip-link:focus { left: 0; outline: 3px solid #38bdf8; outline-offset: 2px; }
         button:focus-visible, a:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
@@ -211,10 +211,10 @@
                 // Tailwind classes for cell styling
                 cell.classList.add(
                     'w-20', 'h-20', 'sm:w-24', 'sm:h-24', 'md:w-28', 'md:h-28', // Responsive sizing
-                    'bg-slate-800', 'rounded-lg', 
-                    'flex', 'items-center', 'justify-center', 
-                    'text-4xl', 'sm:text-5xl', 'md:text-6xl', 'font-bold', 
-                    'cursor-pointer', 'hover:bg-slate-700', 
+                    'bg-slate-800', 'rounded-lg',
+                    'flex', 'items-center', 'justify-center',
+                    'text-4xl', 'sm:text-5xl', 'md:text-6xl', 'font-bold',
+                    'cursor-pointer', 'hover:bg-slate-700',
                     'transition-all', 'duration-150', 'ease-in-out'
                 );
                 cell.dataset.index = i; // Store cell index
@@ -255,16 +255,16 @@
             // If player has more than MAX_PIECES, remove the oldest one
             if (currentPlayersPieceQueue.length > MAX_PIECES_PER_PLAYER) {
                 const oldestPiece = currentPlayersPieceQueue.shift(); // Get and remove oldest piece from queue
-                
+
                 // Apply fade-out animation
                 oldestPiece.element.classList.add('fade-out');
 
                 // Delay removal until animation completes
                 setTimeout(() => {
                     board[oldestPiece.index] = ''; // Clear from logical board
-                    
+
                     // Clear from DOM and reset styles
-                    oldestPiece.element.textContent = ''; 
+                    oldestPiece.element.textContent = '';
                     oldestPiece.element.setAttribute('aria-label', `Cell ${oldestPiece.index + 1}, currently empty`);
                     oldestPiece.element.classList.remove('text-red-500', 'text-blue-500', 'fade-out');
                     oldestPiece.element.classList.add('hover:bg-slate-700'); // Re-enable hover
@@ -524,7 +524,7 @@
             statusArea.textContent = `Player ${currentPlayer}'s turn`;
             toggleBoardInteraction(true); // Ensure board is enabled
             // }
-            
+
             Array.from(boardElement.children).forEach(cell => {
                 cell.textContent = '';
                 cell.setAttribute('aria-label', `Cell ${parseInt(cell.dataset.index) + 1}, currently empty`);
@@ -551,7 +551,7 @@
             messageModal.removeAttribute('aria-hidden'); modalCloseButton.focus();
             messageModal.classList.add('flex'); // Use flex to center
             // Trigger reflow for transition
-            void modalDialog.offsetWidth; 
+            void modalDialog.offsetWidth;
             modalDialog.classList.remove('scale-95', 'opacity-0');
             modalDialog.classList.add('scale-100', 'opacity-100');
         }

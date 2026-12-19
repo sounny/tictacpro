@@ -150,7 +150,7 @@
             0%, 100% { transform: scale(1); }
             50% { transform: scale(1.1); }
         }
-    
+
         /* Reduced motion (accessibility) */
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
@@ -160,7 +160,7 @@
                 scroll-behavior: auto !important;
             }
         }
-    
+
         .skip-link { position: absolute; left: -9999px; top: 0; background: #0ea5e9; color: #ffffff; padding: 0.75rem 1.25rem; z-index: 100; border-radius: 0 0 8px 0; font-weight: 600; }
         .skip-link:focus { left: 0; outline: 3px solid #38bdf8; outline-offset: 2px; }
         button:focus-visible, a:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
@@ -393,7 +393,7 @@
             gameBoardElement.innerHTML = '';
             gameBoardElement.className = `grid gap-1.5 mx-auto bg-slate-500 rounded-lg overflow-hidden shadow-lg board-transition`;
             gameBoardElement.classList.add(`grid-cols-${boardSize}`);
-            
+
             board.forEach((mark, index) => {
                 const cell = document.createElement('div');
                 cell.classList.add('cell', 'rounded-md');
@@ -439,7 +439,7 @@
             if (board[index] === '' && gameActive) {
                 board[index] = player;
                 moveCount++;
-                
+
                 const cellElement = gameBoardElement.children[index];
                 cellElement.textContent = player;
                 if (player === 'X') cellElement.classList.add('x');
@@ -475,7 +475,7 @@
 
         function getWinningConditions() {
             const conditions = [];
-            
+
             // Rows
             for (let i = 0; i < boardSize; i++) {
                 const row = [];
@@ -484,7 +484,7 @@
                 }
                 conditions.push(row);
             }
-            
+
             // Columns
             for (let j = 0; j < boardSize; j++) {
                 const col = [];
@@ -493,21 +493,21 @@
                 }
                 conditions.push(col);
             }
-            
+
             // Diagonal (top-left to bottom-right)
             const diag1 = [];
             for (let i = 0; i < boardSize; i++) {
                 diag1.push(i * boardSize + i);
             }
             conditions.push(diag1);
-            
+
             // Diagonal (top-right to bottom-left)
             const diag2 = [];
             for (let i = 0; i < boardSize; i++) {
                 diag2.push(i * boardSize + (boardSize - 1 - i));
             }
             conditions.push(diag2);
-            
+
             return conditions;
         }
 
@@ -562,7 +562,7 @@
 
             // 4. Take a corner
             if (bestMove === -1) {
-                const corners = boardSize === 3 
+                const corners = boardSize === 3
                     ? [0, 2, 6, 8]
                     : [0, 3, 12, 15];
                 const availableCorners = corners.filter(index => board[index] === '');
