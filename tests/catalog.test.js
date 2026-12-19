@@ -1403,4 +1403,28 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             assert.ok(!/\s(bgcolor|align|valign|cellpadding|cellspacing)\s*=/i.test(html), `${file}: no deprecated presentational attribute allowed`);
         }
     });
+
+    it('every fragment link resolves to an element id in its target page', function() {
+        // The broken-link guard checks that local href targets exist
+        // as files but skips fragment-only refs, and the dead-anchor
+        // guard only bans the empty "#" form: a link to "#missing" or
+        // "page.html#missing" would pass both while landing nowhere.
+        // The skip links are the live case (52 fragment hrefs, all
+        // "#main-content"); this guard resolves every fragment —
+        // same-page or cross-page — against the ids of its target
+        // page. Pre-audit: all 52 fragment hrefs already resolve.
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            const idsIn = (target) => new Set([...read(target).matchAll(/id="([^"]+)"/g)].map(m => m[1]));
+            for (const m of html.matchAll(/href="([^"]*#[^"]*)"/g)) {
+                const href = m[1];
+                if (/^(https?:|data:|mailto:)/i.test(href)) continue;
+                const [page, frag] = href.split('#');
+                if (!frag) continue;
+                const target = page || file;
+                assert.ok(fs.existsSync(path.join(root, target)), `${file}: fragment link target ${target} must exist`);
+                assert.ok(idsIn(target).has(frag), `${file}: fragment #${frag} must resolve to an id in ${target}`);
+            }
+        }
+    });
 });
