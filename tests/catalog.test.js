@@ -1256,4 +1256,35 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             }
         }
     });
+
+    it('every skip link has its exact wording and form, every game noscript notice is the shared wording, and every game page has exactly one style block', function() {
+        // The skip-link and noscript polish runs were guarded only for
+        // presence (href/id and a bare <noscript tag): a reworded or
+        // restyled copy-in on one page — or a second <style> block
+        // splitting a page's rules — would have passed every existing
+        // guard while breaking the shared pattern. The wording is
+        // load-bearing: "Skip to game" (singular) lands on a game,
+        // "Skip to games" (plural) lands on the catalog, and the
+        // noscript paragraph is inline-styled because the Tailwind
+        // CDN is itself JavaScript and cannot style it with JS off.
+        // Index/404 are static and work without JS, so they must NOT
+        // carry a noscript notice. Pre-audit: all 52 pages comply.
+        const gameSkip = '<a href="#main-content" class="skip-link">Skip to game</a>';
+        const catalogSkip = '<a href="#main-content" class="skip-link">Skip to games</a>';
+        const noscript = '<noscript><p style="text-align:center;padding:1rem;margin:1rem auto;max-width:28rem;background:#1e293b;color:#f1f5f9;border:1px solid #38bdf8;border-radius:0.5rem;font-family:system-ui,sans-serif;">This game needs JavaScript enabled to play. Please enable JavaScript and reload the page.</p></noscript>';
+        for (const file of gameFiles) {
+            const html = read(file);
+            assert.ok(html.includes(gameSkip), `${file}: skip link must be exactly ${gameSkip}`);
+            assert.ok(html.includes(noscript), `${file}: noscript notice must be the shared inline-styled wording`);
+            assert.strictEqual((html.match(/<style[\s>]/g) || []).length, 1, `${file}: exactly one <style> block required`);
+            assert.ok(html.includes('.skip-link'), `${file}: style block must carry the .skip-link rule`);
+        }
+        for (const file of ['index.html', '404.html']) {
+            const html = read(file);
+            assert.ok(html.includes(catalogSkip), `${file}: skip link must be exactly ${catalogSkip}`);
+            assert.ok(!html.includes('<noscript'), `${file}: static page must not carry a noscript notice (it works without JavaScript)`);
+            assert.strictEqual((html.match(/<style[\s>]/g) || []).length, 0, `${file}: no inline <style> block (styling comes from style.css)`);
+        }
+        assert.ok(read('style.css').includes('.skip-link'), 'style.css must carry the .skip-link rule for index/404');
+    });
 });
