@@ -1462,4 +1462,31 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             });
         }
     });
+
+    it('every repo text file uses LF, a single final newline and no trailing whitespace, and humans.txt is not stale', function() {
+        // The two hygiene guards above covered only the HTML pages and
+        // style.css: AGENTS_WORKFLOW.md still carried trailing whitespace
+        // on 2 lines, and humans.txt still said "Last update: 2026-12-17"
+        // two days after the site last changed. This guard extends the
+        // same hygiene to every root text/config file and ties the
+        // humans.txt date to the newest sitemap lastmod, so a future
+        // site-wide polish must refresh it in the same commit.
+        const textFiles = ['README.md', 'AGENTS.md', 'AGENTS_IDEAS.md', 'AGENTS_STYLE_GUIDE.md', 'AGENTS_WORKFLOW.md', 'humans.txt', 'security.txt', 'robots.txt', 'sitemap.xml', 'manifest.webmanifest', 'browserconfig.xml', 'package.json', 'package-lock.json', 'style.css', 'LICENSE', path.join('.well-known', 'security.txt')];
+        for (const file of textFiles) {
+            const raw = fs.readFileSync(path.join(root, file), 'utf8');
+            assert.ok(!raw.includes('\r'), `${file}: no CR/CRLF line endings allowed (LF only)`);
+            assert.ok(!raw.includes('\t'), `${file}: no tab characters allowed`);
+            assert.ok(raw.endsWith('\n') && !raw.endsWith('\n\n'), `${file}: must end with exactly one trailing newline`);
+            raw.split('\n').forEach((line, i) => {
+                assert.strictEqual(line, line.trimEnd(), `${file}:${i + 1}: no trailing whitespace allowed`);
+            });
+        }
+        const humans = fs.readFileSync(path.join(root, 'humans.txt'), 'utf8');
+        const lastUpdate = humans.match(/^Last update: (\d{4}-\d{2}-\d{2})$/m);
+        assert.ok(lastUpdate, 'humans.txt: must carry a "Last update: YYYY-MM-DD" line');
+        const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
+        const lastmods = [...sitemap.matchAll(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/g)].map(m => m[1]).sort();
+        assert.ok(lastmods.length > 0, 'sitemap.xml: must carry lastmod dates');
+        assert.strictEqual(lastUpdate[1], lastmods[lastmods.length - 1], 'humans.txt: Last update must match the newest sitemap lastmod');
+    });
 });
