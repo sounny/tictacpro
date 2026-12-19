@@ -1852,4 +1852,35 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/\bperformance\b|\binnerWidth\b|\bvisibilityState\b/.test(css), 'style.css: no timing, window-geometry or visibility API allowed');
     });
+
+    it('no page uses the HTML drag-and-drop API or a DataTransfer object', function() {
+        // Every game is played by click, tap and keyboard
+        // (Enter/Space on a focused cell): nothing needs HTML
+        // drag-and-drop — no draggable element, no dragstart /
+        // drag / dragenter / dragover / dragleave / drop /
+        // dragend listener, and no DataTransfer object carrying
+        // data into or out of the page. Drag-and-drop is also a
+        // data-transfer surface: a copied-in snippet could use a
+        // drop handler to ingest arbitrary dragged content, or a
+        // dragstart handler to attach page data to anything the
+        // visitor drags out, and none of it was guarded before
+        // (the clipboard guard covers navigator.clipboard only,
+        // and inline on* handler attributes are already banned
+        // separately). Pre-audit: all 52 pages already comply
+        // (no drag, drop or DataTransfer API appears in any page
+        // or in style.css; Tailwind's backdrop classes are not
+        // these APIs).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\bDataTransfer\b/.test(html), `${file}: no DataTransfer allowed`);
+            assert.ok(!/\bdataTransfer\b/.test(html), `${file}: no event.dataTransfer allowed`);
+            assert.ok(!/\bdraggable\s*=/.test(html), `${file}: no draggable attribute allowed`);
+            assert.ok(!/\bsetDragImage\b/.test(html), `${file}: no setDragImage allowed`);
+            assert.ok(!/\bdropEffect\b/.test(html), `${file}: no dropEffect allowed`);
+            assert.ok(!/\beffectAllowed\b/.test(html), `${file}: no effectAllowed allowed`);
+            assert.ok(!/addEventListener\s*\(\s*['"](?:dragstart|drag|dragenter|dragover|dragleave|drop|dragend)['"]/.test(html), `${file}: no drag-and-drop event listener allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\bDataTransfer\b|\bdataTransfer\b|\bdraggable\b/.test(css), 'style.css: no drag-and-drop API allowed');
+    });
 });
