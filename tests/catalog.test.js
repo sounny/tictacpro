@@ -1508,4 +1508,26 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             assert.ok(!/\beval\s*\(/.test(html), `${file}: no eval() allowed`);
         }
     });
+
+    it('no page loads a subresource over http:// or a protocol-relative URL', function() {
+        // The site is served over HTTPS from GitHub Pages, so any
+        // href/src loaded over plain http:// would be blocked as
+        // mixed content (and would downgrade the connection), and a
+        // protocol-relative //host URL inherits whatever scheme the
+        // page was reached over. Neither was guarded before. The
+        // only http:// string allowed anywhere is the SVG namespace
+        // identifier xmlns="http://www.w3.org/2000/svg" — a name,
+        // never fetched. Pre-audit: all 52 pages already comply;
+        // every real subresource is https:// or a relative path.
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            const withoutNamespaces = html.split('http://www.w3.org/2000/svg').join('');
+            assert.ok(!withoutNamespaces.includes('http://'), `${file}: no http:// URL allowed outside the SVG xmlns namespace identifier`);
+            assert.ok(!/(?:href|src|action|poster)\s*=\s*["']\/\//i.test(html), `${file}: no protocol-relative subresource URL allowed`);
+            assert.ok(!/url\(\s*["']?\s*(?:http:|\/\/)/i.test(html), `${file}: no http:// or protocol-relative CSS url() allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!css.includes('http://'), 'style.css: no http:// URL allowed');
+        assert.ok(!/url\(\s*["']?\s*(?:http:|\/\/)/i.test(css), 'style.css: no http:// or protocol-relative CSS url() allowed');
+    });
 });
