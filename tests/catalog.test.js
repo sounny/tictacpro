@@ -1489,4 +1489,23 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.ok(lastmods.length > 0, 'sitemap.xml: must carry lastmod dates');
         assert.strictEqual(lastUpdate[1], lastmods[lastmods.length - 1], 'humans.txt: Last update must match the newest sitemap lastmod');
     });
+
+    it('no page uses a base element, an http-equiv meta, document.write or eval', function() {
+        // A <base> element would rewrite every relative href/src on
+        // the page (all local links here are relative), an
+        // http-equiv="refresh" meta would redirect visitors away,
+        // and document.write / eval are unsafe dynamic-code sinks no
+        // game needs — every game builds its board with DOM methods
+        // and wires behaviour with addEventListener. None of these
+        // was guarded before, so a template copied in from elsewhere
+        // could introduce one silently. Pre-audit: all 52 pages
+        // already comply (none of the four patterns appear anywhere).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/<base[\s>]/i.test(html), `${file}: no <base> element allowed (it would rewrite every relative link)`);
+            assert.ok(!/http-equiv/i.test(html), `${file}: no http-equiv meta allowed (a refresh value would redirect the page)`);
+            assert.ok(!/document\.write\s*\(/.test(html), `${file}: no document.write() allowed`);
+            assert.ok(!/\beval\s*\(/.test(html), `${file}: no eval() allowed`);
+        }
+    });
 });
