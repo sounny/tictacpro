@@ -1631,4 +1631,36 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             assert.ok(!/\bimport\s*\(/.test(html), `${file}: no dynamic import() allowed (static imports only)`);
         }
     });
+
+    it('no page uses a hardware, payment, credential, sharing or persistent-database API', function() {
+        // Every game is a self-contained page with in-memory state:
+        // nothing needs to talk to Bluetooth/USB/serial/HID hardware,
+        // take a payment, read a stored credential, open the native
+        // share sheet or file pickers, vibrate the device, report
+        // battery level, or persist anything in IndexedDB or the
+        // Cache Storage API (the storage guard above covers Web
+        // Storage and cookies; these two persistent stores were not
+        // covered). Each of these would prompt the visitor or reach
+        // outside the page, and none was guarded before, so a
+        // copied-in snippet could add one silently. Pre-audit: all
+        // 52 pages already comply (none of these APIs appear in any
+        // page).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\bindexedDB\b/.test(html), `${file}: no IndexedDB allowed (game state is in-memory only)`);
+            assert.ok(!/\bcaches\s*\./.test(html), `${file}: no Cache Storage API allowed`);
+            assert.ok(!/\bPaymentRequest\b/.test(html), `${file}: no PaymentRequest allowed`);
+            assert.ok(!/\bnavigator\.credentials\b/.test(html), `${file}: no Credential Management API allowed`);
+            assert.ok(!/\bnavigator\.bluetooth\b/.test(html), `${file}: no Web Bluetooth allowed`);
+            assert.ok(!/\bnavigator\.usb\b/.test(html), `${file}: no WebUSB allowed`);
+            assert.ok(!/\bnavigator\.serial\b/.test(html), `${file}: no Web Serial allowed`);
+            assert.ok(!/\bnavigator\.hid\b/.test(html), `${file}: no WebHID allowed`);
+            assert.ok(!/\bnavigator\.share\s*\(/.test(html), `${file}: no navigator.share() allowed`);
+            assert.ok(!/\bnavigator\.vibrate\s*\(/.test(html), `${file}: no navigator.vibrate() allowed`);
+            assert.ok(!/\bgetBattery\s*\(/.test(html), `${file}: no Battery Status API allowed`);
+            assert.ok(!/\bshowOpenFilePicker\b/.test(html), `${file}: no File System Access open picker allowed`);
+            assert.ok(!/\bshowSaveFilePicker\b/.test(html), `${file}: no File System Access save picker allowed`);
+            assert.ok(!/\bshowDirectoryPicker\b/.test(html), `${file}: no File System Access directory picker allowed`);
+        }
+    });
 });
