@@ -2457,4 +2457,36 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             assert.ok(!/\b(?:src|href)="http:\/\//.test(html), `${file}: no http:// URL in a src/href attribute allowed`);
         }
     });
+
+    it('no page uses a scroll-timeline, CSS Typed OM or Font Loading API', function() {
+        // Every game animates with plain CSS classes and loads
+        // Inter declaratively from its stylesheet link: nothing
+        // drives animation from scroll position (ScrollTimeline /
+        // ViewTimeline), manipulates styles as typed values
+        // (CSS Typed OM: attributeStyleMap, computedStyleMap,
+        // CSSStyleValue, CSSUnitValue), or loads fonts from script
+        // (Font Loading API: FontFace, FontFaceSet, document.fonts).
+        // A copied-in snippet could tie board motion to scrolling,
+        // rewrite styles invisibly to markup review, or fetch font
+        // files from script, and no earlier guard names this
+        // surface (the web-animation guard covers animate() and
+        // timelines, the resource-loading guard covers only the
+        // declarative Inter link). Pre-audit: all 52 pages already
+        // comply (none of these APIs appear in any page or in
+        // style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\bScrollTimeline\b/.test(html), `${file}: no ScrollTimeline allowed`);
+            assert.ok(!/\bViewTimeline\b/.test(html), `${file}: no ViewTimeline allowed`);
+            assert.ok(!/\battributeStyleMap\b/.test(html), `${file}: no Typed OM attributeStyleMap allowed`);
+            assert.ok(!/\bcomputedStyleMap\b/.test(html), `${file}: no Typed OM computedStyleMap allowed`);
+            assert.ok(!/\bCSSStyleValue\b/.test(html), `${file}: no CSSStyleValue allowed`);
+            assert.ok(!/\bCSSUnitValue\b/.test(html), `${file}: no CSSUnitValue allowed`);
+            assert.ok(!/\bFontFace\b/.test(html), `${file}: no FontFace allowed`);
+            assert.ok(!/\bFontFaceSet\b/.test(html), `${file}: no FontFaceSet allowed`);
+            assert.ok(!/document\.fonts\b/.test(html), `${file}: no document.fonts allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\bScrollTimeline\b|\bViewTimeline\b|\battributeStyleMap\b|\bcomputedStyleMap\b|\bCSSStyleValue\b|\bCSSUnitValue\b|\bFontFace\b|\bFontFaceSet\b|document\.fonts\b/.test(css), 'style.css: no scroll-timeline, Typed OM or Font Loading API allowed');
+    });
 });
