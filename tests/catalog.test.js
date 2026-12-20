@@ -2008,4 +2008,34 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/\bconfirm\s*\(|\bprompt\s*\(|\balert\s*\(/.test(css), 'style.css: no native dialog calls allowed');
     });
+
+    it('no page uses shadow DOM, custom elements, template/slot, popover or view transitions', function() {
+        // Every game renders with plain, inspectable DOM: boards
+        // are ordinary elements the tests and assistive tech can
+        // read directly. Nothing needs encapsulated shadow trees
+        // (attachShadow / shadowRoot), a custom-element registry
+        // (customElements), <template> / <slot> composition, the
+        // Popover API (popover attribute, showPopover /
+        // hidePopover / togglePopover) or View Transitions
+        // (startViewTransition) — the result modal is a plain
+        // labelled dialog div, guarded above. Those are component
+        // surfaces a copied-in snippet could use to hide markup
+        // and behaviour from the page's own tests and accessibility
+        // tree, and none was guarded before. Pre-audit: all 52
+        // pages already comply (none of these APIs or elements
+        // appear in any page or in style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\battachShadow\b/.test(html), `${file}: no attachShadow allowed`);
+            assert.ok(!/\bshadowRoot\b/.test(html), `${file}: no shadowRoot allowed`);
+            assert.ok(!/\bcustomElements\b/.test(html), `${file}: no customElements allowed`);
+            assert.ok(!/<template[\s>]/i.test(html), `${file}: no <template> element allowed`);
+            assert.ok(!/<slot[\s>]/i.test(html), `${file}: no <slot> element allowed`);
+            assert.ok(!/\bpopover\b/.test(html), `${file}: no popover API allowed`);
+            assert.ok(!/\b(?:showPopover|hidePopover|togglePopover)\b/.test(html), `${file}: no popover show/hide allowed`);
+            assert.ok(!/\bstartViewTransition\b/.test(html), `${file}: no startViewTransition allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\battachShadow\b|\bcustomElements\b|\bstartViewTransition\b/.test(css), 'style.css: no shadow DOM, custom-element or view-transition API allowed');
+    });
 });
