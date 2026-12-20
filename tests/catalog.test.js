@@ -2038,4 +2038,26 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/\battachShadow\b|\bcustomElements\b|\bstartViewTransition\b/.test(css), 'style.css: no shadow DOM, custom-element or view-transition API allowed');
     });
+
+    it('no page traverses or introspects the browser history', function() {
+        // Navigation between pages is plain links: the index cards
+        // and each game's Return to Menu footer. The navigation
+        // guard above already bans rewriting history entries
+        // (pushState / replaceState), but nothing guarded moving
+        // through the visitor's existing history — history.back(),
+        // history.forward() and history.go() would yank the visitor
+        // out of the game to wherever they came from, and
+        // history.length / history.state / history.scrollRestoration
+        // introspect or alter that shared browser state, which no
+        // local game needs. Pre-audit: all 52 pages already comply
+        // (no history reference of any kind appears in any page or
+        // in style.css beyond the pushState/replaceState guard).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\bhistory\s*\.\s*(?:back|forward|go)\s*\(/.test(html), `${file}: no history traversal allowed`);
+            assert.ok(!/\bhistory\s*\.\s*(?:length|state|scrollRestoration)\b/.test(html), `${file}: no history introspection allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\bhistory\s*\./.test(css), 'style.css: no history API allowed');
+    });
 });
