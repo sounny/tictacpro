@@ -2405,4 +2405,31 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/\bLanguageModel\b|\bLanguageDetector\b|\bTranslator\b|\bSummarizer\b|\bRewriter\b|\bProofreader\b|\bWriter\b|window\.ai\b|navigator\.ai\b|self\.ai\b/.test(css), 'style.css: no built-in AI API allowed');
     });
+
+    it('no page uses a Web Locks or Push API', function() {
+        // Every game is a single self-contained page played in one
+        // tab: nothing coordinates work across tabs with Web Locks
+        // (navigator.locks / LockManager), and nothing subscribes
+        // the visitor to push messages (PushManager /
+        // PushSubscription via a registration's pushManager) or
+        // registers content for offline indexing (ContentIndex).
+        // A copied-in snippet could hold a lock to block other
+        // tabs, or — paired with a service worker — keep reaching
+        // the visitor after the tab closes, and no earlier guard
+        // names this surface (service-worker registration and
+        // background sync/fetch properties are guarded separately).
+        // Pre-audit: all 52 pages already comply (none of these
+        // APIs appear in any page or in style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/navigator\.locks\b/.test(html), `${file}: no Web Locks (navigator.locks) allowed`);
+            assert.ok(!/\bLockManager\b/.test(html), `${file}: no LockManager allowed`);
+            assert.ok(!/\bPushManager\b/.test(html), `${file}: no PushManager allowed`);
+            assert.ok(!/\bPushSubscription\b/.test(html), `${file}: no PushSubscription allowed`);
+            assert.ok(!/\bpushManager\b/.test(html), `${file}: no pushManager allowed`);
+            assert.ok(!/\bContentIndex\b/.test(html), `${file}: no Content Index API allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/navigator\.locks\b|\bLockManager\b|\bPushManager\b|\bPushSubscription\b|\bpushManager\b|\bContentIndex\b/.test(css), 'style.css: no Web Locks or Push API allowed');
+    });
 });
