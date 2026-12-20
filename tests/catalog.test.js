@@ -2516,4 +2516,33 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/\bserviceWorker\b|\bServiceWorker\b|\bCacheStorage\b|\bcaches\s*\.|\bMessageChannel\b|\bMessagePort\b/.test(css), 'style.css: no service worker, Cache API or message channel allowed');
     });
+
+    it('no page uses a keyboard-lock, screen-orientation or device-posture API', function() {
+        // Every game is played with ordinary keyboard focus and
+        // the visitor's own display setup: nothing captures the
+        // keyboard (navigator.keyboard, KeyboardLock), locks or
+        // reads the screen orientation (screen.orientation,
+        // ScreenOrientation), or probes foldable/posture state
+        // (navigator.devicePosture, DevicePosture,
+        // getWindowSegments). Keyboard lock would trap the
+        // visitor's keys, orientation locking fights the device,
+        // and posture/segment probing is device fingerprinting —
+        // no earlier guard names this surface (the sensor guard
+        // bans DeviceOrientation events, not the orientation
+        // lock/read API itself).
+        // Pre-audit: all 52 pages already comply (none of these
+        // APIs appear in any page or in style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/navigator\s*\.\s*keyboard\b/.test(html), `${file}: no navigator.keyboard allowed`);
+            assert.ok(!/\bKeyboardLock\b/.test(html), `${file}: no KeyboardLock allowed`);
+            assert.ok(!/screen\s*\.\s*orientation\b/.test(html), `${file}: no screen.orientation allowed`);
+            assert.ok(!/\bScreenOrientation\b/.test(html), `${file}: no ScreenOrientation allowed`);
+            assert.ok(!/\bdevicePosture\b/.test(html), `${file}: no devicePosture allowed`);
+            assert.ok(!/\bDevicePosture\b/.test(html), `${file}: no DevicePosture allowed`);
+            assert.ok(!/\bgetWindowSegments\b/.test(html), `${file}: no getWindowSegments allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\bKeyboardLock\b|\bScreenOrientation\b|\bDevicePosture\b|\bgetWindowSegments\b/.test(css), 'style.css: no keyboard-lock, screen-orientation or device-posture API allowed');
+    });
 });
