@@ -2060,4 +2060,29 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/\bhistory\s*\./.test(css), 'style.css: no history API allowed');
     });
+
+    it('canvas and WebGL stay confined to Tic Tac Toe 3D Pro', function() {
+        // Every variant except 3D Pro renders its board as plain
+        // DOM cells — that is what the per-variant suites, the
+        // keyboard-support guard and assistive tech all read.
+        // Only 3D Pro needs a drawing surface: Three.js renders
+        // the cube through a WebGLRenderer and paints its X/O
+        // face textures on an offscreen 2d canvas. No other page
+        // may use a <canvas> element, a 2d/webgl drawing context
+        // (getContext), WebGLRenderer or CanvasTexture — a
+        // copied-in canvas board elsewhere would be invisible to
+        // the DOM tests and the accessibility tree. Pre-audit:
+        // only tic-tac-3d-pro.html uses any of these.
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            const is3dPro = file === 'tic-tac-3d-pro.html';
+            assert.strictEqual(/<canvas[\s>]/i.test(html), false, `${file}: no static <canvas> element allowed`);
+            assert.strictEqual(/\bWebGLRenderer\b/.test(html), is3dPro, `${file}: WebGLRenderer only in 3D Pro`);
+            assert.strictEqual(/\bCanvasTexture\b/.test(html), is3dPro, `${file}: CanvasTexture only in 3D Pro`);
+            assert.strictEqual(/\bgetContext\s*\(/.test(html), is3dPro, `${file}: getContext only in 3D Pro`);
+            assert.strictEqual(/createElement\s*\(\s*['"]canvas['"]/.test(html), is3dPro, `${file}: canvas creation only in 3D Pro`);
+        }
+        const css = read('style.css');
+        assert.ok(!/<canvas\b|\bWebGLRenderer\b|\bgetContext\b/.test(css), 'style.css: no canvas or WebGL API allowed');
+    });
 });
