@@ -2287,4 +2287,31 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/\bpaintWorklet\b|\bPaintWorklet\b|\bregisterPaint\b|\bregisterLayout\b|\bregisterAnimator\b|\bregisterProperty\b|\bAudioWorklet\b|\bWorklet\b|\brequestMediaKeySystemAccess\b|\bMediaKeys\b|\bMediaKeySession\b|\bMediaKeySystemAccess\b/.test(css), 'style.css: no Houdini worklet or Encrypted Media API allowed');
     });
+
+    it('no page uses a WebRTC peer-connection API', function() {
+        // Every game is a self-contained page played in the tab:
+        // nothing opens a peer-to-peer connection, negotiates a
+        // session description, exchanges ICE candidates, or opens
+        // a data channel to another browser. WebRTC can reveal the
+        // visitor's local network addresses through ICE gathering
+        // and opens a network channel the runtime-network guard
+        // does not name — and it was not guarded before, so a
+        // copied-in snippet could add one silently. Pre-audit: all
+        // 52 pages already comply (none of these APIs appear in
+        // any page or in style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\bRTCPeerConnection\b/.test(html), `${file}: no RTCPeerConnection allowed`);
+            assert.ok(!/\bwebkitRTCPeerConnection\b/.test(html), `${file}: no webkitRTCPeerConnection allowed`);
+            assert.ok(!/\bmozRTCPeerConnection\b/.test(html), `${file}: no mozRTCPeerConnection allowed`);
+            assert.ok(!/\bRTCDataChannel\b/.test(html), `${file}: no RTCDataChannel allowed`);
+            assert.ok(!/\bRTCSessionDescription\b/.test(html), `${file}: no RTCSessionDescription allowed`);
+            assert.ok(!/\bRTCIceCandidate\b/.test(html), `${file}: no RTCIceCandidate allowed`);
+            assert.ok(!/\bcreateDataChannel\b/.test(html), `${file}: no createDataChannel allowed`);
+            assert.ok(!/\bcreateOffer\b/.test(html), `${file}: no createOffer allowed`);
+            assert.ok(!/\bcreateAnswer\b/.test(html), `${file}: no createAnswer allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\bRTCPeerConnection\b|\bwebkitRTCPeerConnection\b|\bmozRTCPeerConnection\b|\bRTCDataChannel\b|\bRTCSessionDescription\b|\bRTCIceCandidate\b|\bcreateDataChannel\b|\bcreateOffer\b|\bcreateAnswer\b/.test(css), 'style.css: no WebRTC peer-connection API allowed');
+    });
 });
