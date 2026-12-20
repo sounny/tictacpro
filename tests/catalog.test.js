@@ -2432,4 +2432,29 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/navigator\.locks\b|\bLockManager\b|\bPushManager\b|\bPushSubscription\b|\bpushManager\b|\bContentIndex\b/.test(css), 'style.css: no Web Locks or Push API allowed');
     });
+
+    it('no page has duplicate ids, unsafe blank-target links, or insecure resource loads', function() {
+        // Three real markup regressions no earlier guard covers:
+        // (1) a duplicated id breaks getElementById lookups, the
+        // skip-link target and every aria-labelledby reference on
+        // that page; (2) a target="_blank" link without
+        // rel="noopener" lets the opened page script-control this
+        // one (reverse tabnabbing) — the only such links today are
+        // the footer links on index.html and 404.html, both already
+        // carrying rel="noopener noreferrer"; (3) an http:// URL in
+        // a src/href attribute would be mixed content on the HTTPS
+        // site (the http:// strings in xmlns/schema.org namespace
+        // identifiers are not fetched and are not matched here).
+        // Pre-audit: all 52 pages already comply.
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+            const dupes = [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
+            assert.deepStrictEqual(dupes, [], `${file}: duplicate id attributes: ${dupes.join(', ')}`);
+            for (const m of html.matchAll(/<a[^>]*target="_blank"[^>]*>/g)) {
+                assert.ok(/rel="[^"]*\bnoopener\b/.test(m[0]), `${file}: target="_blank" link without rel="noopener": ${m[0].slice(0, 80)}`);
+            }
+            assert.ok(!/\b(?:src|href)="http:\/\//.test(html), `${file}: no http:// URL in a src/href attribute allowed`);
+        }
+    });
 });
