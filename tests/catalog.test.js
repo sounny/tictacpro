@@ -1983,4 +1983,29 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/\bcreateRange\b|\bcaretRangeFromPoint\b|\bcaretPositionFromPoint\b/.test(css), 'style.css: no Range or caret API allowed');
     });
+
+    it('native dialogs stay confined to the pages that use them as game input or announcements', function() {
+        // Native dialogs block the whole page, so their use is
+        // deliberately narrow and was unguarded before: prompt()
+        // is game input only in Numerical (choose a number) and
+        // Trivia (answer the question), alert() is the win/tie
+        // announcement only in the six legacy pages that never
+        // grew a result modal (Hex, Numerical, Quantum, Trio,
+        // Ultimate, Twin), and confirm() is used nowhere. Every
+        // other page announces results through its status line
+        // and modal. A copied-in snippet adding a dialog anywhere
+        // else would now fail here instead of shipping silently.
+        // Pre-audit: all 52 pages already comply with exactly
+        // these sets.
+        const promptPages = new Set(['numerical-tic-tac-toe.html', 'tic-tac-trivia.html']);
+        const alertPages = new Set(['hex-tac-toe.html', 'numerical-tic-tac-toe.html', 'tic-tac-quantum.html', 'tic-tac-trio.html', 'tic-tac-ultimate.html', 'twin-tac-toe.html']);
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\bconfirm\s*\(/.test(html), `${file}: no confirm() allowed anywhere`);
+            assert.strictEqual(/\bprompt\s*\(/.test(html), promptPages.has(file), `${file}: prompt() is game input only in Numerical and Trivia`);
+            assert.strictEqual(/\balert\s*\(/.test(html), alertPages.has(file), `${file}: alert() is an announcement only in the six legacy modal-less pages`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\bconfirm\s*\(|\bprompt\s*\(|\balert\s*\(/.test(css), 'style.css: no native dialog calls allowed');
+    });
 });
