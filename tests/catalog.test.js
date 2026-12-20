@@ -2375,4 +2375,34 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/\bFileSystemWritableFileStream\b|\bFileSystemDirectoryHandle\b|\bFileSystemFileHandle\b|\bFileSystemHandle\b|\bcreateSyncAccessHandle\b|\bcreateWritable\b|\bgetDirectoryHandle\b|\bgetFileHandle\b|\bgetDirectory\b/.test(css), 'style.css: no Origin Private File System or File System handle API allowed');
     });
+
+    it('no page uses a built-in AI API', function() {
+        // Every game is deterministic vanilla JS: nothing needs
+        // on-device model inference. No earlier guard names the
+        // built-in AI surface (the Prompt API's LanguageModel, the
+        // Translator, LanguageDetector, Summarizer, Writer,
+        // Rewriter and Proofreader globals, or the window.ai /
+        // navigator.ai / self.ai entry points that first exposed
+        // them). A copied-in snippet could call a local model,
+        // download model weights in the background, or send board
+        // text to a translation/summarisation model without any
+        // existing guard noticing. Pre-audit: all 52 pages already
+        // comply (none of these APIs appear in any page or in
+        // style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\bLanguageModel\b/.test(html), `${file}: no LanguageModel (Prompt API) allowed`);
+            assert.ok(!/\bLanguageDetector\b/.test(html), `${file}: no LanguageDetector allowed`);
+            assert.ok(!/\bTranslator\b/.test(html), `${file}: no Translator allowed`);
+            assert.ok(!/\bSummarizer\b/.test(html), `${file}: no Summarizer allowed`);
+            assert.ok(!/\bRewriter\b/.test(html), `${file}: no Rewriter allowed`);
+            assert.ok(!/\bProofreader\b/.test(html), `${file}: no Proofreader allowed`);
+            assert.ok(!/\bWriter\b/.test(html), `${file}: no Writer allowed`);
+            assert.ok(!/window\.ai\b/.test(html), `${file}: no window.ai allowed`);
+            assert.ok(!/navigator\.ai\b/.test(html), `${file}: no navigator.ai allowed`);
+            assert.ok(!/self\.ai\b/.test(html), `${file}: no self.ai allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\bLanguageModel\b|\bLanguageDetector\b|\bTranslator\b|\bSummarizer\b|\bRewriter\b|\bProofreader\b|\bWriter\b|window\.ai\b|navigator\.ai\b|self\.ai\b/.test(css), 'style.css: no built-in AI API allowed');
+    });
 });
