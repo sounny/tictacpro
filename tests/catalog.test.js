@@ -1949,4 +1949,38 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/\bbeforeunload\b|\bcontextmenu\b/.test(css), 'style.css: no leave-trap or context-menu API allowed');
     });
+
+    it('no page uses in-page find, Range creation or caret APIs', function() {
+        // Every game is played on a fixed board of buttons: nothing
+        // needs to search the page text (window.find), build or
+        // mutate a DOM Range (document.createRange /
+        // createTextRange, new Range, or the Selection range
+        // methods addRange / removeAllRanges / setBaseAndExtent /
+        // selectAllChildren and the anchor/focus node properties),
+        // or locate the text caret under a point
+        // (caretRangeFromPoint / caretPositionFromPoint). Those are
+        // text-manipulation surfaces a copied-in snippet could use
+        // to read, highlight or rewrite page content outside the
+        // game, and none was guarded before (the fingerprinting
+        // guard covers getSelection() and execCommand only, not
+        // Range creation, find, or the caret APIs). Pre-audit: all
+        // 52 pages already comply (none of these APIs appear in any
+        // page or in style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\bwindow\s*\.\s*find\s*\(/.test(html), `${file}: no window.find allowed`);
+            assert.ok(!/\bcreateRange\b/.test(html), `${file}: no document.createRange allowed`);
+            assert.ok(!/\bcreateTextRange\b/.test(html), `${file}: no createTextRange allowed`);
+            assert.ok(!/\bnew\s+Range\b/.test(html), `${file}: no Range construction allowed`);
+            assert.ok(!/\baddRange\b/.test(html), `${file}: no Selection.addRange allowed`);
+            assert.ok(!/\bremoveAllRanges\b/.test(html), `${file}: no Selection.removeAllRanges allowed`);
+            assert.ok(!/\bsetBaseAndExtent\b/.test(html), `${file}: no Selection.setBaseAndExtent allowed`);
+            assert.ok(!/\bselectAllChildren\b/.test(html), `${file}: no Selection.selectAllChildren allowed`);
+            assert.ok(!/\banchorNode\b|\bfocusNode\b|\banchorOffset\b|\bfocusOffset\b/.test(html), `${file}: no Selection anchor/focus introspection allowed`);
+            assert.ok(!/\bcaretRangeFromPoint\b/.test(html), `${file}: no caretRangeFromPoint allowed`);
+            assert.ok(!/\bcaretPositionFromPoint\b/.test(html), `${file}: no caretPositionFromPoint allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\bcreateRange\b|\bcaretRangeFromPoint\b|\bcaretPositionFromPoint\b/.test(css), 'style.css: no Range or caret API allowed');
+    });
 });
