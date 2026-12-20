@@ -2168,4 +2168,35 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/\bBarcodeDetector\b|\bFaceDetector\b|\bTextDetector\b|\bqueryLocalFonts\b|\bgetScreenDetails\b|\bPressureObserver\b|\bvirtualKeyboard\b|\bdocumentPictureInPicture\b/.test(css), 'style.css: no shape-detection, local-font, screen-details, compute-pressure, virtual-keyboard or ink API allowed');
     });
+
+    it('no page uses a privacy-sandbox, identity, storage-access or protected-audience API', function() {
+        // Every game is a self-contained page played in the tab:
+        // nothing federates identity, requests cross-site storage
+        // access, reads browsing topics, writes shared storage,
+        // joins an ad interest group, runs a protected-audience
+        // auction, loads a fenced frame, or reports attribution.
+        // Each of these exists to track or target the visitor
+        // across sites, or to broker their identity — the opposite
+        // of a local board game — and none was guarded before, so
+        // a copied-in snippet could add one silently. Pre-audit:
+        // all 52 pages already comply (none of these APIs appear
+        // in any page or in style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\bFederatedCredential\b/.test(html), `${file}: no FedCM credential allowed`);
+            assert.ok(!/\bIdentityProvider\b/.test(html), `${file}: no FedCM identity provider allowed`);
+            assert.ok(!/\brequestStorageAccess\b/.test(html), `${file}: no Storage Access API allowed`);
+            assert.ok(!/\bhasStorageAccess\b/.test(html), `${file}: no storage-access check allowed`);
+            assert.ok(!/\bbrowsingTopics\b/.test(html), `${file}: no Topics API allowed`);
+            assert.ok(!/\bsharedStorage\b/.test(html), `${file}: no Shared Storage API allowed`);
+            assert.ok(!/\bjoinAdInterestGroup\b/.test(html), `${file}: no Protected Audience interest group allowed`);
+            assert.ok(!/\brunAdAuction\b/.test(html), `${file}: no Protected Audience auction allowed`);
+            assert.ok(!/\bFencedFrameConfig\b/.test(html), `${file}: no fenced frame config allowed`);
+            assert.ok(!/<fencedframe\b/i.test(html), `${file}: no fenced frame element allowed`);
+            assert.ok(!/\bprivateAggregation\b/.test(html), `${file}: no Private Aggregation API allowed`);
+            assert.ok(!/\bnavigator\.storage\b/.test(html), `${file}: no StorageManager API allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\bFederatedCredential\b|\bIdentityProvider\b|\brequestStorageAccess\b|\bhasStorageAccess\b|\bbrowsingTopics\b|\bsharedStorage\b|\bjoinAdInterestGroup\b|\brunAdAuction\b|\bFencedFrameConfig\b|\bprivateAggregation\b/.test(css), 'style.css: no privacy-sandbox, identity, storage-access or protected-audience API allowed');
+    });
 });
