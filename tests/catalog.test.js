@@ -2199,4 +2199,32 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/\bFederatedCredential\b|\bIdentityProvider\b|\brequestStorageAccess\b|\bhasStorageAccess\b|\bbrowsingTopics\b|\bsharedStorage\b|\bjoinAdInterestGroup\b|\brunAdAuction\b|\bFencedFrameConfig\b|\bprivateAggregation\b/.test(css), 'style.css: no privacy-sandbox, identity, storage-access or protected-audience API allowed');
     });
+
+    it('no page uses a generic-sensor API', function() {
+        // Every game is played with clicks, taps and keys on a
+        // stationary board: nothing reads the device's motion,
+        // orientation, magnetic field, gravity or ambient light.
+        // The Generic Sensor constructors are permission-gated and
+        // can fingerprint or track the visitor's device and
+        // surroundings, and none was guarded before (the earlier
+        // sensor guard covers DeviceOrientation/DeviceMotion events
+        // only, not these constructors), so a copied-in snippet
+        // could add one silently. Pre-audit: all 52 pages already
+        // comply (none of these APIs appear in any page or in
+        // style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\bAccelerometer\b/.test(html), `${file}: no Accelerometer sensor allowed`);
+            assert.ok(!/\bGyroscope\b/.test(html), `${file}: no Gyroscope sensor allowed`);
+            assert.ok(!/\bMagnetometer\b/.test(html), `${file}: no Magnetometer sensor allowed`);
+            assert.ok(!/\bLinearAccelerationSensor\b/.test(html), `${file}: no LinearAccelerationSensor allowed`);
+            assert.ok(!/\bAbsoluteOrientationSensor\b/.test(html), `${file}: no AbsoluteOrientationSensor allowed`);
+            assert.ok(!/\bRelativeOrientationSensor\b/.test(html), `${file}: no RelativeOrientationSensor allowed`);
+            assert.ok(!/\bGravitySensor\b/.test(html), `${file}: no GravitySensor allowed`);
+            assert.ok(!/\bAmbientLightSensor\b/.test(html), `${file}: no AmbientLightSensor allowed`);
+            assert.ok(!/\bProximitySensor\b/.test(html), `${file}: no ProximitySensor allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\bAccelerometer\b|\bGyroscope\b|\bMagnetometer\b|\bLinearAccelerationSensor\b|\bAbsoluteOrientationSensor\b|\bRelativeOrientationSensor\b|\bGravitySensor\b|\bAmbientLightSensor\b|\bProximitySensor\b/.test(css), 'style.css: no generic-sensor API allowed');
+    });
 });
