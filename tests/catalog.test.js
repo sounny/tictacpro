@@ -1883,4 +1883,45 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/\bDataTransfer\b|\bdataTransfer\b|\bdraggable\b/.test(css), 'style.css: no drag-and-drop API allowed');
     });
+
+    it('no page uses a cross-window reference, window-management or document-stream API', function() {
+        // Every page is a top-level, self-contained game reached
+        // by ordinary links: nothing needs to reach another
+        // window or frame (window.opener / top / parent / self /
+        // frames, frameElement, defaultView), move, resize, stop
+        // or blur its own window, query window.closed /
+        // window.length / document.hasFocus, or reopen the
+        // document stream (document.open / document.close, the
+        // companions of the document.write already banned above).
+        // Each of these is a window-manipulation surface a
+        // copied-in snippet could use to escape the page's own
+        // context or hijack its window, and none was guarded
+        // before (window.open() is banned in the storage guard,
+        // and the CDN allowlist bans embedded frames in markup,
+        // but script-level cross-window access was not covered).
+        // 3D Pro's window resize listener for its Three.js
+        // renderer is its own rendering, not window management,
+        // and stays allowed. Pre-audit: all 52 pages already
+        // comply (none of these APIs appear in any page or in
+        // style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\bopener\b/.test(html), `${file}: no window.opener allowed`);
+            assert.ok(!/window\.top\b/.test(html), `${file}: no window.top allowed`);
+            assert.ok(!/window\.parent\b/.test(html), `${file}: no window.parent allowed`);
+            assert.ok(!/window\.self\b/.test(html), `${file}: no window.self allowed`);
+            assert.ok(!/window\.frames\b/.test(html), `${file}: no window.frames allowed`);
+            assert.ok(!/\bframeElement\b/.test(html), `${file}: no frameElement allowed`);
+            assert.ok(!/\bdefaultView\b/.test(html), `${file}: no defaultView allowed`);
+            assert.ok(!/\.\s*(?:moveTo|moveBy|resizeTo|resizeBy)\s*\(/.test(html), `${file}: no window move/resize allowed`);
+            assert.ok(!/window\.stop\s*\(/.test(html), `${file}: no window.stop() allowed`);
+            assert.ok(!/\.blur\s*\(/.test(html), `${file}: no blur() allowed`);
+            assert.ok(!/window\.closed\b/.test(html), `${file}: no window.closed allowed`);
+            assert.ok(!/window\.length\b/.test(html), `${file}: no window.length allowed`);
+            assert.ok(!/document\.hasFocus\b/.test(html), `${file}: no document.hasFocus allowed`);
+            assert.ok(!/document\.(?:open|close)\s*\(/.test(html), `${file}: no document.open()/close() allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\bframeElement\b|\bdefaultView\b|\bopener\b/.test(css), 'style.css: no cross-window API allowed');
+    });
 });
