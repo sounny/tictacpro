@@ -1924,4 +1924,29 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/\bframeElement\b|\bdefaultView\b|\bopener\b/.test(css), 'style.css: no cross-window API allowed');
     });
+
+    it('no page traps leaving or intercepts the clipboard or context menu', function() {
+        // Every page is a casual browser game: nothing needs to
+        // warn about or block leaving (beforeunload / unload
+        // listeners), and nothing needs to intercept what the
+        // visitor copies, cuts or pastes, or suppress the
+        // context menu. Those are user-hostile patterns a
+        // copied-in snippet could use to trap a visitor on the
+        // page or read and rewrite clipboard content, and none
+        // was guarded before (navigator.clipboard is banned in
+        // the device-API guard, but the copy/cut/paste and
+        // contextmenu events and the leave trap were not).
+        // Pre-audit: all 52 pages already comply (none of these
+        // listeners or properties appear in any page or in
+        // style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\bbeforeunload\b/.test(html), `${file}: no beforeunload trap allowed`);
+            assert.ok(!/addEventListener\s*\(\s*['"]unload['"]/.test(html), `${file}: no unload listener allowed`);
+            assert.ok(!/addEventListener\s*\(\s*['"]contextmenu['"]/.test(html), `${file}: no contextmenu interception allowed`);
+            assert.ok(!/addEventListener\s*\(\s*['"](?:copy|cut|paste)['"]/.test(html), `${file}: no clipboard event interception allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\bbeforeunload\b|\bcontextmenu\b/.test(css), 'style.css: no leave-trap or context-menu API allowed');
+    });
 });
