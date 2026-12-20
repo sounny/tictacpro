@@ -2343,4 +2343,36 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/\btrustedTypes\b|\bTrustedHTML\b|\bTrustedScriptURL\b|\bTrustedScript\b|\bSanitizer\b|\bsetHTMLUnsafe\b|\bsetHTML\b|\bgetHTML\b/.test(css), 'style.css: no Trusted Types or Sanitizer API allowed');
     });
+
+    it('no page uses an Origin Private File System or File System handle API', function() {
+        // Every game keeps its state in memory only: nothing needs
+        // persistent file storage. The storage guard bans Web
+        // Storage and cookies, the hardware guard bans the File
+        // System Access pickers (showOpenFilePicker and friends),
+        // and the privacy-sandbox guard bans navigator.storage
+        // itself — but none of them names the Origin Private File
+        // System (OPFS) or the File System handle layer underneath
+        // those pickers (FileSystemHandle and its file/directory/
+        // writable-stream subclasses, getDirectory, getFileHandle,
+        // getDirectoryHandle, createWritable,
+        // createSyncAccessHandle). A copied-in snippet could open
+        // an OPFS root and persist files across visits without any
+        // existing guard noticing. Pre-audit: all 52 pages already
+        // comply (none of these APIs appear in any page or in
+        // style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\bFileSystemWritableFileStream\b/.test(html), `${file}: no FileSystemWritableFileStream allowed`);
+            assert.ok(!/\bFileSystemDirectoryHandle\b/.test(html), `${file}: no FileSystemDirectoryHandle allowed`);
+            assert.ok(!/\bFileSystemFileHandle\b/.test(html), `${file}: no FileSystemFileHandle allowed`);
+            assert.ok(!/\bFileSystemHandle\b/.test(html), `${file}: no FileSystemHandle allowed`);
+            assert.ok(!/\bcreateSyncAccessHandle\b/.test(html), `${file}: no createSyncAccessHandle allowed`);
+            assert.ok(!/\bcreateWritable\b/.test(html), `${file}: no createWritable allowed`);
+            assert.ok(!/\bgetDirectoryHandle\b/.test(html), `${file}: no getDirectoryHandle allowed`);
+            assert.ok(!/\bgetFileHandle\b/.test(html), `${file}: no getFileHandle allowed`);
+            assert.ok(!/\bgetDirectory\b/.test(html), `${file}: no OPFS getDirectory allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\bFileSystemWritableFileStream\b|\bFileSystemDirectoryHandle\b|\bFileSystemFileHandle\b|\bFileSystemHandle\b|\bcreateSyncAccessHandle\b|\bcreateWritable\b|\bgetDirectoryHandle\b|\bgetFileHandle\b|\bgetDirectory\b/.test(css), 'style.css: no Origin Private File System or File System handle API allowed');
+    });
 });
