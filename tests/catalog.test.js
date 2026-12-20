@@ -2141,4 +2141,31 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/\bmediaSession\b|\bMediaMetadata\b|\bsetAppBadge\b|\bclearAppBadge\b|\bOTPCredential\b|\bgetDigitalGoodsService\b|\bperiodicSync\b|\bbackgroundFetch\b|\bVideoEncoder\b|\bCompressionStream\b/.test(css), 'style.css: no media-session, badging, OTP, digital-goods, background or WebCodecs API allowed');
     });
+
+    it('no page uses a shape-detection, local-font, screen-details, compute-pressure, virtual-keyboard or ink API', function() {
+        // Every game is a self-contained page of static markup and
+        // inline logic: nothing scans barcodes, faces or text in an
+        // image, enumerates the visitor's installed fonts, inspects
+        // their multi-screen setup, observes CPU pressure, controls
+        // the on-screen keyboard, or requests handwriting/ink input.
+        // Each of these is permission-gated or fingerprints the
+        // visitor's device and setup, and none was guarded before,
+        // so a copied-in snippet could add one silently. Pre-audit:
+        // all 52 pages already comply (none of these APIs appear in
+        // any page or in style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\bBarcodeDetector\b/.test(html), `${file}: no BarcodeDetector allowed`);
+            assert.ok(!/\bFaceDetector\b/.test(html), `${file}: no FaceDetector allowed`);
+            assert.ok(!/\bTextDetector\b/.test(html), `${file}: no TextDetector allowed`);
+            assert.ok(!/\bqueryLocalFonts\b/.test(html), `${file}: no Local Font Access API allowed`);
+            assert.ok(!/\bgetScreenDetails\b/.test(html), `${file}: no Window Management screen-details API allowed`);
+            assert.ok(!/\bPressureObserver\b/.test(html), `${file}: no Compute Pressure API allowed`);
+            assert.ok(!/\bvirtualKeyboard\b/.test(html), `${file}: no Virtual Keyboard API allowed`);
+            assert.ok(!/\bnavigator\.ink\b/.test(html), `${file}: no Ink API allowed`);
+            assert.ok(!/\bdocumentPictureInPicture\b/.test(html), `${file}: no Document Picture-in-Picture API allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\bBarcodeDetector\b|\bFaceDetector\b|\bTextDetector\b|\bqueryLocalFonts\b|\bgetScreenDetails\b|\bPressureObserver\b|\bvirtualKeyboard\b|\bdocumentPictureInPicture\b/.test(css), 'style.css: no shape-detection, local-font, screen-details, compute-pressure, virtual-keyboard or ink API allowed');
+    });
 });
