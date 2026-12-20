@@ -2314,4 +2314,33 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/\bRTCPeerConnection\b|\bwebkitRTCPeerConnection\b|\bmozRTCPeerConnection\b|\bRTCDataChannel\b|\bRTCSessionDescription\b|\bRTCIceCandidate\b|\bcreateDataChannel\b|\bcreateOffer\b|\bcreateAnswer\b/.test(css), 'style.css: no WebRTC peer-connection API allowed');
     });
+
+    it('no page uses a Trusted Types or Sanitizer API', function() {
+        // Every game builds its board from static markup and sets
+        // only textContent on its cells: nothing needs to create a
+        // Trusted Types policy, mint TrustedHTML / TrustedScript /
+        // TrustedScriptURL values, or run markup through the
+        // Sanitizer API (Sanitizer, setHTML / setHTMLUnsafe,
+        // getHTML). Those APIs exist to bless or scrub HTML
+        // strings before they reach a sink — the HTML-injection
+        // guard already bans the sinks themselves, but it does not
+        // name the blessing/scrubbing layer, so a copied-in
+        // snippet could add a permissive policy that silently
+        // re-opens those sinks. Pre-audit: all 52 pages already
+        // comply (none of these APIs appear in any page or in
+        // style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\btrustedTypes\b/.test(html), `${file}: no Trusted Types (trustedTypes) allowed`);
+            assert.ok(!/\bTrustedHTML\b/.test(html), `${file}: no TrustedHTML allowed`);
+            assert.ok(!/\bTrustedScriptURL\b/.test(html), `${file}: no TrustedScriptURL allowed`);
+            assert.ok(!/\bTrustedScript\b/.test(html), `${file}: no TrustedScript allowed`);
+            assert.ok(!/\bSanitizer\b/.test(html), `${file}: no Sanitizer API allowed`);
+            assert.ok(!/\bsetHTMLUnsafe\b/.test(html), `${file}: no setHTMLUnsafe allowed`);
+            assert.ok(!/\bsetHTML\b/.test(html), `${file}: no setHTML allowed`);
+            assert.ok(!/\bgetHTML\b/.test(html), `${file}: no getHTML allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\btrustedTypes\b|\bTrustedHTML\b|\bTrustedScriptURL\b|\bTrustedScript\b|\bSanitizer\b|\bsetHTMLUnsafe\b|\bsetHTML\b|\bgetHTML\b/.test(css), 'style.css: no Trusted Types or Sanitizer API allowed');
+    });
 });
