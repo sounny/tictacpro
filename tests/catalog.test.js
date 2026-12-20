@@ -2227,4 +2227,33 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/\bAccelerometer\b|\bGyroscope\b|\bMagnetometer\b|\bLinearAccelerationSensor\b|\bAbsoluteOrientationSensor\b|\bRelativeOrientationSensor\b|\bGravitySensor\b|\bAmbientLightSensor\b|\bProximitySensor\b/.test(css), 'style.css: no generic-sensor API allowed');
     });
+
+    it('no page uses a WebAuthn, network-information, WebTransport or shared-memory API', function() {
+        // Every game is a self-contained page played in the tab:
+        // nothing authenticates the visitor with a passkey,
+        // inspects their connection type or speed, opens a
+        // WebTransport session, or shares memory across agents.
+        // WebAuthn and network information can identify or
+        // fingerprint the visitor, WebTransport opens a network
+        // channel the runtime-network guard does not name, and
+        // SharedArrayBuffer/Atomics require cross-origin isolation
+        // a static board game never needs — and none was guarded
+        // before, so a copied-in snippet could add one silently.
+        // Pre-audit: all 52 pages already comply (none of these
+        // APIs appear in any page or in style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\bPublicKeyCredential\b/.test(html), `${file}: no WebAuthn credential allowed`);
+            assert.ok(!/\bAuthenticatorAttestationResponse\b/.test(html), `${file}: no WebAuthn attestation allowed`);
+            assert.ok(!/\bAuthenticatorAssertionResponse\b/.test(html), `${file}: no WebAuthn assertion allowed`);
+            assert.ok(!/\bnavigator\.connection\b/.test(html), `${file}: no Network Information API allowed`);
+            assert.ok(!/\bNetworkInformation\b/.test(html), `${file}: no NetworkInformation interface allowed`);
+            assert.ok(!/\bWebTransport\b/.test(html), `${file}: no WebTransport API allowed`);
+            assert.ok(!/\bSharedArrayBuffer\b/.test(html), `${file}: no SharedArrayBuffer allowed`);
+            assert.ok(!/\bAtomics\b/.test(html), `${file}: no Atomics API allowed`);
+            assert.ok(!/\bcrossOriginIsolated\b/.test(html), `${file}: no cross-origin-isolation check allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\bPublicKeyCredential\b|\bAuthenticatorAttestationResponse\b|\bAuthenticatorAssertionResponse\b|\bNetworkInformation\b|\bWebTransport\b|\bSharedArrayBuffer\b|\bAtomics\b|\bcrossOriginIsolated\b/.test(css), 'style.css: no WebAuthn, network-information, WebTransport or shared-memory API allowed');
+    });
 });
