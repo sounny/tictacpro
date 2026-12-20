@@ -2112,4 +2112,33 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/\brequestMIDIAccess\b|\bNDEFReader\b|\bPresentationRequest\b|\bgetInstalledRelatedApps\b|\blaunchQueue\b|\bwindowControlsOverlay\b/.test(css), 'style.css: no MIDI, NFC, presentation, installed-app, launch or window-overlay API allowed');
     });
+
+    it('no page uses a media-session, badging, OTP, digital-goods, background-sync or WebCodecs API', function() {
+        // Every game is a self-contained page played in the tab:
+        // nothing drives the OS media controls, sets an app badge,
+        // reads a one-time code, sells digital goods, syncs or
+        // fetches in the background, or encodes/decodes media with
+        // WebCodecs or compression streams. Each of these reaches
+        // outside the page — a permission prompt, a store surface,
+        // or work that keeps running after the tab closes — that a
+        // copied-in snippet could add silently, and none was
+        // guarded before. Pre-audit: all 52 pages already comply
+        // (none of these APIs appear in any page or in style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\bmediaSession\b/.test(html), `${file}: no Media Session API allowed`);
+            assert.ok(!/\bMediaMetadata\b/.test(html), `${file}: no MediaMetadata allowed`);
+            assert.ok(!/\bsetAppBadge\b/.test(html), `${file}: no app badging allowed`);
+            assert.ok(!/\bclearAppBadge\b/.test(html), `${file}: no app badge clearing allowed`);
+            assert.ok(!/\bOTPCredential\b/.test(html), `${file}: no WebOTP credential allowed`);
+            assert.ok(!/\bgetDigitalGoodsService\b/.test(html), `${file}: no Digital Goods API allowed`);
+            assert.ok(!/\bperiodicSync\b/.test(html), `${file}: no Periodic Background Sync allowed`);
+            assert.ok(!/\bbackgroundFetch\b/.test(html), `${file}: no Background Fetch API allowed`);
+            assert.ok(!/\bVideoEncoder\b|\bVideoDecoder\b|\bAudioEncoder\b|\bAudioDecoder\b/.test(html), `${file}: no WebCodecs encoder or decoder allowed`);
+            assert.ok(!/\bCompressionStream\b|\bDecompressionStream\b/.test(html), `${file}: no compression streams allowed`);
+            assert.ok(!/\bnavigator\.scheduling\b/.test(html), `${file}: no Scheduling API allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\bmediaSession\b|\bMediaMetadata\b|\bsetAppBadge\b|\bclearAppBadge\b|\bOTPCredential\b|\bgetDigitalGoodsService\b|\bperiodicSync\b|\bbackgroundFetch\b|\bVideoEncoder\b|\bCompressionStream\b/.test(css), 'style.css: no media-session, badging, OTP, digital-goods, background or WebCodecs API allowed');
+    });
 });
