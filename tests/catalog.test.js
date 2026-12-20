@@ -2085,4 +2085,31 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/<canvas\b|\bWebGLRenderer\b|\bgetContext\b/.test(css), 'style.css: no canvas or WebGL API allowed');
     });
+
+    it('no page uses a MIDI, NFC, presentation, contacts or installed-app API', function() {
+        // Every game is played with clicks, taps and keys on the
+        // page itself: nothing needs a MIDI instrument, an NFC tag,
+        // a second presentation screen, the visitor's address book,
+        // or a check for related installed native apps, and nothing
+        // registers as a launch-queue consumer or a window-controls
+        // overlay client. Each of these reaches for hardware, other
+        // apps or the visitor's contacts — a permission prompt or an
+        // external surface a copied-in snippet could add silently —
+        // and none was guarded before (the hardware guard above
+        // covers Bluetooth/USB/serial/HID only). Pre-audit: all 52
+        // pages already comply (none of these APIs appear in any
+        // page or in style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\brequestMIDIAccess\b/.test(html), `${file}: no Web MIDI access allowed`);
+            assert.ok(!/\bNDEFReader\b/.test(html), `${file}: no Web NFC reader allowed`);
+            assert.ok(!/\bPresentationRequest\b/.test(html), `${file}: no Presentation API allowed`);
+            assert.ok(!/\bnavigator\.contacts\b/.test(html), `${file}: no Contacts Picker API allowed`);
+            assert.ok(!/\bgetInstalledRelatedApps\b/.test(html), `${file}: no installed-related-apps check allowed`);
+            assert.ok(!/\blaunchQueue\b/.test(html), `${file}: no Launch Handler API allowed`);
+            assert.ok(!/\bwindowControlsOverlay\b/.test(html), `${file}: no Window Controls Overlay API allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\brequestMIDIAccess\b|\bNDEFReader\b|\bPresentationRequest\b|\bgetInstalledRelatedApps\b|\blaunchQueue\b|\bwindowControlsOverlay\b/.test(css), 'style.css: no MIDI, NFC, presentation, installed-app, launch or window-overlay API allowed');
+    });
 });
