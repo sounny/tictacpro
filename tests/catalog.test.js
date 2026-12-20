@@ -2256,4 +2256,35 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/\bPublicKeyCredential\b|\bAuthenticatorAttestationResponse\b|\bAuthenticatorAssertionResponse\b|\bNetworkInformation\b|\bWebTransport\b|\bSharedArrayBuffer\b|\bAtomics\b|\bcrossOriginIsolated\b/.test(css), 'style.css: no WebAuthn, network-information, WebTransport or shared-memory API allowed');
     });
+
+    it('no page uses a Houdini worklet or Encrypted Media API', function() {
+        // Every game renders with plain DOM, CSS and the shared
+        // stylesheet: nothing registers a custom paint, layout or
+        // animation worklet, runs an audio worklet, or negotiates
+        // DRM media keys. Houdini worklets load and execute code
+        // through a channel the dynamic-code and worker guards do
+        // not name, and Encrypted Media Extensions hand playback
+        // to a closed DRM module a static board game never needs
+        // — and neither was guarded before, so a copied-in snippet
+        // could add one silently. Pre-audit: all 52 pages already
+        // comply (none of these APIs appear in any page or in
+        // style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\bpaintWorklet\b/.test(html), `${file}: no CSS Paint Worklet allowed`);
+            assert.ok(!/\bPaintWorklet\b/.test(html), `${file}: no PaintWorklet interface allowed`);
+            assert.ok(!/\bregisterPaint\b/.test(html), `${file}: no registerPaint allowed`);
+            assert.ok(!/\bregisterLayout\b/.test(html), `${file}: no registerLayout allowed`);
+            assert.ok(!/\bregisterAnimator\b/.test(html), `${file}: no registerAnimator allowed`);
+            assert.ok(!/\bregisterProperty\b/.test(html), `${file}: no CSS registerProperty allowed`);
+            assert.ok(!/\bAudioWorklet\b/.test(html), `${file}: no AudioWorklet allowed`);
+            assert.ok(!/\bWorklet\b/.test(html), `${file}: no Worklet API allowed`);
+            assert.ok(!/\brequestMediaKeySystemAccess\b/.test(html), `${file}: no Encrypted Media key-system access allowed`);
+            assert.ok(!/\bMediaKeys\b/.test(html), `${file}: no MediaKeys allowed`);
+            assert.ok(!/\bMediaKeySession\b/.test(html), `${file}: no MediaKeySession allowed`);
+            assert.ok(!/\bMediaKeySystemAccess\b/.test(html), `${file}: no MediaKeySystemAccess allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\bpaintWorklet\b|\bPaintWorklet\b|\bregisterPaint\b|\bregisterLayout\b|\bregisterAnimator\b|\bregisterProperty\b|\bAudioWorklet\b|\bWorklet\b|\brequestMediaKeySystemAccess\b|\bMediaKeys\b|\bMediaKeySession\b|\bMediaKeySystemAccess\b/.test(css), 'style.css: no Houdini worklet or Encrypted Media API allowed');
+    });
 });
