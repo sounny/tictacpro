@@ -2489,4 +2489,31 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/\bScrollTimeline\b|\bViewTimeline\b|\battributeStyleMap\b|\bcomputedStyleMap\b|\bCSSStyleValue\b|\bCSSUnitValue\b|\bFontFace\b|\bFontFaceSet\b|document\.fonts\b/.test(css), 'style.css: no scroll-timeline, Typed OM or Font Loading API allowed');
     });
+
+    it('no page registers a service worker, uses the Cache API, or opens a message channel', function() {
+        // Every game is a self-contained page served fresh from
+        // GitHub Pages: nothing registers a service worker
+        // (navigator.serviceWorker), stores responses in the
+        // Cache API (CacheStorage, caches.open, Cache), or opens
+        // a MessageChannel/MessagePort pair. A service worker or
+        // cache could keep serving a stale or tampered copy of a
+        // game after the site itself was fixed, and a message
+        // channel is a cross-context pipe no local game needs —
+        // the worker guard bans new Worker() and the network
+        // guard bans postMessage/BroadcastChannel, but neither
+        // names this registration/cache/channel surface.
+        // Pre-audit: all 52 pages already comply (none of these
+        // APIs appear in any page or in style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\bserviceWorker\b/.test(html), `${file}: no serviceWorker allowed`);
+            assert.ok(!/\bServiceWorker\b/.test(html), `${file}: no ServiceWorker allowed`);
+            assert.ok(!/\bCacheStorage\b/.test(html), `${file}: no CacheStorage allowed`);
+            assert.ok(!/\bcaches\s*\./.test(html), `${file}: no caches.* Cache API allowed`);
+            assert.ok(!/\bMessageChannel\b/.test(html), `${file}: no MessageChannel allowed`);
+            assert.ok(!/\bMessagePort\b/.test(html), `${file}: no MessagePort allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\bserviceWorker\b|\bServiceWorker\b|\bCacheStorage\b|\bcaches\s*\.|\bMessageChannel\b|\bMessagePort\b/.test(css), 'style.css: no service worker, Cache API or message channel allowed');
+    });
 });
