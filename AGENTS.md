@@ -57,3 +57,5 @@ We are building a portfolio-worthy collection that demonstrates:
 - 2026-02-10 Jules: Implemented Tic Tac Golem variant with spawning 🗿 blocks and sacrifice mechanic. Updated index and variant lists.
 
 - 2026-02-14 Jules: Implemented Tic Tac Virus variant with infection spreading and curing mechanics.
+
+- 2026-05-11 Jules: Implemented Tic Tac Darts variant with skill-based aiming and wobble mechanics.
