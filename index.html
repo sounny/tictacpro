@@ -79,6 +79,12 @@
     </header>
 
     <main id="main-content">
+        <div class="catalog-tools" id="catalogTools" hidden>
+            <label for="gameSearch">Find a game</label>
+            <input id="gameSearch" type="search" placeholder="Try gravity, 3D, or hidden marks" autocomplete="off">
+            <p class="search-status" id="searchStatus" role="status" aria-live="polite"></p>
+        </div>
+        <p class="no-results" id="noResults" hidden>No games match that search. <button type="button" id="clearSearch">Clear search</button></p>
         <section class="game-cards-container">
             <div class="game-card">
                 <div class="game-preview classic-preview">
@@ -742,5 +748,55 @@
             | <a href="https://github.com/sounny/tictacpro" target="_blank" rel="noopener noreferrer">Contribute</a>
         </p>
     </footer>
+    <script>
+        // Catalog search: progressive enhancement only. The cards are
+        // static links, so with JavaScript off the tools stay hidden and
+        // the full catalog still works.
+        (function () {
+            var tools = document.getElementById('catalogTools');
+            var input = document.getElementById('gameSearch');
+            var status = document.getElementById('searchStatus');
+            var noResults = document.getElementById('noResults');
+            var cards = Array.prototype.slice.call(document.querySelectorAll('.game-card'));
+
+            function normalise(text) {
+                return text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+            }
+
+            var entries = cards.map(function (card) {
+                return { card: card, text: normalise(card.querySelector('h2').textContent + ' ' + card.querySelector('p').textContent) };
+            });
+
+            function applySearch() {
+                var terms = normalise(input.value).split(' ').filter(Boolean);
+                var shown = 0;
+                entries.forEach(function (entry) {
+                    var match = terms.every(function (term) { return entry.text.indexOf(term) !== -1; });
+                    entry.card.hidden = !match;
+                    if (match) shown += 1;
+                });
+                noResults.hidden = shown !== 0;
+                status.textContent = terms.length === 0
+                    ? 'Showing all ' + cards.length + ' games.'
+                    : 'Showing ' + shown + ' of ' + cards.length + ' games.';
+            }
+
+            input.addEventListener('input', applySearch);
+            input.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && input.value) {
+                    input.value = '';
+                    applySearch();
+                }
+            });
+            document.getElementById('clearSearch').addEventListener('click', function () {
+                input.value = '';
+                applySearch();
+                input.focus();
+            });
+
+            tools.hidden = false;
+            applySearch();
+        })();
+    </script>
 </body>
 </html>

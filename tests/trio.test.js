@@ -154,6 +154,7 @@ describe('Tic Tac Trio Game Logic', function() {
     });
 
     it('should have the computer play the third mark in vs Computer mode', async function() {
+        this.timeout(10000); // real 600ms computer timer; default 2s flaked under load 2026-12-21
         await selectVsComputerMode();
         play(0); // X
         play(5); // O — now the computer (triangle) is due

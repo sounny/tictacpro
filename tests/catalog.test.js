@@ -135,10 +135,16 @@ describe('Catalog integrity (index, README, sitemap)', function() {
         }
     });
 
-    it('there is one test file per variant (50 suites)', function() {
-        const suites = fs.readdirSync(path.join(root, 'tests'))
-            .filter(name => name.endsWith('.test.js') && name !== 'catalog.test.js');
-        assert.strictEqual(suites.length, 50);
+    it('there is one test file per variant (50 suites), plus the catalog suites', function() {
+        // catalog.test.js guards cross-page consistency and
+        // catalog-search.test.js covers the index search; every
+        // other suite is one variant's game logic.
+        const nonVariant = ['catalog.test.js', 'catalog-search.test.js'];
+        const all = fs.readdirSync(path.join(root, 'tests')).filter(name => name.endsWith('.test.js'));
+        for (const name of nonVariant) {
+            assert.ok(all.includes(name), `tests/${name} must exist`);
+        }
+        assert.strictEqual(all.filter(name => !nonVariant.includes(name)).length, 50);
     });
 
     it('404.html is a branded not-found page that links home and stays out of the sitemap', function() {
@@ -1314,20 +1320,28 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
     });
 
-    it('no page uses a form or a form control element', function() {
+    it('no page uses a form, and the only form control anywhere is the index catalog search', function() {
         // Every game is driven by buttons and clickable cells wired
         // with addEventListener; the type="button" guard exists
         // precisely because a button's default type is "submit".
-        // A <form> (or an <input>/<select>/<textarea>) copied in
-        // from a template would submit and reload the page mid-game
-        // and lose the board state, and no existing guard would
-        // catch it. Pre-audit: all 52 pages already comply (no form
-        // elements anywhere; number/trivia input goes through the
-        // JS prompt() dialog, not a form field).
+        // A <form> (or a stray form control) copied in from a
+        // template would submit and reload the page mid-game and
+        // lose the board state. The one deliberate exception is the
+        // index catalog search: a single type="search" input outside
+        // any form, filtering the static cards in place (behaviour
+        // covered by tests/catalog-search.test.js).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
-            for (const tag of ['form', 'input', 'select', 'textarea']) {
+            for (const tag of ['form', 'select', 'textarea']) {
                 assert.ok(!new RegExp(`<${tag}[\\s>]`, 'i').test(html), `${file}: no <${tag}> element allowed`);
+            }
+            const inputs = [...html.matchAll(/<input[^>]*>/gi)].map(m => m[0]);
+            if (file === 'index.html') {
+                assert.strictEqual(inputs.length, 1, `index.html: exactly one input (the catalog search), got ${inputs.length}`);
+                assert.ok(inputs[0].includes('id="gameSearch"') && inputs[0].includes('type="search"'), `index.html: the only input must be the catalog search, got ${inputs[0]}`);
+                assert.ok(html.includes('<label for="gameSearch">'), 'index.html: the catalog search must have a label');
+            } else {
+                assert.deepStrictEqual(inputs, [], `${file}: no <input> element allowed`);
             }
         }
     });

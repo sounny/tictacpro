@@ -174,7 +174,74 @@ main {
     box-shadow: 0 0 20px rgba(0, 242, 255, 0.4);
 }
 
-/* Footer */
+/* Catalog search (index): hidden until JavaScript turns it on */
+.catalog-tools {
+    max-width: 560px;
+    margin: 0 auto 2rem;
+    text-align: center;
+}
+
+.catalog-tools label {
+    display: block;
+    color: #e2e8f0; /* slate-200 */
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.catalog-tools input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.85rem 1rem;
+    border-radius: 8px;
+    border: 1px solid #334155; /* slate-700 */
+    background-color: #1e293b; /* slate-800 */
+    color: #e2e8f0; /* slate-200 */
+    font: inherit;
+}
+
+.catalog-tools input::placeholder {
+    color: #94a3b8; /* slate-400 */
+}
+
+.catalog-tools input:focus-visible,
+.no-results button:focus-visible {
+    outline: 3px solid #38bdf8; /* sky-400 */
+    outline-offset: 2px;
+}
+
+.search-status {
+    color: #94a3b8; /* slate-400 */
+    margin: 0.5rem 0 0;
+    font-size: 0.95rem;
+}
+
+.no-results {
+    text-align: center;
+    color: #cbd5e1; /* slate-300 */
+    margin: 0 0 2rem;
+}
+
+.no-results button {
+    background-color: #0ea5e9; /* sky-500 */
+    color: #ffffff;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.no-results button:hover {
+    background-color: #0284c7; /* sky-600 */
+}
+
+/* .game-card sets display:flex, which would beat the hidden attribute */
+.game-card[hidden] {
+    display: none;
+}
+
+/* Footer Styles */
 footer {
     padding: 4rem 2rem;
     text-align: center;
@@ -254,7 +321,7 @@ footer p a:focus-visible {
 /* Print: light page, no interactive chrome */
 @media print {
     body { background: #ffffff; color: #0f172a; }
-    .skip-link, .play-button, footer { display: none !important; }
+    .skip-link, .play-button, .catalog-tools, .no-results, footer { display: none !important; }
 }
 
 /* Forced colours (Windows High Contrast): let the system palette win, keep focus visible */
