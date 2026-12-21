@@ -61,3 +61,5 @@ We are building a portfolio-worthy collection that demonstrates:
 - 2026-05-11 Jules: Implemented Tic Tac Darts variant with skill-based aiming and wobble mechanics.
 
 - 2026-02-05 Jules: Implemented Tic Tac Magnet variant with polarity mechanics and 4x4 grid.
+
+- 2026-05-11 Jules: Implemented Tic Tac Tower variant with stacking mechanics and 3D visual indicators.
