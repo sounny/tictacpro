@@ -2826,4 +2826,30 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.ok(!/\bNavigation\b|\bNavigateEvent\b|\bNavigationDestination\b|\bNavigationTransition\b|\bNavigationCurrentEntryChangeEvent\b|\bcurrentEntry\b|\bupdateCurrentEntry\b|\btraverseTo\b/.test(css), 'style.css: no Navigation API allowed');
     });
 
+
+    it('every game page links to the previous and next game in catalog order', function() {
+        // Finishing a game used to mean returning to the menu and
+        // scrolling again. Each game footer now carries Previous /
+        // Next links following the index order, wrapping around at
+        // both ends, so the whole collection is one ring a visitor
+        // can walk. Names come from the index cards, so a renamed
+        // or reordered game must update its neighbours too.
+        const names = [...indexHtml.matchAll(/<h2>([^<]+)<\/h2>/g)].map(m => m[1]);
+        assert.strictEqual(names.length, indexLinks.length);
+        indexLinks.forEach((file, i) => {
+            const html = read(file);
+            const prev = (i - 1 + indexLinks.length) % indexLinks.length;
+            const next = (i + 1) % indexLinks.length;
+            assert.ok(html.includes('<nav aria-label="More games"'), `${file}: More games nav required`);
+            assert.ok(
+                html.includes(`rel="prev" href="${indexLinks[prev]}"`) && html.includes(`Previous: ${names[prev]}</a>`),
+                `${file}: previous link must be ${names[prev]} (${indexLinks[prev]})`);
+            assert.ok(
+                html.includes(`rel="next" href="${indexLinks[next]}"`) && html.includes(`Next: ${names[next]} &rarr;</a>`),
+                `${file}: next link must be ${names[next]} (${indexLinks[next]})`);
+            assert.strictEqual((html.match(/rel="prev"/g) || []).length, 1, `${file}: exactly one prev link`);
+            assert.strictEqual((html.match(/rel="next"/g) || []).length, 1, `${file}: exactly one next link`);
+        });
+    });
+
 });
