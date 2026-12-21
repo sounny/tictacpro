@@ -1,0 +1,19 @@
+# Keep CI actions and test dependencies current.
+# Note: Dependabot reads this file from the default branch only,
+# so it takes effect once this branch is merged to main.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      test-dependencies:
+        patterns:
+          - "*"

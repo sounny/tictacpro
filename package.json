@@ -23,6 +23,9 @@
     "url": "https://github.com/sounny/tictacpro/issues"
   },
   "homepage": "https://sounny.github.io/tictacpro/",
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24.0.0"
+  },
   "devDependencies": {
     "canvas": "^3.2.3",
     "jsdom": "^29.1.1",
