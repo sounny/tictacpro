@@ -191,4 +191,40 @@ describe('Index catalog search', function() {
         assert.strictEqual(shownNames().length, 52);
         assert.strictEqual(shownNames()[0], 'Twin Tac Toe', 'clearing search does not undo the sort');
     });
+
+    function key(target, keyName, options = {}) {
+        target.dispatchEvent(new window.KeyboardEvent('keydown', { key: keyName, bubbles: true, cancelable: true, ...options }));
+    }
+
+    it('slash focuses the search box from anywhere on the page', function() {
+        document.body.focus();
+        key(document.body, '/');
+        assert.strictEqual(document.activeElement, input);
+    });
+
+    it('slash does nothing while typing or with a modifier held', function() {
+        const select = document.getElementById('gameSort');
+        select.focus();
+        key(select, '/');
+        assert.strictEqual(document.activeElement, select, 'typing in a field keeps focus');
+        document.body.focus();
+        key(document.body, '/', { ctrlKey: true });
+        assert.notStrictEqual(document.activeElement, input, 'browser shortcuts stay untouched');
+    });
+
+    it('Enter in search plays the first shown game, respecting sort', function() {
+        const picked = capturePicks();
+        search('3D');
+        key(input, 'Enter');
+        sortBy('name-desc');
+        key(input, 'Enter');
+        assert.deepStrictEqual(picked, ['tic-tac-3d.html', 'tic-tac-3d-pro.html']);
+    });
+
+    it('Enter does nothing when no game matches', function() {
+        const picked = capturePicks();
+        search('zzzznothing');
+        key(input, 'Enter');
+        assert.deepStrictEqual(picked, []);
+    });
 });

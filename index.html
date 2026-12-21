@@ -83,6 +83,7 @@
             <label for="gameSearch">Find a game</label>
             <input id="gameSearch" type="search" placeholder="Try gravity, 3D, or hidden marks" autocomplete="off">
             <p class="search-status" id="searchStatus" role="status" aria-live="polite"></p>
+            <p class="search-hint">Press <kbd>/</kbd> to search, <kbd>Enter</kbd> to play the first match.</p>
             <div class="catalog-actions">
                 <label for="gameSort">Sort games</label>
                 <select id="gameSort">
@@ -816,6 +817,25 @@
                 if (event.key === 'Escape' && input.value) {
                     input.value = '';
                     applySearch();
+                } else if (event.key === 'Enter') {
+                    // Play the first game still shown, in the order
+                    // the visitor currently sees (search and sort
+                    // both respected), as a plain link click.
+                    event.preventDefault();
+                    var first = document.querySelector('.game-card:not([hidden]) .play-button');
+                    if (first) first.click();
+                }
+            });
+            document.addEventListener('keydown', function (event) {
+                // Slash jumps to search from anywhere, unless the
+                // visitor is already typing in a field or holding
+                // a modifier for a browser shortcut.
+                var target = event.target;
+                var typing = target && (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA');
+                if (event.key === '/' && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                    event.preventDefault();
+                    input.focus();
+                    input.select();
                 }
             });
             // Random pick respects the active search, so "3D" plus
