@@ -115,6 +115,21 @@ describe('3D Tic Tac Toe Pro Game Logic', function() {
             assert.strictEqual(document.getElementById('status').textContent, '');
         });
 
+        it('should carry the shared result modal, labelled and starting hidden', function() {
+            const modal = document.getElementById('messageModal');
+            assert.ok(modal, 'messageModal missing');
+            assert.strictEqual(modal.getAttribute('role'), 'dialog');
+            assert.strictEqual(modal.getAttribute('aria-modal'), 'true');
+            assert.strictEqual(modal.getAttribute('aria-labelledby'), 'modalMessage');
+            assert.strictEqual(modal.getAttribute('aria-hidden'), 'true');
+            assert.ok(document.getElementById('modalMessage'), 'modalMessage missing');
+            assert.strictEqual(document.getElementById('modalCloseButton').textContent, 'OK');
+            const playAgain = document.getElementById('modalPlayAgainButton');
+            assert.ok(playAgain, 'modalPlayAgainButton missing');
+            assert.strictEqual(playAgain.textContent, 'Play again');
+            assert.strictEqual(playAgain.style.display, 'none', 'Play again starts hidden');
+        });
+
         it('should link back to the menu', function() {
             const link = [...document.querySelectorAll('a')].find(a => a.getAttribute('href') === 'index.html');
             assert.ok(link, 'return-to-menu link missing');
@@ -138,6 +153,20 @@ describe('3D Tic Tac Toe Pro Game Logic', function() {
 
         it('should set the opening status message on load', function() {
             assert.ok(html.includes("document.getElementById('status').textContent = 'Click Start Game to begin';"));
+        });
+
+        it('should show the result modal only at game end and reuse #resetBtn for Play again', function() {
+            // The module script cannot run in jsdom (Three.js/WebGL),
+            // so the modal flow is guarded at source level, like the
+            // Start/pointer guards above.
+            assert.ok(html.includes("document.getElementById('modalPlayAgainButton').style.display = gameActive ? 'none' : '';"),
+                'Play again is revealed only when the game is over');
+            assert.ok(html.includes('showModal(`Player ${currentPlayer} wins!`);'), 'a win shows the modal');
+            assert.ok(html.includes('showModal("It\'s a tie!");'), 'a tie shows the modal');
+            assert.ok(html.includes("document.getElementById('resetBtn').click();"),
+                'Play again reuses the game\'s own Start/Restart button');
+            assert.ok(html.includes("if (event.key === 'Escape' && messageModal.style.display === 'flex') closeModal();"),
+                'Escape closes the modal without resetting');
         });
 
         it('should report wins, ties and turns with the expected status messages', function() {
