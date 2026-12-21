@@ -2573,4 +2573,35 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/\bOffscreenCanvas\b|\bImageCapture\b|\bcreateImageBitmap\b|\bImageBitmap\b|\bregisterProtocolHandler\b|\bgetVRDisplays\b|\bVRDisplay\b/.test(css), 'style.css: no offscreen-canvas, image-capture, protocol-handler or legacy WebVR API allowed');
     });
+    it('no page enumerates media devices or uses a legacy getUserMedia variant', function() {
+        // Every game is played with pointer, keyboard and the
+        // visitor's own display: nothing enumerates cameras,
+        // microphones or speakers (navigator.mediaDevices,
+        // MediaDevices, enumerateDevices, MediaDeviceInfo,
+        // the devicechange / ondevicechange device watcher),
+        // and nothing reaches a camera or microphone through a
+        // legacy prefixed getUserMedia variant
+        // (webkitGetUserMedia, mozGetUserMedia). Device
+        // enumeration can fingerprint a visitor's hardware
+        // without ever showing a permission prompt, and the
+        // earlier device-API guard bans the modern
+        // getUserMedia name only, not this enumeration surface
+        // or its legacy spellings.
+        // Pre-audit: all 52 pages already comply (none of these
+        // APIs appear in any page or in style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\bmediaDevices\b/.test(html), `${file}: no mediaDevices allowed`);
+            assert.ok(!/\bMediaDevices\b/.test(html), `${file}: no MediaDevices allowed`);
+            assert.ok(!/\benumerateDevices\b/.test(html), `${file}: no enumerateDevices allowed`);
+            assert.ok(!/\bMediaDeviceInfo\b/.test(html), `${file}: no MediaDeviceInfo allowed`);
+            assert.ok(!/\bdevicechange\b/.test(html), `${file}: no devicechange allowed`);
+            assert.ok(!/\bondevicechange\b/.test(html), `${file}: no ondevicechange allowed`);
+            assert.ok(!/\bwebkitGetUserMedia\b/.test(html), `${file}: no webkitGetUserMedia allowed`);
+            assert.ok(!/\bmozGetUserMedia\b/.test(html), `${file}: no mozGetUserMedia allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\bmediaDevices\b|\bMediaDevices\b|\benumerateDevices\b|\bMediaDeviceInfo\b|\bdevicechange\b|\bondevicechange\b|\bwebkitGetUserMedia\b|\bmozGetUserMedia\b/.test(css), 'style.css: no media-device enumeration or legacy getUserMedia API allowed');
+    });
+
 });
