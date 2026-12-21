@@ -53,3 +53,5 @@ We are building a portfolio-worthy collection that demonstrates:
 - 2025-12-10 ChatGPT: Implemented Tic Tac Orbit variant and updated variant listings.
 - 2026-01-31 Copilot: Implemented Tic Tac Chaos variant with dynamic board size changes (3x3 ↔ 4x4) and updated variant listings.
 - 2026-02-05 Jules: Implemented Tic Tac Archer variant with perimeter shooting mechanics and updated variant listings.
+
+- 2026-02-10 Jules: Implemented Tic Tac Golem variant with spawning 🗿 blocks and sacrifice mechanic. Updated index and variant lists.
