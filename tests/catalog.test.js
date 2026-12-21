@@ -2634,5 +2634,36 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/\bopenDatabase\b|\brequestFileSystem\b|\bwebkitRequestFileSystem\b|\bresolveLocalFileSystemURL\b|\bwebkitResolveLocalFileSystemURL\b|\bwebkitStorageInfo\b|\bwebkitPersistentStorage\b|\bwebkitTemporaryStorage\b/.test(css), 'style.css: no legacy WebSQL or vendor-prefixed filesystem storage API allowed');
     });
+    it('no page uses a periodic background sync or background fetch API', function() {
+        // Every game runs only while its page is open: nothing
+        // registers periodic background work
+        // (PeriodicSyncManager, PeriodicSyncEvent,
+        // registration.periodicSync) that would wake the site
+        // after the visitor leaves, and nothing starts a
+        // long-running background download or upload
+        // (BackgroundFetchManager, BackgroundFetchRegistration,
+        // BackgroundFetchRecord, BackgroundFetchEvent,
+        // registration.backgroundFetch) that continues outside
+        // the page. These are service-worker companion surfaces:
+        // the service-worker guard above bans registration
+        // itself, but neither of these manager/event families
+        // was named, so a copied-in snippet registering them
+        // would have passed silently.
+        // Pre-audit: all 52 pages already comply (none of these
+        // APIs appear in any page or in style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\bPeriodicSyncManager\b/.test(html), `${file}: no PeriodicSyncManager allowed`);
+            assert.ok(!/\bPeriodicSyncEvent\b/.test(html), `${file}: no PeriodicSyncEvent allowed`);
+            assert.ok(!/\bperiodicSync\b/.test(html), `${file}: no periodicSync allowed`);
+            assert.ok(!/\bBackgroundFetchManager\b/.test(html), `${file}: no BackgroundFetchManager allowed`);
+            assert.ok(!/\bBackgroundFetchRegistration\b/.test(html), `${file}: no BackgroundFetchRegistration allowed`);
+            assert.ok(!/\bBackgroundFetchRecord\b/.test(html), `${file}: no BackgroundFetchRecord allowed`);
+            assert.ok(!/\bBackgroundFetchEvent\b/.test(html), `${file}: no BackgroundFetchEvent allowed`);
+            assert.ok(!/\bbackgroundFetch\b/.test(html), `${file}: no backgroundFetch allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\bPeriodicSyncManager\b|\bPeriodicSyncEvent\b|\bperiodicSync\b|\bBackgroundFetchManager\b|\bBackgroundFetchRegistration\b|\bBackgroundFetchRecord\b|\bBackgroundFetchEvent\b|\bbackgroundFetch\b/.test(css), 'style.css: no periodic background sync or background fetch API allowed');
+    });
 
 });
