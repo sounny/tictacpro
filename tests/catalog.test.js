@@ -2754,4 +2754,37 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.ok(!/\bMLContext\b|\bMLGraph\b|\bMLGraphBuilder\b|\bMLTensor\b|\bMLOperand\b|\bMLActivation\b|\bMLInput\b/.test(css), 'style.css: no WebNN API allowed');
     });
 
+    it('no page uses the Navigation API', function() {
+        // Every game navigates only by ordinary links (the
+        // Return to Menu footer and the index Play buttons):
+        // nothing intercepts or rewrites navigation through
+        // the Navigation API (window.navigation, Navigation,
+        // NavigateEvent, NavigationDestination,
+        // NavigationTransition, currentEntry,
+        // updateCurrentEntry, traverseTo), which can cancel
+        // a visitor's navigation, rewrite its destination or
+        // traverse session history from script. The
+        // programmatic-navigation guard above bans location
+        // and history.pushState/replaceState, and the
+        // history-traversal guard bans history.back/forward/
+        // go, but neither names this newer API, which has its
+        // own window entry point and type names.
+        // Pre-audit: all 52 pages already comply (none of
+        // these APIs appear in any page or in style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/window\s*\.\s*navigation\b/.test(html), `${file}: no window.navigation allowed`);
+            assert.ok(!/\bNavigation\b/.test(html), `${file}: no Navigation allowed`);
+            assert.ok(!/\bNavigateEvent\b/.test(html), `${file}: no NavigateEvent allowed`);
+            assert.ok(!/\bNavigationDestination\b/.test(html), `${file}: no NavigationDestination allowed`);
+            assert.ok(!/\bNavigationTransition\b/.test(html), `${file}: no NavigationTransition allowed`);
+            assert.ok(!/\bNavigationCurrentEntryChangeEvent\b/.test(html), `${file}: no NavigationCurrentEntryChangeEvent allowed`);
+            assert.ok(!/\bcurrentEntry\b/.test(html), `${file}: no navigation.currentEntry allowed`);
+            assert.ok(!/\bupdateCurrentEntry\b/.test(html), `${file}: no navigation.updateCurrentEntry allowed`);
+            assert.ok(!/\btraverseTo\b/.test(html), `${file}: no navigation.traverseTo allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\bNavigation\b|\bNavigateEvent\b|\bNavigationDestination\b|\bNavigationTransition\b|\bNavigationCurrentEntryChangeEvent\b|\bcurrentEntry\b|\bupdateCurrentEntry\b|\btraverseTo\b/.test(css), 'style.css: no Navigation API allowed');
+    });
+
 });
