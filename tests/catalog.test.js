@@ -799,7 +799,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // linked page's meta description is exactly
         // "<name> — <card description> Play free in Tic Tac Pro."
         // (meta descriptions encode apostrophes as &#x27;).
-        const cards = indexHtml.split('<div class="game-card">').slice(1);
+        const cards = indexHtml.split(/<div class="game-card"[^>]*>/).slice(1);
         assert.strictEqual(cards.length, 52, 'index must carry exactly 52 game cards');
         const seen = [];
         for (const card of cards) {
@@ -828,7 +828,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // structure itself: a new card added without aria-hidden, or a
         // card losing its heading/description/Play link, would pass
         // every existing guard silently.
-        const cards = indexHtml.split('<div class="game-card">').slice(1);
+        const cards = indexHtml.split(/<div class="game-card"[^>]*>/).slice(1);
         assert.strictEqual(cards.length, 52, 'index must carry exactly 52 game cards');
         for (const rawCard of cards) {
             // The last card's split segment runs into the page footer,
@@ -855,7 +855,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // catalog from the live one. Entries are parsed only from the
         // Game Variations section (its intro mentions index.html, which
         // is not an entry).
-        const cards = indexHtml.split('<div class="game-card">').slice(1);
+        const cards = indexHtml.split(/<div class="game-card"[^>]*>/).slice(1);
         const expected = cards.map(card => ({
             file: card.match(/<a href="([^"]+\.html)"/)[1],
             name: stripTags(card.match(/<h2>([\s\S]*?)<\/h2>/)[1]),
@@ -978,7 +978,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             .filter(Boolean);
         assert.strictEqual(entries.length, 52, 'Existing list must name exactly 52 variants');
         assert.strictEqual(new Set(entries).size, 52, 'Existing list entries must be unique');
-        const cards = indexHtml.split('<div class="game-card">').slice(1);
+        const cards = indexHtml.split(/<div class="game-card"[^>]*>/).slice(1);
         const cardNameByFile = new Map(cards.map(card => [
             card.match(/<a href="([^"]+\.html)"/)[1],
             stripTags(card.match(/<h2>([\s\S]*?)<\/h2>/)[1]),
@@ -1136,7 +1136,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // the name's final word (Classic / Ultimate / Quantum).
         const manifest = JSON.parse(read('manifest.webmanifest'));
         assert.strictEqual(manifest.shortcuts.length, 3, 'manifest must declare exactly 3 shortcuts');
-        const cards = indexHtml.split('<div class="game-card">').slice(1);
+        const cards = indexHtml.split(/<div class="game-card"[^>]*>/).slice(1);
         const cardByFile = new Map(cards.map(card => [
             card.match(/<a href="([^"]+\.html)"/)[1],
             {
@@ -1324,15 +1324,15 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
     });
 
-    it('no page uses a form, and the only form controls are the index catalog search and sort', function() {
+    it('no page uses a form, and the only form controls are the index catalog search, category and sort', function() {
         // Every game is driven by buttons and clickable cells wired
         // with addEventListener; the type="button" guard exists
         // precisely because a button's default type is "submit".
         // A <form> (or a stray form control) copied in from a
         // template would submit and reload the page mid-game and
         // lose the board state. The one deliberate exception is the
-        // index catalog tools: a single type="search" input and a
-        // single sort <select>, both outside any form, filtering and
+        // index catalog tools: a single type="search" input and the
+        // category and sort <select>s, all outside any form, filtering and
         // reordering the static cards in place (behaviour covered by
         // tests/catalog-search.test.js).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
@@ -1342,8 +1342,10 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             }
             const selects = [...html.matchAll(/<select[^>]*>/gi)].map(m => m[0]);
             if (file === 'index.html') {
-                assert.strictEqual(selects.length, 1, `index.html: exactly one select (the catalog sort), got ${selects.length}`);
-                assert.ok(selects[0].includes('id="gameSort"'), `index.html: the only select must be the catalog sort, got ${selects[0]}`);
+                assert.strictEqual(selects.length, 2, `index.html: exactly two selects (catalog category and sort), got ${selects.length}`);
+                assert.ok(selects[0].includes('id="gameCategory"'), `index.html: the first select must be the catalog category, got ${selects[0]}`);
+                assert.ok(selects[1].includes('id="gameSort"'), `index.html: the second select must be the catalog sort, got ${selects[1]}`);
+                assert.ok(html.includes('<label for="gameCategory">'), 'index.html: the catalog category must have a label');
                 assert.ok(html.includes('<label for="gameSort">'), 'index.html: the catalog sort must have a label');
             } else {
                 assert.deepStrictEqual(selects, [], `${file}: no <select> element allowed`);

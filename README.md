@@ -6,7 +6,7 @@ Welcome to Tic Tac Pro, a collection of classic and innovative Tic Tac Toe game 
 
 ## About This Project
 
-This project aims to explore different ways to play the simple game of Tic Tac Toe, introducing new rules, mechanics, and challenges to make it more engaging and fun. Each game is implemented as a standalone HTML page with its own JavaScript logic. The catalog page has a search box that filters all 52 variants by name or description as you type.
+This project aims to explore different ways to play the simple game of Tic Tac Toe, introducing new rules, mechanics, and challenges to make it more engaging and fun. Each game is implemented as a standalone HTML page with its own JavaScript logic. The catalog page has a search box that filters all 52 variants by name or description as you type, a category filter (new rules, bigger boards, moving boards, hidden and memory, powers and traps), name sorting, and a random-game button; the filters live in the URL, so a filtered catalog can be shared.
 
 ## Game Variations
 

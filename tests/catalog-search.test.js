@@ -269,4 +269,80 @@ describe('Index catalog search', function() {
         assert.strictEqual(window.location.hash, '#main-content');
         assert.strictEqual(shownNames().length, 52);
     });
+
+    function category(value) {
+        const select = document.getElementById('gameCategory');
+        select.value = value;
+        select.dispatchEvent(new window.Event('change', { bubbles: true }));
+    }
+
+    it('gives every card exactly one offered category, and no category is empty', function() {
+        assert.strictEqual(document.querySelector('label[for="gameCategory"]').textContent, 'Category');
+        const offered = [...document.getElementById('gameCategory').options].map(o => o.value);
+        assert.deepStrictEqual(offered, ['all', 'rules', 'bigger', 'moving', 'hidden', 'powers']);
+        const counts = {};
+        document.querySelectorAll('.game-card').forEach(card => {
+            const cat = card.getAttribute('data-category');
+            assert.ok(offered.slice(1).includes(cat), `${card.querySelector('h2').textContent}: bad category ${cat}`);
+            counts[cat] = (counts[cat] || 0) + 1;
+        });
+        assert.deepStrictEqual(counts, { rules: 15, powers: 9, moving: 12, bigger: 11, hidden: 5 });
+        assert.strictEqual(Object.values(counts).reduce((a, b) => a + b, 0), 52);
+    });
+
+    it('selecting a category shows only that category', function() {
+        category('moving');
+        assert.deepStrictEqual(shownNames(), ['Tic Tac Gravity', 'Tic Tac Push', 'Tic Tac Flip', 'Tic Tac Spin', 'Tic Tac Teleport', 'Tic Tac Mirror', 'Tic Tac Slide', 'Tic Tac Wind', 'Tic Tac Portal', 'Tic Tac Orbit', 'Tic Tac Tsunami', 'Tic Tac Chaos']);
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 12 of 52 games.');
+        category('all');
+        assert.strictEqual(shownNames().length, 52);
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 52 games.');
+    });
+
+    it('search words and category both have to match', function() {
+        search('board');
+        const bySearch = shownNames().length;
+        category('moving');
+        assert.deepStrictEqual(shownNames(), ['Tic Tac Push', 'Tic Tac Flip', 'Tic Tac Spin', 'Tic Tac Mirror', 'Tic Tac Chaos']);
+        assert.ok(bySearch > 5, 'the category really narrowed the search');
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 5 of 52 games.');
+    });
+
+    it('the no-results clear button clears search and category together', function() {
+        category('hidden');
+        search('3D');
+        assert.deepStrictEqual(shownNames(), []);
+        assert.strictEqual(document.getElementById('noResults').hidden, false);
+        document.getElementById('clearSearch').click();
+        assert.strictEqual(input.value, '');
+        assert.strictEqual(document.getElementById('gameCategory').value, 'all');
+        assert.strictEqual(shownNames().length, 52);
+    });
+
+    it('random and Enter respect the active category', function() {
+        category('moving');
+        const picked = capturePicks();
+        window.Math.random = () => 0.999;
+        document.getElementById('randomGame').click();
+        category('hidden');
+        key(input, 'Enter');
+        assert.deepStrictEqual(picked, ['tic-tac-chaos.html', 'tic-tac-quantum.html']);
+    });
+
+    it('restores a shared category from the URL, and ignores one it does not offer', function() {
+        loadAt('https://sounny.github.io/tictacpro/?q=board&cat=moving');
+        assert.strictEqual(document.getElementById('gameCategory').value, 'moving');
+        assert.strictEqual(shownNames().length, 5);
+        loadAt('https://sounny.github.io/tictacpro/?cat=spicy');
+        assert.strictEqual(document.getElementById('gameCategory').value, 'all');
+        assert.strictEqual(shownNames().length, 52);
+    });
+
+    it('writes the category into the URL and drops it for all games', function() {
+        loadAt('https://sounny.github.io/tictacpro/?utm_source=newsletter');
+        category('powers');
+        assert.strictEqual(window.location.search, '?utm_source=newsletter&cat=powers');
+        category('all');
+        assert.strictEqual(window.location.search, '?utm_source=newsletter', 'all games is the default, so no cat parameter');
+    });
 });
