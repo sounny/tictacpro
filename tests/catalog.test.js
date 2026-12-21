@@ -1598,8 +1598,19 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // location does not appear in any page at all).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
-            assert.ok(!/\blocation\b/.test(html), `${file}: no location reference allowed (navigation is by links only)`);
-            assert.ok(!/\bhistory\s*\.\s*(?:pushState|replaceState)\b/.test(html), `${file}: no history.pushState/replaceState allowed`);
+            // One deliberate exception (2026-12-21): the catalog on
+            // index.html reads ?q=/&sort= and mirrors them back with
+            // replaceState so a filtered list can be shared. It
+            // still never navigates: no location assignment and no
+            // assign/replace/reload, and no pushState anywhere.
+            if (file === 'index.html') {
+                assert.ok(!/\blocation\s*(?:\.[A-Za-z]+)?\s*=[^=]/.test(html), 'index.html: no location assignment allowed');
+                assert.ok(!/\blocation\s*\.\s*(?:assign|replace|reload)\b/.test(html), 'index.html: no programmatic navigation allowed');
+            } else {
+                assert.ok(!/\blocation\b/.test(html), `${file}: no location reference allowed (navigation is by links only)`);
+                assert.ok(!/\bhistory\s*\.\s*replaceState\b/.test(html), `${file}: no history.replaceState allowed`);
+            }
+            assert.ok(!/\bhistory\s*\.\s*pushState\b/.test(html), `${file}: no history.pushState allowed`);
             assert.ok(!/\bset(?:Timeout|Interval)\s*\(\s*['"]/.test(html), `${file}: no string-argument setTimeout/setInterval allowed (use the function form)`);
             assert.ok(!/\bnew\s+(?:Shared)?Worker\s*\(/.test(html), `${file}: no Worker allowed`);
             assert.ok(!/\bimportScripts\s*\(/.test(html), `${file}: no importScripts() allowed`);
@@ -1785,7 +1796,8 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             assert.ok(!/\bnew\s+Blob\b/.test(html), `${file}: no Blob construction allowed`);
             assert.ok(!/\bcreateObjectURL\b/.test(html), `${file}: no object URL creation allowed`);
             assert.ok(!/\brevokeObjectURL\b/.test(html), `${file}: no object URL revocation allowed`);
-            assert.ok(!/\bURLSearchParams\b/.test(html), `${file}: no URLSearchParams allowed`);
+            // index.html alone parses its catalog ?q=/&sort= link.
+            if (file !== 'index.html') assert.ok(!/\bURLSearchParams\b/.test(html), `${file}: no URLSearchParams allowed`);
             assert.ok(!/\.(?:scrollTo|scrollBy|scrollIntoView)\s*\(/.test(html), `${file}: no programmatic scrolling allowed`);
             assert.ok(!/\bwindow\.print\b/.test(html), `${file}: no window.print allowed`);
             assert.ok(!/(?<![\w.])print\s*\(/.test(html), `${file}: no print() call allowed`);

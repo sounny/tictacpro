@@ -811,12 +811,40 @@
                 ordered.forEach(function (entry) { container.appendChild(entry.card); });
             }
 
-            input.addEventListener('input', applySearch);
-            sortSelect.addEventListener('change', applySort);
+            // Keep the search and sort in the URL (?q=3D&sort=name-desc)
+            // so a filtered catalog can be shared, bookmarked and
+            // survives a reload. replaceState, not pushState: typing
+            // should not fill the back button with one entry per key.
+            function syncUrl() {
+                try {
+                    var params = new URLSearchParams(window.location.search);
+                    var query = input.value.trim();
+                    if (query) params.set('q', query); else params.delete('q');
+                    if (sortSelect.value !== 'featured') params.set('sort', sortSelect.value); else params.delete('sort');
+                    var text = params.toString();
+                    window.history.replaceState(null, '', window.location.pathname + (text ? '?' + text : '') + window.location.hash);
+                } catch (e) { /* e.g. a file:// or sandboxed page: search still works */ }
+            }
+
+            function restoreFromUrl() {
+                var params = new URLSearchParams(window.location.search);
+                var query = params.get('q');
+                if (query) input.value = query;
+                var sort = params.get('sort');
+                // Only a sort the select actually offers; anything
+                // else in a hand-edited link falls back to Featured.
+                if (sort === 'name-asc' || sort === 'name-desc') {
+                    sortSelect.value = sort;
+                }
+            }
+
+            input.addEventListener('input', function () { applySearch(); syncUrl(); });
+            sortSelect.addEventListener('change', function () { applySort(); syncUrl(); });
             input.addEventListener('keydown', function (event) {
                 if (event.key === 'Escape' && input.value) {
                     input.value = '';
                     applySearch();
+                    syncUrl();
                 } else if (event.key === 'Enter') {
                     // Play the first game still shown, in the order
                     // the visitor currently sees (search and sort
@@ -850,10 +878,13 @@
             document.getElementById('clearSearch').addEventListener('click', function () {
                 input.value = '';
                 applySearch();
+                syncUrl();
                 input.focus();
             });
 
             tools.hidden = false;
+            restoreFromUrl();
+            applySort();
             applySearch();
         })();
     </script>

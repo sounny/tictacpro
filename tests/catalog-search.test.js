@@ -227,4 +227,46 @@ describe('Index catalog search', function() {
         key(input, 'Enter');
         assert.deepStrictEqual(picked, []);
     });
+
+    function loadAt(url) {
+        dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url });
+        window = dom.window;
+        document = window.document;
+        input = document.getElementById('gameSearch');
+    }
+
+    it('restores a shared search and sort from the URL', function() {
+        loadAt('https://sounny.github.io/tictacpro/?q=3D&sort=name-desc');
+        assert.strictEqual(input.value, '3D');
+        assert.strictEqual(document.getElementById('gameSort').value, 'name-desc');
+        assert.deepStrictEqual(shownNames(), ['Tic Tac Toe 3D Pro', '3D Tic Tac Toe']);
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 2 of 52 games.');
+    });
+
+    it('ignores a sort the page does not offer', function() {
+        loadAt('https://sounny.github.io/tictacpro/?sort=random%22%5D&q=gravity');
+        assert.strictEqual(document.getElementById('gameSort').value, 'featured');
+        assert.deepStrictEqual(shownNames(), ['Tic Tac Gravity']);
+    });
+
+    it('writes search and sort into the URL as they change, and drops defaults', function() {
+        loadAt('https://sounny.github.io/tictacpro/');
+        search('hidden marks');
+        assert.strictEqual(window.location.search, '?q=hidden+marks');
+        sortBy('name-asc');
+        assert.strictEqual(window.location.search, '?q=hidden+marks&sort=name-asc');
+        search('');
+        sortBy('featured');
+        assert.strictEqual(window.location.search, '', 'defaults leave a clean URL');
+    });
+
+    it('keeps unrelated parameters and the hash, and clearing drops only the search', function() {
+        loadAt('https://sounny.github.io/tictacpro/?utm_source=newsletter#main-content');
+        search('zzzznothing');
+        assert.strictEqual(window.location.search, '?utm_source=newsletter&q=zzzznothing');
+        document.getElementById('clearSearch').click();
+        assert.strictEqual(window.location.search, '?utm_source=newsletter');
+        assert.strictEqual(window.location.hash, '#main-content');
+        assert.strictEqual(shownNames().length, 52);
+    });
 });
