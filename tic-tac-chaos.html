@@ -673,6 +673,33 @@
             <a rel="next" href="tic-tac-siege.html" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-gray-200 rounded">Next: Tic Tac Siege &rarr;</a>
         </nav>
     </footer>
+    <script>
+        // Arrow keys move focus around the board, so a keyboard
+        // player does not have to Tab through every cell. The board
+        // is the focused cell's parent, which keeps this right for
+        // every size (3x3 to 5x5), each 3D layer, and each Ultimate
+        // mini board. Focus stops at the edges instead of wrapping.
+        document.addEventListener('keydown', function (event) {
+            if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+            const cell = event.target.closest ? event.target.closest('[role="button"]') : null;
+            if (!cell || !cell.parentElement) return;
+            const cells = [...cell.parentElement.children].filter(el => el.getAttribute('role') === 'button');
+            const columns = Math.round(Math.sqrt(cells.length));
+            const index = cells.indexOf(cell);
+            if (index < 0 || columns * columns !== cells.length) return;
+            let row = Math.floor(index / columns);
+            let column = index % columns;
+            if (event.key === 'ArrowLeft') column = Math.max(0, column - 1);
+            if (event.key === 'ArrowRight') column = Math.min(columns - 1, column + 1);
+            if (event.key === 'ArrowUp') row = Math.max(0, row - 1);
+            if (event.key === 'ArrowDown') row = Math.min(columns - 1, row + 1);
+            if (event.key === 'Home') column = 0;
+            if (event.key === 'End') column = columns - 1;
+            event.preventDefault();
+            cells[row * columns + column].focus();
+        });
+    </script>
 </body>
 
 </html>

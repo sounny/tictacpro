@@ -137,9 +137,10 @@ describe('Catalog integrity (index, README, sitemap)', function() {
 
     it('there is one test file per variant (52 suites), plus the catalog suites', function() {
         // catalog.test.js guards cross-page consistency and
-        // catalog-search.test.js covers the index search; every
+        // catalog-search.test.js covers the index search and
+        // keyboard-nav.test.js the shared board keys; every
         // other suite is one variant's game logic.
-        const nonVariant = ['catalog.test.js', 'catalog-search.test.js'];
+        const nonVariant = ['catalog.test.js', 'catalog-search.test.js', 'keyboard-nav.test.js'];
         const all = fs.readdirSync(path.join(root, 'tests')).filter(name => name.endsWith('.test.js'));
         for (const name of nonVariant) {
             assert.ok(all.includes(name), `tests/${name} must exist`);
