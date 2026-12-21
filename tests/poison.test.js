@@ -13,7 +13,8 @@ describe('Tic Tac Poison Game Logic', function() {
     beforeEach(async function() {
         dom = new JSDOM(html, {
             runScripts: "dangerously",
-            resources: "usable",
+            // No subresource loading: game logic is inline, and fetching the
+            // Tailwind/fonts CDNs made hooks time out on slow networks.
             pretendToBeVisual: true
         });
         window = dom.window;

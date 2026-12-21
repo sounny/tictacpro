@@ -14,7 +14,8 @@ describe('Tic Tac Classic Game Logic', function() {
         // Use a fresh DOM for each test
         dom = new JSDOM(html, {
             runScripts: "dangerously",
-            resources: "usable",
+            // No subresource loading: game logic is inline, and fetching the
+            // Tailwind/fonts CDNs made hooks time out on slow networks.
             pretendToBeVisual: true
         });
         window = dom.window;
@@ -49,6 +50,9 @@ describe('Tic Tac Classic Game Logic', function() {
         const vsComputerButton = document.getElementById('vsComputer');
         if (!vsComputerButton) throw new Error('vsComputer button not found');
         vsComputerButton.click();
+        // vs Computer only reveals the difficulty picker; the game
+        // starts when a difficulty is chosen.
+        document.getElementById('easyDiff').click();
         await wait(100); // Give it a moment to initialize
     }
 

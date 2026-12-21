@@ -22,7 +22,8 @@ describe('Tic Tac Blitz Game Logic', function() {
         this.timeout(15000);
         dom = new JSDOM(html, {
             runScripts: "dangerously",
-            resources: "usable",
+            // No subresource loading: game logic is inline, and fetching the
+            // Tailwind/fonts CDNs made hooks time out on slow networks.
             pretendToBeVisual: true
         });
         window = dom.window;

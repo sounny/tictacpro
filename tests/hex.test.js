@@ -27,7 +27,8 @@ describe('Hex Tac Toe Game Logic', function() {
         this.timeout(10000);
         dom = new JSDOM(html, {
             runScripts: "dangerously",
-            resources: "usable",
+            // No subresource loading: game logic is inline, and fetching the
+            // Tailwind/fonts CDNs made hooks time out on slow networks.
             pretendToBeVisual: true
         });
         window = dom.window;
