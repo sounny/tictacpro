@@ -2665,5 +2665,31 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/\bPeriodicSyncManager\b|\bPeriodicSyncEvent\b|\bperiodicSync\b|\bBackgroundFetchManager\b|\bBackgroundFetchRegistration\b|\bBackgroundFetchRecord\b|\bBackgroundFetchEvent\b|\bbackgroundFetch\b/.test(css), 'style.css: no periodic background sync or background fetch API allowed');
     });
+    it('no page uses the Permissions API or one-off Background Sync', function() {
+        // Every game runs locally with pointer and keyboard
+        // input only: nothing probes or requests browser
+        // permissions (navigator.permissions, Permissions,
+        // PermissionStatus) for capabilities it never uses, and
+        // nothing registers one-off background sync
+        // (SyncManager, SyncEvent) that would wake the site
+        // after the visitor leaves. Permission probing can
+        // fingerprint which powerful features a browser would
+        // grant without showing a prompt, and one-off sync is
+        // the service-worker companion the periodic-sync guard
+        // above does not name (it covers only the Periodic*
+        // family, not plain SyncManager/SyncEvent).
+        // Pre-audit: all 52 pages already comply (none of these
+        // APIs appear in any page or in style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/navigator\s*\.\s*permissions\b/.test(html), `${file}: no navigator.permissions allowed`);
+            assert.ok(!/\bPermissions\b/.test(html), `${file}: no Permissions allowed`);
+            assert.ok(!/\bPermissionStatus\b/.test(html), `${file}: no PermissionStatus allowed`);
+            assert.ok(!/\bSyncManager\b/.test(html), `${file}: no SyncManager allowed`);
+            assert.ok(!/\bSyncEvent\b/.test(html), `${file}: no SyncEvent allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\bPermissions\b|\bPermissionStatus\b|\bSyncManager\b|\bSyncEvent\b/.test(css), 'style.css: no Permissions API or one-off Background Sync API allowed');
+    });
 
 });
