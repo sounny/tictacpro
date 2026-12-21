@@ -2726,4 +2726,32 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.ok(!/speculationrules|\bSpeculationRules\b|\bprerendering\b/.test(css), 'style.css: no speculation rules or prerender API allowed');
     });
 
+    it('no page uses the WebNN machine learning API', function() {
+        // Every game is plain local logic: nothing builds or
+        // runs a neural network through WebNN
+        // (navigator.ml, MLContext, MLGraph, MLGraphBuilder,
+        // MLTensor, MLOperand, MLActivation, MLInput), which
+        // would hand visitor device GPU/NPU compute to a
+        // copied-in model snippet. The built-in AI guard
+        // above covers the language-model family
+        // (LanguageModel, Translator, Summarizer and
+        // window.ai), not the WebNN graph API, which has its
+        // own navigator entry point and type names.
+        // Pre-audit: all 52 pages already comply (none of
+        // these APIs appear in any page or in style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/navigator\s*\.\s*ml\b/.test(html), `${file}: no navigator.ml allowed`);
+            assert.ok(!/\bMLContext\b/.test(html), `${file}: no MLContext allowed`);
+            assert.ok(!/\bMLGraph\b/.test(html), `${file}: no MLGraph allowed`);
+            assert.ok(!/\bMLGraphBuilder\b/.test(html), `${file}: no MLGraphBuilder allowed`);
+            assert.ok(!/\bMLTensor\b/.test(html), `${file}: no MLTensor allowed`);
+            assert.ok(!/\bMLOperand\b/.test(html), `${file}: no MLOperand allowed`);
+            assert.ok(!/\bMLActivation\b/.test(html), `${file}: no MLActivation allowed`);
+            assert.ok(!/\bMLInput\b/.test(html), `${file}: no MLInput allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\bMLContext\b|\bMLGraph\b|\bMLGraphBuilder\b|\bMLTensor\b|\bMLOperand\b|\bMLActivation\b|\bMLInput\b/.test(css), 'style.css: no WebNN API allowed');
+    });
+
 });
