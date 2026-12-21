@@ -2545,4 +2545,32 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/\bKeyboardLock\b|\bScreenOrientation\b|\bDevicePosture\b|\bgetWindowSegments\b/.test(css), 'style.css: no keyboard-lock, screen-orientation or device-posture API allowed');
     });
+
+    it('no page uses an offscreen-canvas, image-capture, protocol-handler or legacy WebVR API', function() {
+        // Every board stays plain DOM (3D Pro's Three.js canvas
+        // is the sole exception, guarded separately): nothing
+        // renders offscreen (OffscreenCanvas), captures stills
+        // from a media stream or rasterises bitmaps off-DOM
+        // (ImageCapture, createImageBitmap, ImageBitmap),
+        // registers itself as a protocol handler
+        // (navigator.registerProtocolHandler), or uses the
+        // legacy WebVR display API (navigator.getVRDisplays,
+        // VRDisplay) — the XR guard bans navigator.xr, not
+        // this older surface, and the canvas guard bans
+        // getContext/createElement('canvas'), not OffscreenCanvas.
+        // Pre-audit: all 52 pages already comply (none of these
+        // APIs appear in any page or in style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\bOffscreenCanvas\b/.test(html), `${file}: no OffscreenCanvas allowed`);
+            assert.ok(!/\bImageCapture\b/.test(html), `${file}: no ImageCapture allowed`);
+            assert.ok(!/\bcreateImageBitmap\b/.test(html), `${file}: no createImageBitmap allowed`);
+            assert.ok(!/\bImageBitmap\b/.test(html), `${file}: no ImageBitmap allowed`);
+            assert.ok(!/\bregisterProtocolHandler\b/.test(html), `${file}: no registerProtocolHandler allowed`);
+            assert.ok(!/\bgetVRDisplays\b/.test(html), `${file}: no getVRDisplays allowed`);
+            assert.ok(!/\bVRDisplay\b/.test(html), `${file}: no VRDisplay allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\bOffscreenCanvas\b|\bImageCapture\b|\bcreateImageBitmap\b|\bImageBitmap\b|\bregisterProtocolHandler\b|\bgetVRDisplays\b|\bVRDisplay\b/.test(css), 'style.css: no offscreen-canvas, image-capture, protocol-handler or legacy WebVR API allowed');
+    });
 });
