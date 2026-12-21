@@ -36,9 +36,9 @@ describe('Index catalog search', function() {
         // so a dead search box must never be shown.
         assert.ok(html.includes('id="catalogTools" hidden'), 'tools must start hidden in the HTML');
         assert.strictEqual(document.getElementById('catalogTools').hidden, false);
-        assert.strictEqual(document.querySelectorAll('.game-card').length, 50);
-        assert.strictEqual(shownNames().length, 50);
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 50 games.');
+        assert.strictEqual(document.querySelectorAll('.game-card').length, 52);
+        assert.strictEqual(shownNames().length, 52);
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 52 games.');
         assert.strictEqual(document.getElementById('noResults').hidden, true);
     });
 
@@ -53,7 +53,7 @@ describe('Index catalog search', function() {
     it('filters to a game by name', function() {
         search('gravity');
         assert.deepStrictEqual(shownNames(), ['Tic Tac Gravity']);
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 1 of 50 games.');
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 1 of 52 games.');
     });
 
     it('matches descriptions, not just names', function() {
@@ -80,11 +80,11 @@ describe('Index catalog search', function() {
         search('zzzznothing');
         assert.deepStrictEqual(shownNames(), []);
         assert.strictEqual(document.getElementById('noResults').hidden, false);
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 0 of 50 games.');
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 0 of 52 games.');
 
         document.getElementById('clearSearch').click();
         assert.strictEqual(input.value, '');
-        assert.strictEqual(shownNames().length, 50);
+        assert.strictEqual(shownNames().length, 52);
         assert.strictEqual(document.getElementById('noResults').hidden, true);
         assert.strictEqual(document.activeElement, input, 'clearing returns focus to the search box');
     });
@@ -94,15 +94,15 @@ describe('Index catalog search', function() {
         assert.strictEqual(shownNames().length, 1);
         input.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
         assert.strictEqual(input.value, '');
-        assert.strictEqual(shownNames().length, 50);
+        assert.strictEqual(shownNames().length, 52);
     });
 
     it('emptying the box restores the full catalog', function() {
         search('quantum');
         assert.deepStrictEqual(shownNames(), ['Tic Tac Quantum']);
         search('');
-        assert.strictEqual(shownNames().length, 50);
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 50 games.');
+        assert.strictEqual(shownNames().length, 52);
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 52 games.');
     });
 
     it('style.css actually hides filtered cards', function() {

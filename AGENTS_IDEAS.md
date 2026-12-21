@@ -50,7 +50,9 @@ Agents: Maintain this list. When you complete a variant, move it to the "Existin
 *   Tic Tac Time
 *   Tic Tac Portal
 *   Tic Tac Orbit
+*   Tic Tac Tsunami
 *   Tic Tac Chaos
+*   Tic Tac Siege
 *   Tic Tac Stealth
 *   Tic Tac Knight
 *   Tic Tac Ban

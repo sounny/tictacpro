@@ -6,11 +6,11 @@ Welcome to Tic Tac Pro, a collection of classic and innovative Tic Tac Toe game 
 
 ## About This Project
 
-This project aims to explore different ways to play the simple game of Tic Tac Toe, introducing new rules, mechanics, and challenges to make it more engaging and fun. Each game is implemented as a standalone HTML page with its own JavaScript logic. The catalog page has a search box that filters all 50 variants by name or description as you type.
+This project aims to explore different ways to play the simple game of Tic Tac Toe, introducing new rules, mechanics, and challenges to make it more engaging and fun. Each game is implemented as a standalone HTML page with its own JavaScript logic. The catalog page has a search box that filters all 52 variants by name or description as you type.
 
 ## Game Variations
 
-Here are the 50 Tic Tac Toe variations currently available, in the same order as the live catalog (`index.html`):
+Here are the 52 Tic Tac Toe variations currently available, in the same order as the live catalog (`index.html`):
 
 *   **Tic Tac Classic (`tic-tac-classic.html`)**
     *   The timeless game of X's and O's. Simple, strategic, and fun for all ages.
@@ -120,8 +120,14 @@ Here are the 50 Tic Tac Toe variations currently available, in the same order as
 *   **Tic Tac Orbit (`tic-tac-orbit.html`)**
     *   Edge moves pull the nearest corner one space clockwise, rotating threats across the grid.
 
+*   **Tic Tac Tsunami (`tic-tac-tsunami.html`)**
+    *   Ride the wave in this 4x4 variant! Every 3 moves, a tsunami pushes all pieces, potentially washing them away. First to 3 in a row wins.
+
 *   **Tic Tac Chaos (`tic-tac-chaos.html`)**
     *   Experience the unpredictable! The board randomly changes size between 3x3 and 4x4 during the game.
+
+*   **Tic Tac Siege (`tic-tac-siege.html`)**
+    *   A 5x5 strategic battle where you can place walls to block your opponent. Get four in a row to win the siege!
 
 *   **Tic Tac Stealth (`tic-tac-stealth.html`)**
     *   Your latest mark stays hidden until after your opponent moves. Bluff and strike from the shadows!

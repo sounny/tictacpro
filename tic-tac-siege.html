@@ -1,10 +1,25 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="author" content="Sounny">
+    <meta name="color-scheme" content="dark">
+    <meta name="robots" content="index, follow">
+    <meta name="rating" content="general">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="description" content="Tic Tac Siege — A 5x5 strategic battle where you can place walls to block your opponent. Get four in a row to win the siege! Play free in Tic Tac Pro.">
+    <meta name="keywords" content="tic tac toe, Tic Tac Siege, tic tac toe variant, browser game, online game, Tic Tac Pro">
     <title>Tic Tac Siege</title>
+    <link rel="preconnect" href="https://cdn.tailwindcss.com">
+    <link rel="dns-prefetch" href="https://cdn.tailwindcss.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="dns-prefetch" href="https://fonts.gstatic.com">
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -66,60 +81,129 @@
             width: 400px;
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
         }
+        /* Reduced motion (accessibility) */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        .skip-link { position: absolute; left: -9999px; top: 0; background: #0ea5e9; color: #ffffff; padding: 0.75rem 1.25rem; z-index: 100; border-radius: 0 0 8px 0; font-weight: 600; }
+        .skip-link:focus { left: 0; outline: 3px solid #38bdf8; outline-offset: 2px; }
+        button:focus-visible, a:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+        ::selection { background: #38bdf8; color: #0f172a; }
+        @media print {
+            body { background: #ffffff !important; }
+            .skip-link, button, footer, .modal { display: none !important; }
+        }
+        @media (forced-colors: active) {
+            .cell, button, a { forced-color-adjust: auto; }
+            button:focus-visible, a:focus-visible, .cell:focus { outline: 3px solid Highlight !important; outline-offset: 2px; }
+        }
     </style>
+    <meta name="theme-color" content="#0f172a">
+    <meta name="msapplication-TileColor" content="#0f172a">
+    <meta name="msapplication-config" content="browserconfig.xml">
+    <meta name="msapplication-TileImage" content="mstile-150x150.png">
+    <meta name="msapplication-starturl" content="https://sounny.github.io/tictacpro/tic-tac-siege.html">
+    <meta name="application-name" content="Tic Tac Pro">
+    <meta name="apple-mobile-web-app-title" content="Tic Tac Pro">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M12 12l18 18M30 12L12 30' stroke='%2322d3ee' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='41' cy='41' r='11' fill='none' stroke='%23f472b6' stroke-width='6'/%3E%3C/svg%3E">
+    <link rel="shortcut icon" href="favicon.ico">
+    <link rel="icon" type="image/png" sizes="16x16" href="icon-16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+    <link rel="mask-icon" href="mask-icon.svg" color="#0f172a">
+    <meta property="og:title" content="Tic Tac Siege">
+    <meta property="og:description" content="Tic Tac Siege — A 5x5 strategic battle where you can place walls to block your opponent. Get four in a row to win the siege! Play free in Tic Tac Pro.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Tic Tac Pro">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="https://sounny.github.io/tictacpro/tic-tac-siege.html">
+    <meta property="og:image" content="https://sounny.github.io/tictacpro/og-image.png">
+    <meta property="og:image:secure_url" content="https://sounny.github.io/tictacpro/og-image.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Tic Tac Pro — 52 tic tac toe variants in your browser">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:domain" content="sounny.github.io">
+    <meta name="twitter:url" content="https://sounny.github.io/tictacpro/tic-tac-siege.html">
+    <meta name="twitter:image" content="https://sounny.github.io/tictacpro/og-image.png">
+    <meta name="twitter:image:alt" content="Tic Tac Pro — 52 tic tac toe variants in your browser">
+    <meta name="twitter:title" content="Tic Tac Siege">
+    <meta name="twitter:description" content="Tic Tac Siege — A 5x5 strategic battle where you can place walls to block your opponent. Get four in a row to win the siege! Play free in Tic Tac Pro.">
+    <link rel="canonical" href="https://sounny.github.io/tictacpro/tic-tac-siege.html">
+    <link rel="alternate" hreflang="en" href="https://sounny.github.io/tictacpro/tic-tac-siege.html">
+    <link rel="alternate" hreflang="x-default" href="https://sounny.github.io/tictacpro/tic-tac-siege.html">
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="https://sounny.github.io/tictacpro/sitemap.xml">
+    <link rel="author" type="text/plain" href="humans.txt">
+    <link rel="license" href="LICENSE">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Tic Tac Siege", "description": "Tic Tac Siege — A 5x5 strategic battle where you can place walls to block your opponent. Get four in a row to win the siege! Play free in Tic Tac Pro.", "url": "https://sounny.github.io/tictacpro/tic-tac-siege.html", "applicationCategory": "Game", "genre": "Tic Tac Toe", "gamePlatform": "Web browser", "playMode": ["SinglePlayer", "MultiPlayer"]}</script>
 </head>
 <body class="bg-gradient-to-br from-slate-900 to-slate-700 text-white min-h-screen flex flex-col items-center justify-center p-4">
+    <a href="#main-content" class="skip-link">Skip to game</a>
+    <noscript><p style="text-align:center;padding:1rem;margin:1rem auto;max-width:28rem;background:#1e293b;color:#f1f5f9;border:1px solid #38bdf8;border-radius:0.5rem;font-family:system-ui,sans-serif;">This game needs JavaScript enabled to play. Please enable JavaScript and reload the page.</p></noscript>
 
-    <div class="bg-slate-800 p-6 md:p-8 rounded-xl shadow-2xl w-full max-w-md">
-        <h1 class="text-4xl md:text-5xl font-bold text-center mb-2 bg-clip-text text-transparent bg-gradient-to-r from-orange-500 to-red-600">Tic Tac Siege</h1>
+    <main class="bg-slate-800 p-6 md:p-8 rounded-xl shadow-2xl w-full max-w-md">
+        <header><h1 id="main-content" tabindex="-1" class="text-4xl md:text-5xl font-bold text-center mb-2 bg-clip-text text-transparent bg-gradient-to-r from-orange-500 to-red-600">Tic Tac Siege</h1></header>
         <div class="text-center mb-6">
-            <button id="showRules" class="text-slate-400 hover:text-white text-sm underline">How to Play</button>
+            <button type="button" id="showRules" class="text-slate-400 hover:text-white text-sm underline">How to Play</button>
         </div>
 
-        <div id="modeSelection" class="mb-6 text-center">
+        <div id="modeSelection" role="group" aria-label="Game mode selection" class="mb-6 text-center">
             <h2 class="text-xl mb-3 text-slate-300">Choose Game Mode:</h2>
             <div class="flex justify-center space-x-3">
-                <button id="vsPlayer" class="bg-sky-500 hover:bg-sky-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition transform hover:scale-105">2 Players</button>
-                <button id="vsComputer" class="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition transform hover:scale-105">vs Computer</button>
+                <button type="button" id="vsPlayer" class="bg-sky-500 hover:bg-sky-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition transform hover:scale-105">2 Players</button>
+                <button type="button" id="vsComputer" class="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition transform hover:scale-105">vs Computer</button>
             </div>
         </div>
 
-        <div id="difficultySelection" class="mb-6 text-center hidden">
+        <div id="difficultySelection" role="group" aria-label="Difficulty selection" class="mb-6 text-center hidden">
             <h2 class="text-xl mb-3 text-slate-300">Select Difficulty:</h2>
             <div class="grid grid-cols-1 gap-3">
-                <button id="easyDiff" class="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition transform hover:scale-105">Easy</button>
-                <button id="mediumDiff" class="bg-amber-500 hover:bg-amber-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition transform hover:scale-105">Medium</button>
-                <button id="hardDiff" class="bg-rose-500 hover:bg-rose-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition transform hover:scale-105">Hard (Minimax)</button>
-                <button id="backToMode" class="text-slate-400 hover:text-white mt-2">← Back</button>
+                <button type="button" id="easyDiff" class="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition transform hover:scale-105">Easy</button>
+                <button type="button" id="mediumDiff" class="bg-amber-500 hover:bg-amber-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition transform hover:scale-105">Medium</button>
+                <button type="button" id="hardDiff" class="bg-rose-500 hover:bg-rose-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition transform hover:scale-105">Hard (Minimax)</button>
+                <button type="button" id="backToMode" class="text-slate-400 hover:text-white mt-2">← Back</button>
             </div>
         </div>
 
-        <div id="gameArea" class="hidden">
+        <div id="gameArea" role="group" aria-label="Game area" class="hidden">
             <div class="flex justify-between mb-4 px-2 text-sm font-medium">
                 <div id="playerXStatus" class="text-red-400">Player X Walls: 3</div>
                 <div id="playerOStatus" class="text-blue-400">Player O Walls: 3</div>
             </div>
 
-            <div id="gameBoard" class="grid grid-cols-5 gap-1.5 mx-auto bg-slate-500 rounded-lg overflow-hidden shadow-lg" style="width: fit-content;"></div>
+            <div id="gameBoard" role="group" aria-label="Game board" class="grid grid-cols-5 gap-1.5 mx-auto bg-slate-500 rounded-lg overflow-hidden shadow-lg" style="width: fit-content;"></div>
 
-            <p id="status" class="text-xl text-center mt-6 mb-4 h-8 text-slate-300"></p>
+            <p id="status" class="text-xl text-center mt-6 mb-4 h-8 text-slate-300" role="status" aria-live="polite"></p>
 
-            <div class="flex flex-col space-y-3">
-                <button id="wallButton" class="w-full py-3 rounded-lg font-bold shadow-md transition duration-150 transform hover:scale-105 bg-slate-600 hover:bg-slate-500 text-white">
+            <div class="flex flex-col space-y-3" role="group" aria-label="Game controls">
+                <button type="button" id="wallButton" class="w-full py-3 rounded-lg font-bold shadow-md transition duration-150 transform hover:scale-105 bg-slate-600 hover:bg-slate-500 text-white">
                     Place Wall
                 </button>
                 <div class="flex justify-center space-x-3">
-                    <button id="resetButton" class="bg-rose-500 hover:bg-rose-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md transition transform hover:scale-105">Reset</button>
-                    <button id="changeModeButton" class="bg-amber-500 hover:bg-amber-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md transition transform hover:scale-105">Menu</button>
+                    <button type="button" id="resetButton" class="bg-rose-500 hover:bg-rose-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md transition transform hover:scale-105">Reset</button>
+                    <button type="button" id="changeModeButton" class="bg-amber-500 hover:bg-amber-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md transition transform hover:scale-105">Change Mode</button>
                 </div>
             </div>
         </div>
-    </div>
+    </main>
 
     <!-- Rules Modal -->
-    <div id="rulesModal" class="modal">
+    <div id="rulesModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="rulesTitle" aria-hidden="true">
         <div class="modal-content">
-            <h2 class="text-2xl font-bold mb-4 text-orange-500">How to Play</h2>
+            <h2 id="rulesTitle" class="text-2xl font-bold mb-4 text-orange-500">How to Play</h2>
             <ul class="text-left space-y-2 mb-6 text-slate-300">
                 <li>• Players alternate turns on a 5x5 grid.</li>
                 <li>• On your turn, you can place your piece (X/O) <b>OR</b> a Wall.</li>
@@ -127,15 +211,15 @@
                 <li>• Walls block a cell permanently and cannot be moved.</li>
                 <li>• First to get <b>4 in a row</b> (horizontally, vertically, or diagonally) wins!</li>
             </ul>
-            <button id="closeRules" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-6 rounded-lg w-full">Got it!</button>
+            <button type="button" id="closeRules" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-6 rounded-lg w-full">Got it!</button>
         </div>
     </div>
 
     <!-- Message Modal -->
-    <div id="messageModal" class="modal">
+    <div id="messageModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalMessage" aria-hidden="true">
         <div class="modal-content text-center">
             <p id="modalMessage" class="text-xl mb-6 font-semibold"></p>
-            <button id="modalCloseButton" class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-8 rounded-lg">OK</button>
+            <button type="button" id="modalCloseButton" class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-8 rounded-lg">OK</button>
         </div>
     </div>
 
@@ -168,12 +252,21 @@
 
         function showModal(msg) {
             modalMessageElement.textContent = msg;
-            messageModal.style.display = 'flex';
+            messageModal.style.display = 'flex'; messageModal.removeAttribute('aria-hidden'); modalCloseButton.focus();
         }
 
-        document.getElementById('showRules').onclick = () => rulesModal.style.display = 'flex';
-        document.getElementById('closeRules').onclick = () => rulesModal.style.display = 'none';
-        modalCloseButton.onclick = () => messageModal.style.display = 'none';
+        function closeModal() {
+            messageModal.style.display = 'none'; messageModal.setAttribute('aria-hidden', 'true');
+        }
+
+        function closeRules() {
+            rulesModal.style.display = 'none'; rulesModal.setAttribute('aria-hidden', 'true');
+        }
+
+        document.getElementById('showRules').onclick = () => { rulesModal.style.display = 'flex'; rulesModal.removeAttribute('aria-hidden'); document.getElementById('closeRules').focus(); };
+        document.getElementById('closeRules').onclick = closeRules;
+        modalCloseButton.onclick = closeModal;
+        document.addEventListener('keydown', (event) => { if (event.key === 'Escape') { closeModal(); closeRules(); } });
 
         function initializeGame() {
             board = Array(25).fill('');
@@ -211,6 +304,9 @@
                 if (cell === 'O') div.classList.add('o');
                 if (cell === 'W') div.classList.add('wall');
                 div.textContent = cell === 'W' ? '■' : cell;
+                div.setAttribute('aria-label', `Cell ${i + 1}, currently ${cell === 'W' ? 'a wall' : cell || 'empty'}`);
+                div.setAttribute('role', 'button');
+                div.setAttribute('tabindex', '0');
                 div.onclick = () => handleCellClick(i);
                 gameBoardElement.appendChild(div);
             });
@@ -479,6 +575,18 @@
             modeSelectionDiv.classList.remove('hidden');
         };
 
+        gameBoardElement.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                const activeElement = document.activeElement;
+                if (activeElement && activeElement.classList.contains('cell')) {
+                    event.preventDefault();
+                    handleCellClick(parseInt(activeElement.dataset.index));
+                }
+            }
+        });
     </script>
+    <footer class="mt-6 text-center">
+        <a href="index.html" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded">Return to Menu</a>
+    </footer>
 </body>
 </html>

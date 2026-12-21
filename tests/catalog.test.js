@@ -22,13 +22,13 @@ const indexHtml = read('index.html');
 const indexLinks = [...indexHtml.matchAll(/href="([^"]+\.html)"/g)].map(m => m[1]);
 
 describe('Catalog integrity (index, README, sitemap)', function() {
-    it('collects exactly 50 game variants', function() {
-        assert.strictEqual(gameFiles.length, 50);
+    it('collects exactly 52 game variants', function() {
+        assert.strictEqual(gameFiles.length, 52);
     });
 
     it('index.html links to every game exactly once, with no extras', function() {
-        assert.strictEqual(indexLinks.length, 50);
-        assert.strictEqual(new Set(indexLinks).size, 50, 'index links must be unique');
+        assert.strictEqual(indexLinks.length, 52);
+        assert.strictEqual(new Set(indexLinks).size, 52, 'index links must be unique');
         assert.deepStrictEqual([...indexLinks].sort(), gameFiles);
     });
 
@@ -38,9 +38,9 @@ describe('Catalog integrity (index, README, sitemap)', function() {
         }
     });
 
-    it('README names every game file and states the 50-variant count', function() {
+    it('README names every game file and states the 52-variant count', function() {
         const readme = read('README.md');
-        assert.ok(readme.includes('50'), 'README must state the variant count');
+        assert.ok(readme.includes('52'), 'README must state the variant count');
         for (const file of gameFiles) {
             assert.ok(readme.includes(file), `README must list ${file}`);
         }
@@ -49,13 +49,13 @@ describe('Catalog integrity (index, README, sitemap)', function() {
     it('sitemap.xml lists the catalog root and every game page exactly once', function() {
         const locs = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
         const expected = [SITE, ...gameFiles.map(file => SITE + file)].sort();
-        assert.strictEqual(locs.length, 51);
+        assert.strictEqual(locs.length, 53);
         assert.deepStrictEqual([...locs].sort(), expected);
     });
 
     it('every sitemap entry carries a valid lastmod date not in the future', function() {
         const entries = [...read('sitemap.xml').matchAll(/<url><loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)];
-        assert.strictEqual(entries.length, 51, 'every sitemap <url> must carry a <lastmod>');
+        assert.strictEqual(entries.length, 53, 'every sitemap <url> must carry a <lastmod>');
         const today = new Date().toISOString().slice(0, 10);
         for (const [, loc, lastmod] of entries) {
             assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(lastmod), `${loc}: lastmod must be YYYY-MM-DD, got ${lastmod}`);
@@ -69,7 +69,7 @@ describe('Catalog integrity (index, README, sitemap)', function() {
         this.timeout(15000);
         const { execFileSync } = require('child_process');
         const entries = [...read('sitemap.xml').matchAll(/<url><loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)];
-        assert.strictEqual(entries.length, 51, 'every sitemap <url> must carry a <lastmod>');
+        assert.strictEqual(entries.length, 53, 'every sitemap <url> must carry a <lastmod>');
         // One git log pass over all history: the first date a file appears under is its last commit date.
         let log;
         try {
@@ -93,7 +93,7 @@ describe('Catalog integrity (index, README, sitemap)', function() {
 
     it('every sitemap entry carries changefreq monthly and a priority (root 1.0, games 0.8)', function() {
         const entries = [...read('sitemap.xml').matchAll(/<url><loc>([^<]+)<\/loc><lastmod>[^<]+<\/lastmod><changefreq>([^<]+)<\/changefreq><priority>([^<]+)<\/priority><\/url>/g)];
-        assert.strictEqual(entries.length, 51, 'every sitemap <url> must carry changefreq and priority after lastmod');
+        assert.strictEqual(entries.length, 53, 'every sitemap <url> must carry changefreq and priority after lastmod');
         for (const [, loc, changefreq, priority] of entries) {
             assert.strictEqual(changefreq, 'monthly', `${loc}: changefreq must be monthly`);
             assert.strictEqual(priority, loc === SITE ? '1.0' : '0.8', `${loc}: priority must be ${loc === SITE ? '1.0' : '0.8'}`);
@@ -135,7 +135,7 @@ describe('Catalog integrity (index, README, sitemap)', function() {
         }
     });
 
-    it('there is one test file per variant (50 suites), plus the catalog suites', function() {
+    it('there is one test file per variant (52 suites), plus the catalog suites', function() {
         // catalog.test.js guards cross-page consistency and
         // catalog-search.test.js covers the index search; every
         // other suite is one variant's game logic.
@@ -144,7 +144,7 @@ describe('Catalog integrity (index, README, sitemap)', function() {
         for (const name of nonVariant) {
             assert.ok(all.includes(name), `tests/${name} must exist`);
         }
-        assert.strictEqual(all.filter(name => !nonVariant.includes(name)).length, 50);
+        assert.strictEqual(all.filter(name => !nonVariant.includes(name)).length, 52);
     });
 
     it('404.html is a branded not-found page that links home and stays out of the sitemap', function() {
@@ -214,7 +214,7 @@ describe('Catalog integrity (index, README, sitemap)', function() {
         const title = stripTags(html.match(/<title>([\s\S]*?)<\/title>/)[1]);
         const description = html.match(/<meta name="description" content="([^"]+)"/)[1];
         const imageUrl = SITE + 'og-image.png';
-        const imageAlt = 'Tic Tac Pro — 50 tic tac toe variants in your browser';
+        const imageAlt = 'Tic Tac Pro — 52 tic tac toe variants in your browser';
         for (const needle of [
             `<meta property="og:title" content="${title}">`,
             `<meta name="twitter:title" content="${title}">`,
@@ -377,7 +377,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             assert.strictEqual(data.url, canonicalOf(html), `${file}: JSON-LD url must equal canonical`);
         }
         const indexData = JSON.parse([...indexHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
-        assert.strictEqual(indexData.mainEntity.itemListElement.length, 50, 'index JSON-LD ItemList must list all 50 variants');
+        assert.strictEqual(indexData.mainEntity.itemListElement.length, 52, 'index JSON-LD ItemList must list all 52 variants');
     });
 
     it('every page carries the shared identity, indexing and social metas', function() {
@@ -421,7 +421,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
 
     it('every page social card is complete and matches its title, description and image', function() {
         const imageUrl = SITE + 'og-image.png';
-        const imageAlt = 'Tic Tac Pro — 50 tic tac toe variants in your browser';
+        const imageAlt = 'Tic Tac Pro — 52 tic tac toe variants in your browser';
         for (const file of allFiles) {
             const html = read(file);
             const title = stripTags(html.match(/<title>([\s\S]*?)<\/title>/)[1]);
@@ -509,7 +509,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             assert.ok(labelledby, `${file}: dialog must be aria-labelledby`);
             assert.ok(html.includes(`id="${labelledby[1]}"`), `${file}: dialog label target #${labelledby[1]} must exist`);
         }
-        assert.strictEqual(modalPages, 42, 'exactly 42 game pages have a result modal');
+        assert.strictEqual(modalPages, 44, 'exactly 44 game pages have a result modal');
     });
 
     it('every game-area, mode and extra selection region is a labelled group', function() {
@@ -529,8 +529,8 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
                 assert.ok(region.includes('role="group"') && region.includes('aria-label="'), `${file}: selection region must be a labelled group: ${region}`);
             }
         }
-        assert.strictEqual(gameAreas, 47, 'exactly 47 game pages have a #gameArea');
-        assert.strictEqual(modeSelections, 47, 'exactly 47 game pages have a #modeSelection');
+        assert.strictEqual(gameAreas, 49, 'exactly 49 game pages have a #gameArea');
+        assert.strictEqual(modeSelections, 49, 'exactly 49 game pages have a #modeSelection');
         assert.ok(/id="difficultySelection"[^>]*aria-label="Difficulty selection"/.test(read('tic-tac-classic.html')), 'Classic #difficultySelection label required');
         assert.ok(/id="symbolSelection"[^>]*aria-label="Symbol selection"/.test(read('tic-tac-wild.html')), 'Wild #symbolSelection label required');
     });
@@ -687,7 +687,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const manifest = JSON.parse(read('manifest.webmanifest'));
         assert.strictEqual(manifest.name, 'Tic Tac Pro');
         assert.strictEqual(manifest.short_name, 'Tic Tac Pro');
-        assert.strictEqual(manifest.description, '50 tic tac toe variants in your browser');
+        assert.strictEqual(manifest.description, '52 tic tac toe variants in your browser');
         assert.strictEqual(manifest.lang, 'en');
         assert.strictEqual(manifest.dir, 'ltr');
         assert.strictEqual(manifest.id, SITE, 'manifest id must be the canonical site root');
@@ -723,9 +723,9 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.strictEqual(indexData['@context'], 'https://schema.org', 'index: JSON-LD @context required');
         assert.strictEqual(indexData['@type'], 'CollectionPage', 'index: JSON-LD @type must be CollectionPage');
         assert.strictEqual(indexData.mainEntity['@type'], 'ItemList', 'index: mainEntity must be an ItemList');
-        assert.strictEqual(indexData.mainEntity.numberOfItems, 50, 'index: ItemList numberOfItems must be 50');
+        assert.strictEqual(indexData.mainEntity.numberOfItems, 52, 'index: ItemList numberOfItems must be 52');
         const items = indexData.mainEntity.itemListElement;
-        assert.deepStrictEqual(items.map(item => item.position), items.map((_, i) => i + 1), 'index: ItemList positions must run 1..50 in order');
+        assert.deepStrictEqual(items.map(item => item.position), items.map((_, i) => i + 1), 'index: ItemList positions must run 1..52 in order');
         assert.deepStrictEqual(items.map(item => item.url), indexLinks.map(file => SITE + file), 'index: ItemList urls must mirror the catalog card order');
         for (const item of items) {
             assert.strictEqual(item['@type'], 'ListItem', 'index: every ItemList element must be a ListItem');
@@ -767,8 +767,8 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // style.css imports Inter with the extra 300 weight its own
         // font-weight: 300 rule uses — game pages have no 300 rule.
         assert.ok(
-            read('style.css').includes("@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');"),
-            'style.css must import Inter (300;400;500;600;700) for index/404'
+            read('style.css').includes("@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');"),
+            'style.css must import Inter (300;400;500;600;700;800) for index/404'
         );
     });
 
@@ -800,7 +800,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // "<name> — <card description> Play free in Tic Tac Pro."
         // (meta descriptions encode apostrophes as &#x27;).
         const cards = indexHtml.split('<div class="game-card">').slice(1);
-        assert.strictEqual(cards.length, 50, 'index must carry exactly 50 game cards');
+        assert.strictEqual(cards.length, 52, 'index must carry exactly 52 game cards');
         const seen = [];
         for (const card of cards) {
             const heading = stripTags(card.match(/<h2>([\s\S]*?)<\/h2>/)[1]);
@@ -829,7 +829,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // card losing its heading/description/Play link, would pass
         // every existing guard silently.
         const cards = indexHtml.split('<div class="game-card">').slice(1);
-        assert.strictEqual(cards.length, 50, 'index must carry exactly 50 game cards');
+        assert.strictEqual(cards.length, 52, 'index must carry exactly 52 game cards');
         for (const rawCard of cards) {
             // The last card's split segment runs into the page footer,
             // so scope every count to the part before its Play link.
@@ -865,7 +865,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.ok(section, 'README must carry a Game Variations section');
         const entries = [...section.matchAll(/\*\s+\*\*(.+?) \(`([^`]+\.html)`\)\*\*\s*\n\s+\*\s+([\s\S]+?)(?=\n\n|\n\*|\s*$)/g)]
             .map(m => ({ name: m[1], file: m[2], description: m[3].replace(/\s+/g, ' ').trim() }));
-        assert.strictEqual(entries.length, 50, 'README Game Variations list must name exactly 50 variants');
+        assert.strictEqual(entries.length, 52, 'README Game Variations list must name exactly 52 variants');
         assert.deepStrictEqual(
             entries,
             expected.map(e => ({ name: e.name, file: e.file, description: e.description })),
@@ -935,10 +935,10 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
                 assert.ok(stripTags(match[2]).length > 0 || /aria-label="[^"]+"/.test(match[1]), `${file}: button must have visible text or an aria-label: <button ${match[1]}>`);
             }
         }
-        assert.strictEqual(descriptions.size, 52, 'all 52 pages must carry distinct meta descriptions');
+        assert.strictEqual(descriptions.size, 54, 'all 54 pages must carry distinct meta descriptions');
     });
 
-    it('every page title, H1 and keywords are unique across all 52 pages', function() {
+    it('every page title, H1 and keywords are unique across all 54 pages', function() {
         // Only meta descriptions were guarded for uniqueness; a copied
         // page that kept its donor's title, H1 or keywords would blur
         // two variants in search results and screen-reader outlines
@@ -957,7 +957,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             }
         }
         for (const field of Object.keys(seen)) {
-            assert.strictEqual(seen[field].size, 52, `all 52 pages must carry distinct ${field} values`);
+            assert.strictEqual(seen[field].size, 54, `all 54 pages must carry distinct ${field} values`);
         }
     });
 
@@ -976,8 +976,8 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             .filter(line => line.trim().startsWith('*'))
             .map(line => line.replace(/^\s*\*\s*/, '').trim())
             .filter(Boolean);
-        assert.strictEqual(entries.length, 50, 'Existing list must name exactly 50 variants');
-        assert.strictEqual(new Set(entries).size, 50, 'Existing list entries must be unique');
+        assert.strictEqual(entries.length, 52, 'Existing list must name exactly 52 variants');
+        assert.strictEqual(new Set(entries).size, 52, 'Existing list entries must be unique');
         const cards = indexHtml.split('<div class="game-card">').slice(1);
         const cardNameByFile = new Map(cards.map(card => [
             card.match(/<a href="([^"]+\.html)"/)[1],
@@ -1012,7 +1012,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // setAttribute. 3D Pro is the one exclusion: it is a WebGL
         // canvas game with no DOM cells, as in the keyboard polish run.
         const playable = gameFiles.filter(file => file !== 'tic-tac-3d-pro.html');
-        assert.strictEqual(playable.length, 49, 'exactly 49 DOM-cell game pages must carry keyboard support (3D Pro excluded)');
+        assert.strictEqual(playable.length, 51, 'exactly 51 DOM-cell game pages must carry keyboard support (3D Pro excluded)');
         for (const file of playable) {
             const html = read(file);
             assert.ok(/setAttribute\(['"]role['"],?\s*['"]button['"]\)/.test(html), `${file}: cells must carry role="button"`);
@@ -1039,7 +1039,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // Game" button; 3D Pro is the sole exception — its single
         // "Start Game" button starts the game and is relabelled by its
         // reset flow, as documented in its own suite.
-        assert.strictEqual(gameFiles.length, 50);
+        assert.strictEqual(gameFiles.length, 52);
         for (const file of gameFiles) {
             const html = read(file);
             const buttons = [...html.matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g)]
@@ -1066,7 +1066,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // button; the 3 without one (Eclipse, Trivia, 3D Pro) carry
         // none. Every game page carries exactly one footer link to
         // index.html whose text is exactly "Return to Menu".
-        assert.strictEqual(gameFiles.length, 50);
+        assert.strictEqual(gameFiles.length, 52);
         let withMode = 0;
         for (const file of gameFiles) {
             const html = read(file);
@@ -1085,7 +1085,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             const footer = html.match(/<footer[\s\S]*?<\/footer>/);
             assert.ok(footer && footer[0].includes('href="index.html"'), `${file}: the Return to Menu link must live inside the footer`);
         }
-        assert.strictEqual(withMode, 47, `expected 47 pages with #modeSelection, got ${withMode}`);
+        assert.strictEqual(withMode, 49, `expected 49 pages with #modeSelection, got ${withMode}`);
     });
 
     it('manifest.webmanifest is valid and every icon and shortcut it names exists or resolves', function() {
@@ -1248,7 +1248,11 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             const html = read(file);
             const isGame = gameFiles.includes(file);
             const scriptSrcs = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map(m => m[1]);
-            assert.deepStrictEqual(scriptSrcs, isGame ? [tailwind] : [], `${file}: external scripts must be ${isGame ? 'exactly the Tailwind CDN' : 'none'}, got ${JSON.stringify(scriptSrcs)}`);
+            // index.html also carries the site's Google Analytics tag
+            // (main, 2026-12); 404 stays script-free.
+            const ga = 'https://www.googletagmanager.com/gtag/js?id=G-8JGCM2H8Y4';
+            const expectedScripts = isGame ? [tailwind] : (file === 'index.html' ? [ga] : []);
+            assert.deepStrictEqual(scriptSrcs, expectedScripts, `${file}: external scripts must be ${isGame ? 'exactly the Tailwind CDN' : JSON.stringify(expectedScripts)}, got ${JSON.stringify(scriptSrcs)}`);
             const sheetHrefs = [...html.matchAll(/<link[^>]+rel="stylesheet"[^>]*>/g)]
                 .map(tag => (tag[0].match(/href="([^"]+)"/) || [])[1])
                 .filter(href => href && /^https?:/.test(href));

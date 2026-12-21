@@ -7,4 +7,4 @@ Contact: https://github.com/sounny/tictacpro/issues
 Last update: 2026-12-21
 Language: English
 Standards: HTML, CSS, JavaScript
-Components: 50 tic tac toe variants in standalone pages, no build step
+Components: 52 tic tac toe variants in standalone pages, no build step
