@@ -204,6 +204,7 @@ main {
 }
 
 .catalog-tools input:focus-visible,
+.catalog-tools select:focus-visible,
 .random-game:focus-visible,
 .no-results button:focus-visible {
     outline: 3px solid #38bdf8; /* sky-400 */
@@ -216,8 +217,29 @@ main {
     font-size: 0.95rem;
 }
 
-.random-game {
+.catalog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
     margin-top: 0.85rem;
+}
+
+.catalog-actions label {
+    margin-bottom: 0;
+}
+
+.catalog-tools select {
+    padding: 0.6rem 0.7rem;
+    border-radius: 8px;
+    border: 1px solid #334155; /* slate-700 */
+    background-color: #1e293b; /* slate-800 */
+    color: #e2e8f0; /* slate-200 */
+    font: inherit;
+}
+
+.random-game {
     background-color: #0ea5e9; /* sky-500 */
     color: #ffffff;
     padding: 0.6rem 1.2rem;

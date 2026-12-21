@@ -83,7 +83,15 @@
             <label for="gameSearch">Find a game</label>
             <input id="gameSearch" type="search" placeholder="Try gravity, 3D, or hidden marks" autocomplete="off">
             <p class="search-status" id="searchStatus" role="status" aria-live="polite"></p>
-            <button type="button" id="randomGame" class="random-game">Play a random game</button>
+            <div class="catalog-actions">
+                <label for="gameSort">Sort games</label>
+                <select id="gameSort">
+                    <option value="featured">Featured</option>
+                    <option value="name-asc">Name A to Z</option>
+                    <option value="name-desc">Name Z to A</option>
+                </select>
+                <button type="button" id="randomGame" class="random-game">Play a random game</button>
+            </div>
         </div>
         <p class="no-results" id="noResults" hidden>No games match that search. <button type="button" id="clearSearch">Clear search</button></p>
         <section class="game-cards-container">
@@ -759,14 +767,16 @@
             var status = document.getElementById('searchStatus');
             var noResults = document.getElementById('noResults');
             var randomGame = document.getElementById('randomGame');
+            var sortSelect = document.getElementById('gameSort');
             var cards = Array.prototype.slice.call(document.querySelectorAll('.game-card'));
 
             function normalise(text) {
                 return text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
             }
 
-            var entries = cards.map(function (card) {
-                return { card: card, text: normalise(card.querySelector('h2').textContent + ' ' + card.querySelector('p').textContent) };
+            var entries = cards.map(function (card, index) {
+                var name = card.querySelector('h2').textContent;
+                return { card: card, name: name, featured: index, text: normalise(name + ' ' + card.querySelector('p').textContent) };
             });
 
             function applySearch() {
@@ -784,7 +794,24 @@
                     : 'Showing ' + shown + ' of ' + cards.length + ' games.';
             }
 
+            function applySort() {
+                var ordered = entries.slice();
+                if (sortSelect.value === 'name-asc' || sortSelect.value === 'name-desc') {
+                    var direction = sortSelect.value === 'name-asc' ? 1 : -1;
+                    ordered.sort(function (a, b) {
+                        return direction * a.name.localeCompare(b.name) || a.featured - b.featured;
+                    });
+                } else {
+                    ordered.sort(function (a, b) { return a.featured - b.featured; });
+                }
+                // Re-appending the same cards keeps search visibility
+                // and link listeners intact; it only changes order.
+                var container = cards[0].parentNode;
+                ordered.forEach(function (entry) { container.appendChild(entry.card); });
+            }
+
             input.addEventListener('input', applySearch);
+            sortSelect.addEventListener('change', applySort);
             input.addEventListener('keydown', function (event) {
                 if (event.key === 'Escape' && input.value) {
                     input.value = '';

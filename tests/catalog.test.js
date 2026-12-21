@@ -1324,20 +1324,29 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
     });
 
-    it('no page uses a form, and the only form control anywhere is the index catalog search', function() {
+    it('no page uses a form, and the only form controls are the index catalog search and sort', function() {
         // Every game is driven by buttons and clickable cells wired
         // with addEventListener; the type="button" guard exists
         // precisely because a button's default type is "submit".
         // A <form> (or a stray form control) copied in from a
         // template would submit and reload the page mid-game and
         // lose the board state. The one deliberate exception is the
-        // index catalog search: a single type="search" input outside
-        // any form, filtering the static cards in place (behaviour
-        // covered by tests/catalog-search.test.js).
+        // index catalog tools: a single type="search" input and a
+        // single sort <select>, both outside any form, filtering and
+        // reordering the static cards in place (behaviour covered by
+        // tests/catalog-search.test.js).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
-            for (const tag of ['form', 'select', 'textarea']) {
+            for (const tag of ['form', 'textarea']) {
                 assert.ok(!new RegExp(`<${tag}[\\s>]`, 'i').test(html), `${file}: no <${tag}> element allowed`);
+            }
+            const selects = [...html.matchAll(/<select[^>]*>/gi)].map(m => m[0]);
+            if (file === 'index.html') {
+                assert.strictEqual(selects.length, 1, `index.html: exactly one select (the catalog sort), got ${selects.length}`);
+                assert.ok(selects[0].includes('id="gameSort"'), `index.html: the only select must be the catalog sort, got ${selects[0]}`);
+                assert.ok(html.includes('<label for="gameSort">'), 'index.html: the catalog sort must have a label');
+            } else {
+                assert.deepStrictEqual(selects, [], `${file}: no <select> element allowed`);
             }
             const inputs = [...html.matchAll(/<input[^>]*>/gi)].map(m => m[0]);
             if (file === 'index.html') {

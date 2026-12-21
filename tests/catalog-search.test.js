@@ -150,4 +150,45 @@ describe('Index catalog search', function() {
         search('');
         assert.strictEqual(button.disabled, false);
     });
+
+    function sortBy(value) {
+        const select = document.getElementById('gameSort');
+        select.value = value;
+        select.dispatchEvent(new window.Event('change', { bubbles: true }));
+    }
+
+    function allNames() {
+        return [...document.querySelectorAll('.game-card')].map(card => card.querySelector('h2').textContent);
+    }
+
+    it('sorts the catalog by name A to Z and Z to A', function() {
+        assert.strictEqual(document.querySelector('label[for="gameSort"]').textContent, 'Sort games');
+        sortBy('name-asc');
+        const asc = allNames();
+        assert.strictEqual(asc.length, 52);
+        assert.deepStrictEqual(asc, [...asc].sort((a, b) => a.localeCompare(b)));
+        assert.strictEqual(asc[0], '3D Tic Tac Toe');
+        assert.strictEqual(asc[asc.length - 1], 'Twin Tac Toe');
+        sortBy('name-desc');
+        assert.deepStrictEqual(allNames(), [...asc].reverse());
+    });
+
+    it('featured sort restores the original catalog order', function() {
+        const featured = allNames();
+        sortBy('name-asc');
+        assert.notDeepStrictEqual(allNames(), featured);
+        sortBy('featured');
+        assert.deepStrictEqual(allNames(), featured);
+        assert.strictEqual(featured[0], 'Tic Tac Classic');
+    });
+
+    it('sorting keeps the active search filter applied', function() {
+        search('3D');
+        sortBy('name-desc');
+        assert.deepStrictEqual(shownNames(), ['Tic Tac Toe 3D Pro', '3D Tic Tac Toe']);
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 2 of 52 games.');
+        search('');
+        assert.strictEqual(shownNames().length, 52);
+        assert.strictEqual(shownNames()[0], 'Twin Tac Toe', 'clearing search does not undo the sort');
+    });
 });
