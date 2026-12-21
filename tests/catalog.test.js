@@ -2692,4 +2692,38 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.ok(!/\bPermissions\b|\bPermissionStatus\b|\bSyncManager\b|\bSyncEvent\b/.test(css), 'style.css: no Permissions API or one-off Background Sync API allowed');
     });
 
+    it('no page uses speculation rules, prefetch, prerender or preload hints', function() {
+        // Every game loads only what its own page declares:
+        // nothing speculatively prefetches or prerenders
+        // another page (a <script type="speculationrules">
+        // block, a <link rel="prefetch"> or
+        // <link rel="prerender"> hint, or the
+        // document.prerendering / SpeculationRules surfaces),
+        // and nothing preloads or modulepreloads resources
+        // (<link rel="preload">, <link rel="modulepreload">).
+        // Speculative loading would fetch pages the visitor
+        // never asked for, and a prerender can execute a
+        // target page's scripts before navigation; the
+        // resource-loading guard above checks only the
+        // Tailwind/Inter loads themselves, not these hint
+        // types, and the dns-prefetch/preconnect hints the
+        // site does use only warm connections, never fetch
+        // content.
+        // Pre-audit: all 52 pages already comply (none of
+        // these hints or APIs appear in any page or in
+        // style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/speculationrules/i.test(html), `${file}: no speculationrules allowed`);
+            assert.ok(!/\bSpeculationRules\b/.test(html), `${file}: no SpeculationRules allowed`);
+            assert.ok(!/\bprerendering\b/.test(html), `${file}: no document.prerendering allowed`);
+            assert.ok(!/rel="prefetch"/.test(html), `${file}: no link rel=prefetch allowed`);
+            assert.ok(!/rel="prerender"/.test(html), `${file}: no link rel=prerender allowed`);
+            assert.ok(!/rel="preload"/.test(html), `${file}: no link rel=preload allowed`);
+            assert.ok(!/rel="modulepreload"/.test(html), `${file}: no link rel=modulepreload allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/speculationrules|\bSpeculationRules\b|\bprerendering\b/.test(css), 'style.css: no speculation rules or prerender API allowed');
+    });
+
 });
