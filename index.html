@@ -785,6 +785,18 @@
                 return text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
             }
 
+            // Label each category with its real size, counted from
+            // the cards themselves so the menu can never drift from
+            // the catalog. The plain labels stay for the status line.
+            var categoryLabels = {};
+            Array.prototype.forEach.call(categorySelect.options, function (option) {
+                categoryLabels[option.value] = option.textContent;
+                var count = option.value === 'all' ? cards.length : cards.filter(function (card) {
+                    return card.getAttribute('data-category') === option.value;
+                }).length;
+                option.textContent = option.textContent + ' (' + count + ')';
+            });
+
             var entries = cards.map(function (card, index) {
                 var name = card.querySelector('h2').textContent;
                 return { card: card, name: name, featured: index, category: card.getAttribute('data-category'), text: normalise(name + ' ' + card.querySelector('p').textContent) };
@@ -805,7 +817,8 @@
                 randomGame.disabled = shown === 0;
                 status.textContent = terms.length === 0 && category === 'all'
                     ? 'Showing all ' + cards.length + ' games.'
-                    : 'Showing ' + shown + ' of ' + cards.length + ' games.';
+                    : 'Showing ' + shown + ' of ' + cards.length + ' games'
+                        + (category === 'all' ? '.' : ' in ' + categoryLabels[category] + '.');
             }
 
             function applySort() {
