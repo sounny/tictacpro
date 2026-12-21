@@ -204,6 +204,7 @@ main {
 }
 
 .catalog-tools input:focus-visible,
+.random-game:focus-visible,
 .no-results button:focus-visible {
     outline: 3px solid #38bdf8; /* sky-400 */
     outline-offset: 2px;
@@ -213,6 +214,27 @@ main {
     color: #94a3b8; /* slate-400 */
     margin: 0.5rem 0 0;
     font-size: 0.95rem;
+}
+
+.random-game {
+    margin-top: 0.85rem;
+    background-color: #0ea5e9; /* sky-500 */
+    color: #ffffff;
+    padding: 0.6rem 1.2rem;
+    border: none;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.random-game:hover:not(:disabled) {
+    background-color: #0284c7; /* sky-600 */
+}
+
+.random-game:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 .no-results {

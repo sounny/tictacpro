@@ -83,6 +83,7 @@
             <label for="gameSearch">Find a game</label>
             <input id="gameSearch" type="search" placeholder="Try gravity, 3D, or hidden marks" autocomplete="off">
             <p class="search-status" id="searchStatus" role="status" aria-live="polite"></p>
+            <button type="button" id="randomGame" class="random-game">Play a random game</button>
         </div>
         <p class="no-results" id="noResults" hidden>No games match that search. <button type="button" id="clearSearch">Clear search</button></p>
         <section class="game-cards-container">
@@ -757,6 +758,7 @@
             var input = document.getElementById('gameSearch');
             var status = document.getElementById('searchStatus');
             var noResults = document.getElementById('noResults');
+            var randomGame = document.getElementById('randomGame');
             var cards = Array.prototype.slice.call(document.querySelectorAll('.game-card'));
 
             function normalise(text) {
@@ -776,6 +778,7 @@
                     if (match) shown += 1;
                 });
                 noResults.hidden = shown !== 0;
+                randomGame.disabled = shown === 0;
                 status.textContent = terms.length === 0
                     ? 'Showing all ' + cards.length + ' games.'
                     : 'Showing ' + shown + ' of ' + cards.length + ' games.';
@@ -787,6 +790,15 @@
                     input.value = '';
                     applySearch();
                 }
+            });
+            // Random pick respects the active search, so "3D" plus
+            // this button lands on a 3D variant. Moving on stays a
+            // plain link click, like every other route off this page.
+            randomGame.addEventListener('click', function () {
+                var shown = entries.filter(function (entry) { return !entry.card.hidden; });
+                if (!shown.length) return;
+                var pick = shown[Math.floor(Math.random() * shown.length)];
+                pick.card.querySelector('.play-button').click();
             });
             document.getElementById('clearSearch').addEventListener('click', function () {
                 input.value = '';

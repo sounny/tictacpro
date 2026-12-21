@@ -110,4 +110,44 @@ describe('Index catalog search', function() {
         // attribute's UA style, so the explicit rule is load-bearing.
         assert.ok(/\.game-card\[hidden\]\s*\{\s*display:\s*none;?\s*\}/.test(css), 'style.css must hide .game-card[hidden]');
     });
+
+    // Capture which play link a random pick activates, without
+    // letting jsdom try to navigate.
+    function capturePicks() {
+        const picked = [];
+        document.querySelectorAll('.play-button').forEach(link => {
+            link.addEventListener('click', event => {
+                event.preventDefault();
+                picked.push(link.getAttribute('href'));
+            });
+        });
+        return picked;
+    }
+
+    it('random game picks from the whole catalog when unfiltered', function() {
+        const picked = capturePicks();
+        window.Math.random = () => 0;
+        document.getElementById('randomGame').click();
+        window.Math.random = () => 0.999;
+        document.getElementById('randomGame').click();
+        const hrefs = [...document.querySelectorAll('.play-button')].map(a => a.getAttribute('href'));
+        assert.deepStrictEqual(picked, [hrefs[0], hrefs[hrefs.length - 1]]);
+    });
+
+    it('random game respects the active search', function() {
+        search('3D');
+        const picked = capturePicks();
+        window.Math.random = () => 0.999;
+        document.getElementById('randomGame').click();
+        assert.deepStrictEqual(picked, ['tic-tac-3d-pro.html']);
+    });
+
+    it('random game is disabled when nothing matches, and re-enabled on clear', function() {
+        const button = document.getElementById('randomGame');
+        assert.strictEqual(button.disabled, false);
+        search('zzzznothing');
+        assert.strictEqual(button.disabled, true);
+        search('');
+        assert.strictEqual(button.disabled, false);
+    });
 });
