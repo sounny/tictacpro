@@ -2603,5 +2603,36 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const css = read('style.css');
         assert.ok(!/\bmediaDevices\b|\bMediaDevices\b|\benumerateDevices\b|\bMediaDeviceInfo\b|\bdevicechange\b|\bondevicechange\b|\bwebkitGetUserMedia\b|\bmozGetUserMedia\b/.test(css), 'style.css: no media-device enumeration or legacy getUserMedia API allowed');
     });
+    it('no page uses a legacy WebSQL or vendor-prefixed filesystem storage API', function() {
+        // Every game keeps its board in plain in-memory
+        // JavaScript: nothing opens a deprecated WebSQL
+        // database (openDatabase), requests a sandboxed
+        // filesystem through the legacy or vendor-prefixed
+        // entry points (requestFileSystem,
+        // webkitRequestFileSystem, resolveLocalFileSystemURL,
+        // webkitResolveLocalFileSystemURL, webkitStorageInfo),
+        // or asks for legacy persistent/temporary storage
+        // quotas (webkitPersistentStorage,
+        // webkitTemporaryStorage). These surfaces predate the
+        // modern storage guards above, are removed or
+        // non-standard in current browsers, and would give a
+        // page durable on-device storage the storage guard
+        // (localStorage/sessionStorage/cookies) does not name.
+        // Pre-audit: all 52 pages already comply (none of these
+        // APIs appear in any page or in style.css).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\bopenDatabase\b/.test(html), `${file}: no openDatabase allowed`);
+            assert.ok(!/\brequestFileSystem\b/.test(html), `${file}: no requestFileSystem allowed`);
+            assert.ok(!/\bwebkitRequestFileSystem\b/.test(html), `${file}: no webkitRequestFileSystem allowed`);
+            assert.ok(!/\bresolveLocalFileSystemURL\b/.test(html), `${file}: no resolveLocalFileSystemURL allowed`);
+            assert.ok(!/\bwebkitResolveLocalFileSystemURL\b/.test(html), `${file}: no webkitResolveLocalFileSystemURL allowed`);
+            assert.ok(!/\bwebkitStorageInfo\b/.test(html), `${file}: no webkitStorageInfo allowed`);
+            assert.ok(!/\bwebkitPersistentStorage\b/.test(html), `${file}: no webkitPersistentStorage allowed`);
+            assert.ok(!/\bwebkitTemporaryStorage\b/.test(html), `${file}: no webkitTemporaryStorage allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\bopenDatabase\b|\brequestFileSystem\b|\bwebkitRequestFileSystem\b|\bresolveLocalFileSystemURL\b|\bwebkitResolveLocalFileSystemURL\b|\bwebkitStorageInfo\b|\bwebkitPersistentStorage\b|\bwebkitTemporaryStorage\b/.test(css), 'style.css: no legacy WebSQL or vendor-prefixed filesystem storage API allowed');
+    });
 
 });
