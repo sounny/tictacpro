@@ -168,6 +168,17 @@ Here are the 50 Tic Tac Toe variations currently available, in the same order as
 2.  Click on the "Play" button for the game variation you wish to try.
 3.  Each game page includes instructions or implies rules through its interface.
 
+## Running the Tests
+
+The games are plain HTML with inline JavaScript, so playing needs no build step. The mocha + jsdom test suite covers every variant's core logic plus catalog consistency, and runs fully offline (no CDN fetches):
+
+```sh
+npm ci
+npm test
+```
+
+The same suite runs in GitHub Actions on every push and pull request (`.github/workflows/tests.yml`).
+
 ## Contributing
 
 While this project was primarily developed by an AI assistant, ideas and contributions for new game modes or improvements are conceptually welcome. (Standard contribution guidelines would typically follow here if it were a human-managed public project).
