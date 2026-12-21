@@ -77,6 +77,12 @@
             .cell, button, a { forced-color-adjust: auto; }
             button:focus-visible, a:focus-visible, .cell:focus { outline: 3px solid Highlight !important; outline-offset: 2px; }
         }
+
+        /* Result modal: same dialog the other games use, replacing the
+           blocking alert this page used to announce wins and ties. */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0, 0, 0, 0.5); align-items: center; justify-content: center; }
+        .modal-content { margin: auto; padding: 20px; border-radius: 8px; text-align: center; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+        .modal-button { margin-top: 15px; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
     </style>
     <meta name="theme-color" content="#0f172a">
     <meta name="msapplication-TileColor" content="#0f172a">
@@ -143,6 +149,15 @@
     </div>
 
     </main>
+
+    <div id="messageModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalMessage" aria-hidden="true">
+        <div class="modal-content bg-slate-800 text-white p-6 rounded-lg shadow-xl max-w-sm mx-auto">
+            <p id="modalMessage" class="text-lg mb-4"></p>
+            <button type="button" id="modalCloseButton" class="modal-button bg-indigo-500 hover:bg-indigo-600 text-white font-semibold py-2 px-5 rounded-md">OK</button>
+            <button type="button" id="modalPlayAgainButton" class="modal-button ml-2 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-2 px-5 rounded-md" style="display: none;">Play again</button>
+        </div>
+    </div>
+
     <script>
         const gameBoardElement = document.getElementById('gameBoard');
         const statusElement = document.getElementById('status');
@@ -277,11 +292,11 @@
             gameActive=false;
             if(tie){
                 statusElement.textContent = "It's a tie!";
-                alert("It's a tie!");
+                showModal("It's a tie!");
             } else {
                 const name = gameMode==='PvC' && winner==='O' ? 'Computer (O)' : `Player ${winner}`;
                 statusElement.textContent = `${name} wins!`;
-                alert(`${name} wins the big board!`);
+                showModal(`${name} wins the big board!`);
             }
         }
 
@@ -289,7 +304,26 @@
         vsComputerButton.addEventListener('click', ()=>{ gameMode='PvC'; currentPlayer=Math.random()<0.5?'X':'O'; modeSelectionDiv.classList.add('hidden'); gameAreaDiv.classList.remove('hidden'); initializeGame(); });
         resetButton.addEventListener('click', ()=>{ currentPlayer= gameMode==='PvC' && Math.random()<0.5 ? 'O' : 'X'; initializeGame(); });
         changeModeButton.addEventListener('click', ()=>{ gameAreaDiv.classList.add('hidden'); modeSelectionDiv.classList.remove('hidden'); statusElement.textContent=''; gameActive=false; });
-    </script>
+
+        // --- Result modal (replaces the old blocking alert) ---
+        const messageModal = document.getElementById('messageModal');
+        const modalMessageElement = document.getElementById('modalMessage');
+        const modalCloseButton = document.getElementById('modalCloseButton');
+        function showModal(message) {
+            document.getElementById('modalPlayAgainButton').style.display = gameActive ? 'none' : '';
+            modalMessageElement.textContent = message;
+            messageModal.style.display = 'flex'; messageModal.removeAttribute('aria-hidden'); modalCloseButton.focus();
+        }
+        function closeModal() {
+            messageModal.style.display = 'none'; messageModal.setAttribute('aria-hidden', 'true');
+        }
+        modalCloseButton.addEventListener('click', closeModal);
+        // Play again (shown only at game end) closes the modal and
+        // reuses this game's own Reset, then focuses the first cell.
+        document.getElementById('modalPlayAgainButton').addEventListener('click', () => { closeModal(); document.getElementById('resetButton').click(); const firstCell = document.querySelector('[role="button"]'); if (firstCell) firstCell.focus(); });
+        document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && messageModal.style.display === 'flex') closeModal(); });
+        window.addEventListener('click', (event) => { if (event.target === messageModal) closeModal(); });
+</script>
     <footer class="mt-6 text-center">
         <a href="index.html" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded">Return to Menu</a>
         <nav aria-label="More games" class="mt-4 flex flex-wrap justify-center gap-3 text-sm">

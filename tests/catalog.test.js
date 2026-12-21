@@ -511,7 +511,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             assert.ok(labelledby, `${file}: dialog must be aria-labelledby`);
             assert.ok(html.includes(`id="${labelledby[1]}"`), `${file}: dialog label target #${labelledby[1]} must exist`);
         }
-        assert.strictEqual(modalPages, 44, 'exactly 44 game pages have a result modal');
+        assert.strictEqual(modalPages, 49, 'exactly 49 game pages have a result modal');
     });
 
     it('every game-area, mode and extra selection region is a labelled group', function() {
@@ -2031,22 +2031,23 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // Native dialogs block the whole page, so their use is
         // deliberately narrow and was unguarded before: prompt()
         // is game input only in Numerical (choose a number) and
-        // Trivia (answer the question), alert() is the win/tie
-        // announcement only in the six legacy pages that never
-        // grew a result modal (Hex, Numerical, Quantum, Trio,
-        // Ultimate, Twin), and confirm() is used nowhere. Every
+        // Trivia (answer the question), alert() survives only as
+        // Numerical's invalid-number warning (Hex, Quantum, Trio,
+        // Ultimate and Twin grew the shared result modal on
+        // 2026-12-21 and dropped their win/tie alerts), and
+        // confirm() is used nowhere. Every
         // other page announces results through its status line
         // and modal. A copied-in snippet adding a dialog anywhere
         // else would now fail here instead of shipping silently.
         // Pre-audit: all 52 pages already comply with exactly
         // these sets.
         const promptPages = new Set(['numerical-tic-tac-toe.html', 'tic-tac-trivia.html']);
-        const alertPages = new Set(['hex-tac-toe.html', 'numerical-tic-tac-toe.html', 'tic-tac-quantum.html', 'tic-tac-trio.html', 'tic-tac-ultimate.html', 'twin-tac-toe.html']);
+        const alertPages = new Set(['numerical-tic-tac-toe.html']);
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
             assert.ok(!/\bconfirm\s*\(/.test(html), `${file}: no confirm() allowed anywhere`);
             assert.strictEqual(/\bprompt\s*\(/.test(html), promptPages.has(file), `${file}: prompt() is game input only in Numerical and Trivia`);
-            assert.strictEqual(/\balert\s*\(/.test(html), alertPages.has(file), `${file}: alert() is an announcement only in the six legacy modal-less pages`);
+            assert.strictEqual(/\balert\s*\(/.test(html), alertPages.has(file), `${file}: alert() is only Numerical's invalid-number warning`);
         }
         const css = read('style.css');
         assert.ok(!/\bconfirm\s*\(|\bprompt\s*\(|\balert\s*\(/.test(css), 'style.css: no native dialog calls allowed');

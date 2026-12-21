@@ -13,7 +13,8 @@ const html = fs.readFileSync(path.resolve(__dirname, '../tic-tac-ultimate.html')
 // winner's marks) and filling a mini board with no line marks it
 // 'T'. Three claimed boards in a row win the big board; the game
 // is a tie when every mini board is decided with no big line.
-// endGame() calls alert(), which the suite stubs and counts.
+// endGame() shows the shared result modal (it used to alert());
+// the suite still stubs alert to prove none fires.
 // All move sequences below were pre-verified against a Python
 // replica of the routing, mini-win and big-win logic.
 describe('Tic Tac Ultimate Game Logic', function() {
@@ -175,7 +176,8 @@ describe('Tic Tac Ultimate Game Logic', function() {
         assert.deepStrictEqual(boardText(1), Array(9).fill('X'));
         assert.deepStrictEqual(boardText(2), Array(9).fill('X'));
         assert.strictEqual(statusText(), 'Player X wins!');
-        assert.strictEqual(alertCount, 1);
+        assert.strictEqual(alertCount, 0, 'no blocking alert');
+        assert.strictEqual(document.getElementById('messageModal').style.display, 'flex', 'result modal shown');
     });
 
     it('should let O win the big board with three claimed boards in a row', async function() {
@@ -185,7 +187,8 @@ describe('Tic Tac Ultimate Game Logic', function() {
         assert.deepStrictEqual(boardText(1), Array(9).fill('O'));
         assert.deepStrictEqual(boardText(2), Array(9).fill('O'));
         assert.strictEqual(statusText(), 'Player O wins!');
-        assert.strictEqual(alertCount, 1);
+        assert.strictEqual(alertCount, 0, 'no blocking alert');
+        assert.strictEqual(document.getElementById('messageModal').style.display, 'flex', 'result modal shown');
     });
 
     it('should not allow moves after the game has ended', async function() {
@@ -212,6 +215,7 @@ describe('Tic Tac Ultimate Game Logic', function() {
         // No big winner yet: the last cell (7) sends O to board 7.
         assert.strictEqual(statusText(), 'Player O turn - play in board 8');
         assert.strictEqual(alertCount, 0);
+        assert.notStrictEqual(document.getElementById('messageModal').style.display, 'flex', 'no modal mid-game');
     });
 
     it('should detect a tie when every mini board is decided with no big line', async function() {
@@ -228,7 +232,8 @@ describe('Tic Tac Ultimate Game Logic', function() {
             [6, 6], [6, 0], [6, 7], [7, 4]
         ]);
         assert.strictEqual(statusText(), "It's a tie!");
-        assert.strictEqual(alertCount, 1);
+        assert.strictEqual(alertCount, 0, 'no blocking alert');
+        assert.strictEqual(document.getElementById('messageModal').style.display, 'flex', 'result modal shown');
     });
 
     it('should reset to a fresh set of mini boards', async function() {

@@ -119,7 +119,38 @@ describe('Play again button in the end-game modal', function() {
         assert.strictEqual(board()[4].textContent, 'X');
     });
 
-    it('is present on exactly the 44 modal games, hidden, and nowhere else', function() {
+
+    it('replaces the blocking alert on Hex, and Play again reuses its #reset', function() {
+        const window = load('hex-tac-toe.html');
+        let alerts = 0; window.alert = () => { alerts++; };
+        play(window, [0, 3, 1, 4, 2]); // X takes the top row
+        assert.strictEqual(alerts, 0, 'no native alert');
+        assert.strictEqual(modal(window).style.display, 'flex');
+        assert.ok(window.document.getElementById('modalMessage').textContent.includes('wins'));
+        assert.strictEqual(playAgain(window).style.display, '');
+        playAgain(window).click();
+        assert.strictEqual(modal(window).style.display, 'none');
+        assert.ok(cells(window).every(c => c.textContent === ''), 'board cleared');
+        play(window, [4]);
+        assert.strictEqual(cells(window)[4].textContent, 'X', 'playable again');
+    });
+
+    it('replaces the blocking alert on Trio; Escape just closes', function() {
+        const dom = new JSDOM(fs.readFileSync(path.join(root, 'tic-tac-trio.html'), 'utf8'),
+            { runScripts: 'dangerously', pretendToBeVisual: true });
+        const window = dom.window; window.scrollTo = () => {};
+        let alerts = 0; window.alert = () => { alerts++; };
+        window.document.getElementById('vsPlayers').click();
+        play(window, [0, 5, 10, 1, 6, 11, 2]); // X takes 0-1-2
+        assert.strictEqual(alerts, 0);
+        assert.strictEqual(modal(window).style.display, 'flex');
+        assert.strictEqual(playAgain(window).style.display, '');
+        window.document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        assert.strictEqual(modal(window).style.display, 'none');
+        assert.strictEqual(cells(window)[0].textContent, 'X', 'Escape keeps the finished board');
+    });
+
+    it('is present on exactly the 49 modal games, hidden, and nowhere else', function() {
         const pages = fs.readdirSync(root).filter(name => name.endsWith('.html'));
         let withButton = 0;
         for (const file of pages) {
@@ -135,9 +166,9 @@ describe('Play again button in the end-game modal', function() {
             assert.ok(buttons[0].includes('style="display: none;"'), `${file}: starts hidden`);
             assert.ok(html.includes("document.getElementById('modalPlayAgainButton').style.display = gameActive ? 'none' : '';"),
                 `${file}: shown only when the game is over`);
-            assert.ok(html.includes("document.getElementById('resetButton').click()"),
-                `${file}: reuses the game's own Reset`);
+            assert.ok(html.includes("document.getElementById('resetButton').click()") || html.includes("document.getElementById('reset').click()"),
+                `${file}: reuses the game's own Reset (Hex names its button #reset)`);
         }
-        assert.strictEqual(withButton, 44);
+        assert.strictEqual(withButton, 49);
     });
 });
