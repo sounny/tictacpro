@@ -150,6 +150,50 @@ describe('Play again button in the end-game modal', function() {
         assert.strictEqual(cells(window)[0].textContent, 'X', 'Escape keeps the finished board');
     });
 
+    it('shows on an Eclipse win (no mode picker), and Play again reuses its Reset', function() {
+        const dom = new JSDOM(fs.readFileSync(path.join(root, 'tic-tac-eclipse.html'), 'utf8'),
+            { runScripts: 'dangerously', pretendToBeVisual: true });
+        const window = dom.window; window.scrollTo = () => {};
+        const boardCells = () => [...window.document.getElementById('board').children];
+        [0, 4, 1, 3, 2].forEach(i => boardCells()[i].click()); // X takes the top row
+        assert.strictEqual(modal(window).style.display, 'flex');
+        assert.ok(window.document.getElementById('modalMessage').textContent.includes('wins'));
+        assert.strictEqual(playAgain(window).style.display, '');
+        playAgain(window).click();
+        assert.strictEqual(modal(window).style.display, 'none');
+        assert.ok(boardCells().every(c => c.textContent === ''), 'board cleared');
+        boardCells()[4].click();
+        assert.strictEqual(boardCells()[4].textContent, 'X', 'playable again');
+    });
+
+    it('shows on a Trivia win (prompt-answered), and Play again reuses its Reset', function() {
+        const dom = new JSDOM(fs.readFileSync(path.join(root, 'tic-tac-trivia.html'), 'utf8'),
+            { runScripts: 'dangerously', pretendToBeVisual: true });
+        const window = dom.window; window.scrollTo = () => {};
+        const ANSWERS = {
+            'What color do you get when you mix red and blue?': 'purple',
+            'How many continents are there?': '7',
+            'What is the capital of France?': 'paris',
+            'What planet is known as the Red Planet?': 'mars',
+            'What is 5 + 7?': '12',
+            'Name the instrument with six strings.': 'guitar',
+            'What gas do plants breathe in?': 'carbon dioxide',
+            'What is the tallest land animal?': 'giraffe',
+            'How many sides does a triangle have?': '3',
+            'What do bees make?': 'honey'
+        };
+        window.prompt = (q) => ANSWERS[q];
+        play(window, [0, 3, 1, 4, 2]); // X takes the top row
+        assert.strictEqual(modal(window).style.display, 'flex');
+        assert.ok(window.document.getElementById('modalMessage').textContent.includes('wins'));
+        assert.strictEqual(playAgain(window).style.display, '');
+        playAgain(window).click();
+        assert.strictEqual(modal(window).style.display, 'none');
+        assert.ok(cells(window).every(c => c.textContent === ''), 'board cleared');
+        play(window, [4]);
+        assert.strictEqual(cells(window)[4].textContent, 'X', 'playable again');
+    });
+
     it('is present on exactly the 49 modal games, hidden, and nowhere else', function() {
         const pages = fs.readdirSync(root).filter(name => name.endsWith('.html'));
         let withButton = 0;
@@ -169,6 +213,6 @@ describe('Play again button in the end-game modal', function() {
             assert.ok(html.includes("document.getElementById('resetButton').click()") || html.includes("document.getElementById('reset').click()"),
                 `${file}: reuses the game's own Reset (Hex names its button #reset)`);
         }
-        assert.strictEqual(withButton, 49);
+        assert.strictEqual(withButton, 51);
     });
 });

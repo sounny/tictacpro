@@ -511,7 +511,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             assert.ok(labelledby, `${file}: dialog must be aria-labelledby`);
             assert.ok(html.includes(`id="${labelledby[1]}"`), `${file}: dialog label target #${labelledby[1]} must exist`);
         }
-        assert.strictEqual(modalPages, 49, 'exactly 49 game pages have a result modal');
+        assert.strictEqual(modalPages, 51, 'exactly 51 game pages have a result modal');
     });
 
     it('every game-area, mode and extra selection region is a labelled group', function() {
