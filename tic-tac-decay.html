@@ -162,8 +162,9 @@
         <div class="bg-slate-800 p-6 sm:p-8 rounded-xl shadow-2xl text-center max-w-xs sm:max-w-sm w-full transform transition-all duration-300 ease-out scale-95 opacity-0" id="modalDialog">
             <p id="modalMessageText" class="text-xl sm:text-2xl mb-6 font-medium text-slate-100"></p>
             <button type="button" id="modalCloseButton" class="w-full px-6 py-3 bg-indigo-500 hover:bg-indigo-600 focus:outline-none focus:ring-4 focus:ring-indigo-700 rounded-lg text-lg font-semibold transition-colors duration-150 ease-in-out shadow-md hover:shadow-lg active:scale-95 transform hover:scale-105">
-                Play Again
+                OK
             </button>
+            <button type="button" id="modalPlayAgainButton" class="w-full mt-3 px-6 py-3 bg-emerald-500 hover:bg-emerald-600 focus:outline-none focus:ring-4 focus:ring-emerald-700 rounded-lg text-lg font-semibold transition-colors duration-150 ease-in-out shadow-md hover:shadow-lg" style="display: none;">Play again</button>
         </div>
     </div>
 
@@ -544,6 +545,7 @@
          * @param {string} message - The message to display in the modal.
          */
         function showModalMessage(message) {
+            document.getElementById('modalPlayAgainButton').style.display = gameActive ? 'none' : '';
             modalMessageText.textContent = message;
             messageModal.classList.remove('hidden');
             messageModal.removeAttribute('aria-hidden'); modalCloseButton.focus();
@@ -593,11 +595,10 @@
         });
 
         resetButton.addEventListener('click', initializeGame);
-        modalCloseButton.addEventListener('click', () => {
-            // When modal "Play Again" is clicked, hide modal and reset game
-            hideModalMessage();
-            initializeGame();
-        });
+        modalCloseButton.addEventListener('click', hideModalMessage);
+        // Play again (shown only at game end) closes the modal and
+        // reuses this game's own Reset, then focuses the first cell.
+        document.getElementById('modalPlayAgainButton').addEventListener('click', () => { hideModalMessage(); document.getElementById('resetButton').click(); const firstCell = document.querySelector('[role="button"]'); if (firstCell) firstCell.focus(); });
         document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !messageModal.classList.contains('hidden')) hideModalMessage(); });
 
         // Initial game setup when the script runs

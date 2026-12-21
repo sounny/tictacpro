@@ -220,6 +220,7 @@
         <div class="modal-content text-center">
             <p id="modalMessage" class="text-xl mb-6 font-semibold"></p>
             <button type="button" id="modalCloseButton" class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-8 rounded-lg">OK</button>
+            <button type="button" id="modalPlayAgainButton" class="modal-button ml-2 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-2 px-5 rounded-md" style="display: none;">Play again</button>
         </div>
     </div>
 
@@ -251,6 +252,7 @@
         const GRID_SIZE = 5;
 
         function showModal(msg) {
+            document.getElementById('modalPlayAgainButton').style.display = gameActive ? 'none' : '';
             modalMessageElement.textContent = msg;
             messageModal.style.display = 'flex'; messageModal.removeAttribute('aria-hidden'); modalCloseButton.focus();
         }
@@ -266,6 +268,9 @@
         document.getElementById('showRules').onclick = () => { rulesModal.style.display = 'flex'; rulesModal.removeAttribute('aria-hidden'); document.getElementById('closeRules').focus(); };
         document.getElementById('closeRules').onclick = closeRules;
         modalCloseButton.onclick = closeModal;
+        // Play again (shown only at game end) closes the modal and
+        // reuses this game's own Reset, then focuses the first cell.
+        document.getElementById('modalPlayAgainButton').addEventListener('click', () => { closeModal(); document.getElementById('resetButton').click(); const firstCell = document.querySelector('[role="button"]'); if (firstCell) firstCell.focus(); });
         document.addEventListener('keydown', (event) => { if (event.key === 'Escape') { closeModal(); closeRules(); } });
 
         function initializeGame() {

@@ -204,6 +204,7 @@
         <div class="modal-content bg-slate-800 text-white p-6 rounded-lg shadow-xl max-w-sm mx-auto">
             <p id="modalMessage" class="text-lg mb-4"></p>
             <button type="button" id="modalCloseButton" class="modal-button bg-indigo-500 hover:bg-indigo-600 text-white font-semibold py-2 px-5 rounded-md">OK</button>
+            <button type="button" id="modalPlayAgainButton" class="modal-button ml-2 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-2 px-5 rounded-md" style="display: none;">Play again</button>
         </div>
     </div>
 
@@ -238,6 +239,7 @@
 
         // --- Modal Functions ---
         function showModal(message) {
+            document.getElementById('modalPlayAgainButton').style.display = gameActive ? 'none' : '';
             modalMessageElement.textContent = message;
             messageModal.style.display = 'flex'; messageModal.removeAttribute('aria-hidden'); modalCloseButton.focus();
         }
@@ -247,6 +249,9 @@
         }
 
         modalCloseButton.addEventListener('click', closeModal);
+        // Play again (shown only at game end) closes the modal and
+        // reuses this game's own Reset, then focuses the first cell.
+        document.getElementById('modalPlayAgainButton').addEventListener('click', () => { closeModal(); document.getElementById('resetButton').click(); const firstCell = document.querySelector('[role="button"]'); if (firstCell) firstCell.focus(); });
         document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && messageModal.style.display === 'flex') closeModal(); });
         // Close modal if user clicks outside of it
         window.addEventListener('click', (event) => {
