@@ -828,6 +828,21 @@
                 return { card: card, name: name, featured: index, category: card.getAttribute('data-category'), href: card.querySelector('.play-button').getAttribute('href'), favorite: false, text: normalise(name + ' ' + card.querySelector('p').textContent) };
             });
 
+            // Each card shows its category as a small badge under
+            // its heading, using the plain menu label for that
+            // category (no count), so a visitor browsing or sorting
+            // By category can see why a game sits where it does
+            // without opening the Category menu. The badge is built
+            // here, like the Favorite buttons, so without JavaScript
+            // no badge shows rather than a stale or wrong one.
+            entries.forEach(function (entry) {
+                var badge = document.createElement('span');
+                badge.className = 'card-category';
+                badge.textContent = categoryLabels[entry.category];
+                var heading = entry.card.querySelector('h2');
+                heading.parentNode.insertBefore(badge, heading.nextSibling);
+            });
+
             // Favorites are a list of game page hrefs kept in memory
             // for this visit only. The site deliberately uses no Web
             // Storage or cookies anywhere (guarded in

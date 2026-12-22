@@ -343,6 +343,19 @@ main {
     color: #ffffff;
 }
 
+.card-category {
+    align-self: center;
+    margin: -0.25rem 0 1rem;
+    padding: 0.25rem 0.7rem;
+    border: 1px solid #475569; /* slate-600 */
+    border-radius: 999px;
+    color: #38bdf8; /* sky-400 */
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
 .favorite-toggle {
     margin-top: 0.85rem;
     background: transparent;
