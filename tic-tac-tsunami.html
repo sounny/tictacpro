@@ -284,7 +284,7 @@
 
             <div class="flex justify-center space-x-3 mt-4" role="group" aria-label="Game controls">
                 <button type="button" id="resetButton"
-                    class="bg-rose-500 hover:bg-rose-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md transition duration-150 ease-in-out transform hover:scale-105">Reset</button>
+                    class="bg-rose-500 hover:bg-rose-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md transition duration-150 ease-in-out transform hover:scale-105" aria-keyshortcuts="r">Reset</button>
                 <button type="button" id="changeModeButton"
                     class="bg-amber-500 hover:bg-amber-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md transition duration-150 ease-in-out transform hover:scale-105">Change Mode</button>
             </div>
@@ -643,6 +643,23 @@
             if (event.key === 'End') column = columns - 1;
             event.preventDefault();
             cells[row * columns + column].focus();
+        });
+    </script>
+    <script>
+        // Pressing R resets the game, so a keyboard player can start
+        // over without Tabbing to the Reset button. Modified keys,
+        // typing in a field, and an open result dialog are left alone
+        // (the dialog's own Play again covers that moment).
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'r' && event.key !== 'R') return;
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+            const target = event.target;
+            if (target && (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+            if (document.querySelector('[role="dialog"]:not([aria-hidden="true"])')) return;
+            const reset = document.getElementById('resetButton') || document.getElementById('reset') || document.getElementById('resetBtn');
+            if (!reset) return;
+            event.preventDefault();
+            reset.click();
         });
     </script>
 </body>

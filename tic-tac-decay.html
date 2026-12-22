@@ -156,7 +156,7 @@
                 </div>
 
             <div role="group" aria-label="Game controls">
-            <button type="button" id="resetButton" class="w-full px-7 py-3 bg-rose-500 hover:bg-rose-600 focus:outline-none focus:ring-4 focus:ring-rose-700 rounded-lg text-lg font-semibold transition-all duration-150 ease-in-out shadow-md hover:shadow-lg active:scale-95 transform hover:scale-105">
+            <button type="button" id="resetButton" class="w-full px-7 py-3 bg-rose-500 hover:bg-rose-600 focus:outline-none focus:ring-4 focus:ring-rose-700 rounded-lg text-lg font-semibold transition-all duration-150 ease-in-out shadow-md hover:shadow-lg active:scale-95 transform hover:scale-105" aria-keyshortcuts="r">
                 Reset Game
             </button>
             <button type="button" id="changeModeButton" class="mt-4 w-full px-7 py-3 bg-amber-500 hover:bg-amber-600 focus:outline-none focus:ring-4 focus:ring-amber-700 rounded-lg text-lg font-semibold transition-all duration-150 ease-in-out shadow-md hover:shadow-lg active:scale-95 transform hover:scale-105">
@@ -646,6 +646,23 @@
             if (event.key === 'End') column = columns - 1;
             event.preventDefault();
             cells[row * columns + column].focus();
+        });
+    </script>
+    <script>
+        // Pressing R resets the game, so a keyboard player can start
+        // over without Tabbing to the Reset button. Modified keys,
+        // typing in a field, and an open result dialog are left alone
+        // (the dialog's own Play again covers that moment).
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'r' && event.key !== 'R') return;
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+            const target = event.target;
+            if (target && (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+            if (document.querySelector('[role="dialog"]:not([aria-hidden="true"])')) return;
+            const reset = document.getElementById('resetButton') || document.getElementById('reset') || document.getElementById('resetBtn');
+            if (!reset) return;
+            event.preventDefault();
+            reset.click();
         });
     </script>
 </body>

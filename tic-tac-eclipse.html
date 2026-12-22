@@ -173,7 +173,7 @@
                     Tip: the eclipse lasts exactly one opposing turn. Corners glow again after the shadowed player places their mark.
                 </p>
                 <div class="flex gap-3" role="group" aria-label="Game controls">
-                    <button type="button" id="resetButton" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold px-4 py-2 rounded-lg shadow-md transition duration-150">Reset Game</button>
+                    <button type="button" id="resetButton" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold px-4 py-2 rounded-lg shadow-md transition duration-150" aria-keyshortcuts="r">Reset Game</button>
                     <button type="button" id="centerButton" class="bg-slate-700 hover:bg-slate-600 text-white font-semibold px-4 py-2 rounded-lg shadow-md transition duration-150">Center first move</button>
                 </div>
             </div>
@@ -406,6 +406,23 @@
             if (event.key === 'End') column = columns - 1;
             event.preventDefault();
             cells[row * columns + column].focus();
+        });
+    </script>
+    <script>
+        // Pressing R resets the game, so a keyboard player can start
+        // over without Tabbing to the Reset button. Modified keys,
+        // typing in a field, and an open result dialog are left alone
+        // (the dialog's own Play again covers that moment).
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'r' && event.key !== 'R') return;
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+            const target = event.target;
+            if (target && (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+            if (document.querySelector('[role="dialog"]:not([aria-hidden="true"])')) return;
+            const reset = document.getElementById('resetButton') || document.getElementById('reset') || document.getElementById('resetBtn');
+            if (!reset) return;
+            event.preventDefault();
+            reset.click();
         });
     </script>
 </body>

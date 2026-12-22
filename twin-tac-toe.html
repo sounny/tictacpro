@@ -124,7 +124,7 @@
         <div id="gameBoard" role="group" aria-label="Game board" class="grid grid-cols-5 gap-1 justify-center mx-auto"></div>
         <p id="status" class="text-lg text-center" role="status" aria-live="polite"></p>
         <div class="text-center space-x-2" role="group" aria-label="Game controls">
-            <button type="button" id="resetButton" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded">Reset</button>
+            <button type="button" id="resetButton" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded" aria-keyshortcuts="r">Reset</button>
             <button type="button" id="changeModeButton" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded">Change Mode</button>
         </div>
     </div>
@@ -292,6 +292,23 @@
             if (event.key === 'End') column = columns - 1;
             event.preventDefault();
             cells[row * columns + column].focus();
+        });
+    </script>
+    <script>
+        // Pressing R resets the game, so a keyboard player can start
+        // over without Tabbing to the Reset button. Modified keys,
+        // typing in a field, and an open result dialog are left alone
+        // (the dialog's own Play again covers that moment).
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'r' && event.key !== 'R') return;
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+            const target = event.target;
+            if (target && (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+            if (document.querySelector('[role="dialog"]:not([aria-hidden="true"])')) return;
+            const reset = document.getElementById('resetButton') || document.getElementById('reset') || document.getElementById('resetBtn');
+            if (!reset) return;
+            event.preventDefault();
+            reset.click();
         });
     </script>
 </body>
