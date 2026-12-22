@@ -1,0 +1,112 @@
+const { JSDOM } = require('jsdom');
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+
+const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
+
+describe('Index catalog F keyboard shortcut for favorites only', function() {
+    let window;
+    let document;
+
+    function load() {
+        const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://sounny.github.io/tictacpro/' });
+        window = dom.window;
+        document = window.document;
+        return dom;
+    }
+
+    function toggle() { return document.getElementById('favoritesOnly'); }
+    function status() { return document.getElementById('searchStatus').textContent; }
+    function shownCount() { return document.querySelectorAll('.game-card:not([hidden])').length; }
+    function save(href) {
+        const card = document.querySelector('.game-card .play-button[href="' + href + '"]').closest('.game-card');
+        card.querySelector('.favorite-toggle').click();
+    }
+    function press(key, opts) {
+        const event = new window.KeyboardEvent('keydown', Object.assign({ key: key, bubbles: true, cancelable: true }, opts || {}));
+        document.body.dispatchEvent(event);
+        return event;
+    }
+
+    it('the static hint advertises the F shortcut alongside /, Enter and L', function() {
+        assert.ok(html.includes('<p class="search-hint">Press <kbd>/</kbd> to search, <kbd>Enter</kbd> to play the first match, <kbd>L</kbd> to switch between list and grid view, <kbd>F</kbd> to show favorites only.</p>'));
+    });
+
+    it('pressing f with a saved game shows favorites only, pressing f again shows everything', function() {
+        load();
+        save('tic-tac-classic.html');
+        save('tic-tac-gravity.html');
+        press('f');
+        assert.strictEqual(toggle().getAttribute('aria-pressed'), 'true');
+        assert.strictEqual(shownCount(), 2);
+        assert.strictEqual(status(), 'Showing 2 of 53 games, favorites only.');
+        press('f');
+        assert.strictEqual(toggle().getAttribute('aria-pressed'), 'false');
+        assert.strictEqual(shownCount(), 53);
+        assert.strictEqual(status(), 'Showing all 53 games.');
+    });
+
+    it('capital F (Shift held) toggles too', function() {
+        load();
+        save('tic-tac-classic.html');
+        press('F', { shiftKey: true });
+        assert.strictEqual(toggle().getAttribute('aria-pressed'), 'true');
+        assert.strictEqual(shownCount(), 1);
+    });
+
+    it('f with nothing saved does nothing (the button is disabled at zero)', function() {
+        load();
+        assert.strictEqual(toggle().disabled, true);
+        press('f');
+        assert.strictEqual(toggle().getAttribute('aria-pressed'), 'false');
+        assert.strictEqual(shownCount(), 53);
+        assert.strictEqual(status(), 'Showing all 53 games.');
+    });
+
+    it('f typed into the search box or a select does not toggle', function() {
+        load();
+        save('tic-tac-classic.html');
+        const input = document.getElementById('gameSearch');
+        input.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'f', bubbles: true, cancelable: true }));
+        assert.strictEqual(toggle().getAttribute('aria-pressed'), 'false');
+        const select = document.getElementById('gameSort');
+        select.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'f', bubbles: true, cancelable: true }));
+        assert.strictEqual(toggle().getAttribute('aria-pressed'), 'false');
+    });
+
+    it('f with a browser modifier (Ctrl, Meta or Alt) does not toggle', function() {
+        load();
+        save('tic-tac-classic.html');
+        press('f', { ctrlKey: true });
+        press('f', { metaKey: true });
+        press('f', { altKey: true });
+        assert.strictEqual(toggle().getAttribute('aria-pressed'), 'false');
+        assert.strictEqual(shownCount(), 53);
+    });
+
+    it('Clear filters turns a keyboard-set favorites view off but keeps the saved games', function() {
+        load();
+        save('tic-tac-classic.html');
+        press('f');
+        assert.strictEqual(shownCount(), 1);
+        document.getElementById('clearFilters').click();
+        assert.strictEqual(toggle().getAttribute('aria-pressed'), 'false');
+        assert.strictEqual(shownCount(), 53);
+        assert.strictEqual(toggle().textContent, 'Favorites only (1)');
+        press('f');
+        assert.strictEqual(shownCount(), 1, 'the saved game is still there to show again');
+    });
+
+    it('un-saving the last game inside the keyboard-set view can still be left with f', function() {
+        load();
+        save('tic-tac-classic.html');
+        press('f');
+        save('tic-tac-classic.html');
+        assert.strictEqual(shownCount(), 0);
+        assert.strictEqual(toggle().disabled, false, 'stays enabled while the view is active');
+        press('f');
+        assert.strictEqual(toggle().getAttribute('aria-pressed'), 'false');
+        assert.strictEqual(shownCount(), 53);
+    });
+});

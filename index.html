@@ -83,7 +83,7 @@
             <label for="gameSearch">Find a game</label>
             <input id="gameSearch" type="search" placeholder="Try gravity, 3D, or hidden marks" autocomplete="off">
             <p class="search-status" id="searchStatus" role="status" aria-live="polite"></p>
-            <p class="search-hint">Press <kbd>/</kbd> to search, <kbd>Enter</kbd> to play the first match, <kbd>L</kbd> to switch between list and grid view.</p>
+            <p class="search-hint">Press <kbd>/</kbd> to search, <kbd>Enter</kbd> to play the first match, <kbd>L</kbd> to switch between list and grid view, <kbd>F</kbd> to show favorites only.</p>
             <div class="catalog-actions">
                 <label for="gameCategory">Category</label>
                 <select id="gameCategory">
@@ -1112,6 +1112,16 @@
                     // aria-pressed state, label and URL stay in sync).
                     event.preventDefault();
                     viewToggle.click();
+                } else if ((event.key === 'f' || event.key === 'F') && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                    // F toggles the favorites-only view, exactly like
+                    // the Favorites only button (same click handler,
+                    // so the aria-pressed state and status stay in
+                    // sync). The button disables at zero saved games,
+                    // so F does nothing until a game is saved.
+                    if (!favoritesOnly.disabled) {
+                        event.preventDefault();
+                        favoritesOnly.click();
+                    }
                 }
             });
             // Random pick respects the shown cards, so "3D" plus
