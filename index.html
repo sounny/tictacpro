@@ -101,6 +101,7 @@
                     <option value="name-desc">Name Z to A</option>
                 </select>
                 <button type="button" id="randomGame" class="random-game">Play a random game</button>
+                <button type="button" id="favoritesOnly" class="favorites-only" aria-pressed="false">Favorites only</button>
                 <button type="button" id="clearFilters" class="clear-filters" hidden>Clear filters</button>
             </div>
         </div>
@@ -778,6 +779,7 @@
             var status = document.getElementById('searchStatus');
             var noResults = document.getElementById('noResults');
             var randomGame = document.getElementById('randomGame');
+            var favoritesOnly = document.getElementById('favoritesOnly');
             var clearFilters = document.getElementById('clearFilters');
             var sortSelect = document.getElementById('gameSort');
             var categorySelect = document.getElementById('gameCategory');
@@ -801,7 +803,43 @@
 
             var entries = cards.map(function (card, index) {
                 var name = card.querySelector('h2').textContent;
-                return { card: card, name: name, featured: index, category: card.getAttribute('data-category'), text: normalise(name + ' ' + card.querySelector('p').textContent) };
+                return { card: card, name: name, featured: index, category: card.getAttribute('data-category'), href: card.querySelector('.play-button').getAttribute('href'), favorite: false, text: normalise(name + ' ' + card.querySelector('p').textContent) };
+            });
+
+            // Favorites are a list of game page hrefs kept in memory
+            // for this visit only. The site deliberately uses no Web
+            // Storage or cookies anywhere (guarded in
+            // tests/catalog.test.js: every page's state is
+            // in-memory), so favorites reset on reload rather than
+            // breaking that rule for one feature. Saving is
+            // progressive enhancement like the rest of the tools:
+            // the buttons are built here, so without JavaScript no
+            // dead controls show.
+            var favorites = [];
+            var favoritesOnlyActive = false;
+
+            function renderFavorite(entry) {
+                entry.favoriteButton.setAttribute('aria-pressed', entry.favorite ? 'true' : 'false');
+                entry.favoriteButton.textContent = entry.favorite ? '★ Favorited' : '☆ Favorite';
+                entry.favoriteButton.setAttribute('aria-label', (entry.favorite ? 'Remove ' : 'Save ') + entry.name + (entry.favorite ? ' from favorites' : ' as a favorite'));
+            }
+
+            entries.forEach(function (entry) {
+                entry.favorite = favorites.indexOf(entry.href) !== -1;
+                var button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'favorite-toggle';
+                entry.favoriteButton = button;
+                renderFavorite(entry);
+                button.addEventListener('click', function () {
+                    entry.favorite = !entry.favorite;
+                    if (entry.favorite) { favorites.push(entry.href); } else { favorites = favorites.filter(function (href) { return href !== entry.href; }); }
+                    renderFavorite(entry);
+                    // Un-saving a card while the favorites-only filter
+                    // is on removes it from view at once.
+                    if (favoritesOnlyActive) applySearch();
+                });
+                entry.card.appendChild(button);
             });
 
             // The Clear filters button is only useful while a filter
@@ -809,7 +847,7 @@
             // place it stays hidden, like the tools themselves do
             // without JavaScript.
             function updateClearFilters() {
-                clearFilters.hidden = !(input.value.trim() || categorySelect.value !== 'all' || sortSelect.value !== 'featured');
+                clearFilters.hidden = !(input.value.trim() || categorySelect.value !== 'all' || sortSelect.value !== 'featured' || favoritesOnlyActive);
             }
 
             function applySearch() {
@@ -817,8 +855,10 @@
                 var category = categorySelect.value;
                 var shown = 0;
                 entries.forEach(function (entry) {
-                    // Search words and category both have to match.
+                    // Search words, category and the favorites-only
+                    // filter all have to match.
                     var match = (category === 'all' || entry.category === category)
+                        && (!favoritesOnlyActive || entry.favorite)
                         && terms.every(function (term) { return entry.text.indexOf(term) !== -1; });
                     entry.card.hidden = !match;
                     if (match) shown += 1;
@@ -826,10 +866,11 @@
                 noResults.hidden = shown !== 0;
                 randomGame.disabled = shown === 0;
                 updateClearFilters();
-                status.textContent = terms.length === 0 && category === 'all'
+                status.textContent = !favoritesOnlyActive && terms.length === 0 && category === 'all'
                     ? 'Showing all ' + cards.length + ' games.'
                     : 'Showing ' + shown + ' of ' + cards.length + ' games'
-                        + (category === 'all' ? '.' : ' in ' + categoryLabels[category] + '.');
+                        + (category === 'all' ? '' : ' in ' + categoryLabels[category])
+                        + (favoritesOnlyActive ? ', favorites only.' : '.');
             }
 
             function applySort() {
@@ -930,11 +971,21 @@
                 input.value = '';
                 categorySelect.value = 'all';
                 sortSelect.value = 'featured';
+                // Clearing filters turns the favorites-only view off
+                // but never deletes the saved favorites themselves.
+                favoritesOnlyActive = false;
+                favoritesOnly.setAttribute('aria-pressed', 'false');
                 applySort();
                 applySearch();
                 syncUrl();
                 input.focus();
             }
+
+            favoritesOnly.addEventListener('click', function () {
+                favoritesOnlyActive = !favoritesOnlyActive;
+                favoritesOnly.setAttribute('aria-pressed', favoritesOnlyActive ? 'true' : 'false');
+                applySearch();
+            });
 
             clearFilters.addEventListener('click', clearAllFilters);
             document.getElementById('clearSearch').addEventListener('click', clearAllFilters);

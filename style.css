@@ -207,6 +207,8 @@ main {
 .catalog-tools select:focus-visible,
 .random-game:focus-visible,
 .clear-filters:focus-visible,
+.favorites-only:focus-visible,
+.favorite-toggle:focus-visible,
 .no-results button:focus-visible {
     outline: 3px solid #38bdf8; /* sky-400 */
     outline-offset: 2px;
@@ -292,6 +294,49 @@ main {
 
 .clear-filters[hidden] {
     display: none;
+}
+
+.favorites-only {
+    background-color: #334155; /* slate-700 */
+    color: #e2e8f0; /* slate-200 */
+    padding: 0.6rem 1.2rem;
+    border: 1px solid #475569; /* slate-600 */
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.favorites-only:hover {
+    background-color: #475569; /* slate-600 */
+}
+
+.favorites-only[aria-pressed="true"] {
+    background-color: #0ea5e9; /* sky-500 */
+    border-color: #0ea5e9; /* sky-500 */
+    color: #ffffff;
+}
+
+.favorite-toggle {
+    margin-top: 0.85rem;
+    background: transparent;
+    color: #94a3b8; /* slate-400 */
+    padding: 0.45rem 0.9rem;
+    border: 1px solid #475569; /* slate-600 */
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.favorite-toggle:hover {
+    color: #e2e8f0; /* slate-200 */
+}
+
+.favorite-toggle[aria-pressed="true"] {
+    color: #fbbf24; /* amber-400, the saved star */
+    border-color: #fbbf24; /* amber-400 */
 }
 
 .no-results {
@@ -400,7 +445,7 @@ footer p a:focus-visible {
 /* Print: light page, no interactive chrome */
 @media print {
     body { background: #ffffff; color: #0f172a; }
-    .skip-link, .play-button, .catalog-tools, .no-results, footer { display: none !important; }
+    .skip-link, .play-button, .favorite-toggle, .catalog-tools, .no-results, footer { display: none !important; }
 }
 
 /* Forced colours (Windows High Contrast): let the system palette win, keep focus visible */
