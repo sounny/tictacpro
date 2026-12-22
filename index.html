@@ -818,6 +818,16 @@
             var favorites = [];
             var favoritesOnlyActive = false;
 
+            // The Favorites only button carries the live count of
+            // saved games, like the category menu carries its sizes,
+            // so a visitor knows what the filter will show before
+            // pressing it. The static markup stays plain ("Favorites
+            // only"); the count is added here, so without JavaScript
+            // no stale count shows.
+            function renderFavoritesOnly() {
+                favoritesOnly.textContent = 'Favorites only (' + favorites.length + ')';
+            }
+
             function renderFavorite(entry) {
                 entry.favoriteButton.setAttribute('aria-pressed', entry.favorite ? 'true' : 'false');
                 entry.favoriteButton.textContent = entry.favorite ? '★ Favorited' : '☆ Favorite';
@@ -835,6 +845,7 @@
                     entry.favorite = !entry.favorite;
                     if (entry.favorite) { favorites.push(entry.href); } else { favorites = favorites.filter(function (href) { return href !== entry.href; }); }
                     renderFavorite(entry);
+                    renderFavoritesOnly();
                     // Un-saving a card while the favorites-only filter
                     // is on removes it from view at once.
                     if (favoritesOnlyActive) applySearch();
@@ -991,6 +1002,7 @@
             document.getElementById('clearSearch').addEventListener('click', clearAllFilters);
 
             tools.hidden = false;
+            renderFavoritesOnly();
             restoreFromUrl();
             applySort();
             applySearch();
