@@ -206,6 +206,7 @@ main {
 .catalog-tools input:focus-visible,
 .catalog-tools select:focus-visible,
 .random-game:focus-visible,
+.play-first:focus-visible,
 .clear-filters:focus-visible,
 .favorites-only:focus-visible,
 .favorite-toggle:focus-visible,
@@ -273,6 +274,26 @@ main {
 }
 
 .random-game:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.play-first {
+    background-color: #334155; /* slate-700 */
+    color: #e2e8f0; /* slate-200 */
+    padding: 0.6rem 1.2rem;
+    border: 1px solid #475569; /* slate-600 */
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.play-first:hover:not(:disabled) {
+    background-color: #475569; /* slate-600 */
+}
+
+.play-first:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }

@@ -101,6 +101,7 @@
                     <option value="name-desc">Name Z to A</option>
                 </select>
                 <button type="button" id="randomGame" class="random-game">Play a random game</button>
+                <button type="button" id="playFirst" class="play-first">Play first match</button>
                 <button type="button" id="favoritesOnly" class="favorites-only" aria-pressed="false">Favorites only</button>
                 <button type="button" id="clearFilters" class="clear-filters" hidden>Clear filters</button>
             </div>
@@ -779,6 +780,7 @@
             var status = document.getElementById('searchStatus');
             var noResults = document.getElementById('noResults');
             var randomGame = document.getElementById('randomGame');
+            var playFirst = document.getElementById('playFirst');
             var favoritesOnly = document.getElementById('favoritesOnly');
             var clearFilters = document.getElementById('clearFilters');
             var sortSelect = document.getElementById('gameSort');
@@ -861,6 +863,25 @@
                 clearFilters.hidden = !(input.value.trim() || categorySelect.value !== 'all' || sortSelect.value !== 'featured' || favoritesOnlyActive);
             }
 
+            // The Play first match button names the first game
+            // currently shown, in the order the visitor sees it
+            // (search, category, favorites and sort all respected):
+            // it is the visible form of pressing Enter in the search
+            // box. The static markup stays plain ("Play first
+            // match"); the name is added here, so without JavaScript
+            // no stale name shows. At zero results it disables, like
+            // the Random button.
+            function renderPlayFirst() {
+                var firstCard = document.querySelector('.game-card:not([hidden])');
+                if (!firstCard) {
+                    playFirst.disabled = true;
+                    playFirst.textContent = 'Play first match';
+                } else {
+                    playFirst.disabled = false;
+                    playFirst.textContent = 'Play first match: ' + firstCard.querySelector('h2').textContent;
+                }
+            }
+
             function applySearch() {
                 var terms = normalise(input.value).split(' ').filter(Boolean);
                 var category = categorySelect.value;
@@ -885,6 +906,7 @@
                 // game"); the count is added here, so without
                 // JavaScript no stale count shows.
                 randomGame.textContent = 'Play a random game (' + shown + ')';
+                renderPlayFirst();
                 updateClearFilters();
                 status.textContent = !favoritesOnlyActive && terms.length === 0 && category === 'all'
                     ? 'Showing all ' + cards.length + ' games.'
@@ -907,6 +929,7 @@
                 // and link listeners intact; it only changes order.
                 var container = cards[0].parentNode;
                 ordered.forEach(function (entry) { container.appendChild(entry.card); });
+                renderPlayFirst();
                 updateClearFilters();
             }
 
@@ -977,6 +1000,12 @@
             // Random pick respects the shown cards, so "3D" plus
             // this button lands on a 3D variant. Moving on stays a
             // plain link click, like every other route off this page.
+            // Play first match is a plain link click on the first
+            // shown card, exactly like Enter in the search box.
+            playFirst.addEventListener('click', function () {
+                var first = document.querySelector('.game-card:not([hidden]) .play-button');
+                if (first) first.click();
+            });
             randomGame.addEventListener('click', function () {
                 var shown = entries.filter(function (entry) { return !entry.card.hidden; });
                 if (!shown.length) return;
