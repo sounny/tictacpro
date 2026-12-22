@@ -2895,4 +2895,34 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         });
     });
 
+    it('every page skip-link target is its main landmark or inside it, and is focusable', function() {
+        // The skip link is the first thing a keyboard visitor
+        // uses: it must land on the main content, not on a
+        // heading that sits before <main>. Game pages carry the
+        // target on their H1 inside <main>; index.html and
+        // 404.html carry it on <main> itself. Pre-audit: 404.html
+        // was the only outlier — its target H1 sat in the header
+        // before <main>, so Skip jumped to the header instead of
+        // the main content; it now matches index.html.
+        for (const file of ['index.html', '404.html']) {
+            const html = read(file);
+            assert.ok(html.includes('<main id="main-content" tabindex="-1">'),
+                `${file}: <main> itself must be the focusable skip-link target`);
+            assert.strictEqual((html.match(/id="main-content"/g) || []).length, 1,
+                `${file}: exactly one #main-content required`);
+        }
+        for (const file of gameFiles) {
+            const html = read(file);
+            const mainOpen = html.indexOf('<main');
+            const mainClose = html.indexOf('</main>');
+            const target = html.indexOf('id="main-content"');
+            assert.ok(mainOpen !== -1 && mainClose > mainOpen, `${file}: <main> landmark required`);
+            assert.ok(target > mainOpen && target < mainClose,
+                `${file}: skip-link target #main-content must be inside <main>`);
+            assert.ok(/<h1[^>]*id="main-content"[^>]*tabindex="-1"/.test(html) ||
+                /<h1[^>]*tabindex="-1"[^>]*id="main-content"/.test(html),
+                `${file}: skip-link target H1 must be focusable (tabindex="-1")`);
+        }
+    });
+
 });
