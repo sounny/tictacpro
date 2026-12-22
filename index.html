@@ -876,6 +876,15 @@
                 });
                 noResults.hidden = shown !== 0;
                 randomGame.disabled = shown === 0;
+                // The Random button carries the live count of games
+                // it can pick from under the current filters, like
+                // the Favorites only button carries the saved count
+                // and the category menu carries its sizes, so a
+                // visitor knows the size of the pool before pressing
+                // it. The static markup stays plain ("Play a random
+                // game"); the count is added here, so without
+                // JavaScript no stale count shows.
+                randomGame.textContent = 'Play a random game (' + shown + ')';
                 updateClearFilters();
                 status.textContent = !favoritesOnlyActive && terms.length === 0 && category === 'all'
                     ? 'Showing all ' + cards.length + ' games.'
