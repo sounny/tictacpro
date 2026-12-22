@@ -100,6 +100,7 @@
                     <option value="name-asc">Name A to Z</option>
                     <option value="name-desc">Name Z to A</option>
                     <option value="category">By category</option>
+                    <option value="shuffle">Shuffle</option>
                 </select>
                 <button type="button" id="randomGame" class="random-game">Play a random game</button>
                 <button type="button" id="playFirst" class="play-first">Play first match</button>
@@ -998,6 +999,16 @@
                         return categoryOrder.indexOf(a.category) - categoryOrder.indexOf(b.category)
                             || a.featured - b.featured;
                     });
+                } else if (sortSelect.value === 'shuffle') {
+                    // Fisher-Yates shuffle of the featured order, so
+                    // browsing itself becomes a way to rediscover
+                    // games; picking Shuffle again reshuffles.
+                    for (var i = ordered.length - 1; i > 0; i--) {
+                        var j = Math.floor(Math.random() * (i + 1));
+                        var swap = ordered[i];
+                        ordered[i] = ordered[j];
+                        ordered[j] = swap;
+                    }
                 } else if (sortSelect.value === 'name-asc' || sortSelect.value === 'name-desc') {
                     var direction = sortSelect.value === 'name-asc' ? 1 : -1;
                     ordered.sort(function (a, b) {
@@ -1038,7 +1049,7 @@
                 var sort = params.get('sort');
                 // Only a sort the select actually offers; anything
                 // else in a hand-edited link falls back to Featured.
-                if (sort === 'name-asc' || sort === 'name-desc' || sort === 'category') {
+                if (sort === 'name-asc' || sort === 'name-desc' || sort === 'category' || sort === 'shuffle') {
                     sortSelect.value = sort;
                 }
                 var category = params.get('cat');
