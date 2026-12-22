@@ -828,6 +828,14 @@
             // no stale count shows.
             function renderFavoritesOnly() {
                 favoritesOnly.textContent = 'Favorites only (' + favorites.length + ')';
+                // With nothing saved the favorites view can only
+                // show an empty catalog, so the button disables at
+                // zero, like Random and Play first match disable at
+                // zero results. While the view is active it stays
+                // enabled even at zero (un-saving the last saved
+                // game from inside the view), so it can always be
+                // turned back off.
+                favoritesOnly.disabled = favorites.length === 0 && !favoritesOnlyActive;
             }
 
             function renderFavorite(entry) {
@@ -1040,6 +1048,7 @@
                 // but never deletes the saved favorites themselves.
                 favoritesOnlyActive = false;
                 favoritesOnly.setAttribute('aria-pressed', 'false');
+                renderFavoritesOnly();
                 applySort();
                 applySearch();
                 syncUrl();
@@ -1049,6 +1058,7 @@
             favoritesOnly.addEventListener('click', function () {
                 favoritesOnlyActive = !favoritesOnlyActive;
                 favoritesOnly.setAttribute('aria-pressed', favoritesOnlyActive ? 'true' : 'false');
+                renderFavoritesOnly();
                 applySearch();
             });
 

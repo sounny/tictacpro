@@ -328,8 +328,13 @@ main {
     cursor: pointer;
 }
 
-.favorites-only:hover {
+.favorites-only:hover:not(:disabled) {
     background-color: #475569; /* slate-600 */
+}
+
+.favorites-only:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 .favorites-only[aria-pressed="true"] {

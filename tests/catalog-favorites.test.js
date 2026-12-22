@@ -98,13 +98,19 @@ describe('Index catalog favorites', function() {
         assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 52 games.');
     });
 
-    it('favorites-only with nothing saved shows no games and the no-results notice', function() {
+    it('favorites-only with nothing saved is disabled, so the empty view cannot be opened', function() {
+        // Superseded behaviour: the button used to open an empty
+        // favorites view with the no-results notice. It now disables
+        // at zero saved games (see catalog-favorites-disable.test.js);
+        // the empty view is still reachable by un-saving the last
+        // game from inside the active view, covered there.
         load();
-        document.getElementById('favoritesOnly').click();
-        assert.strictEqual(shownNames().length, 0);
-        assert.strictEqual(document.getElementById('noResults').hidden, false);
-        assert.strictEqual(document.getElementById('randomGame').disabled, true);
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 0 of 52 games, favorites only.');
+        const button = document.getElementById('favoritesOnly');
+        assert.strictEqual(button.disabled, true);
+        button.click();
+        assert.strictEqual(shownNames().length, 52);
+        assert.strictEqual(document.getElementById('noResults').hidden, true);
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 52 games.');
     });
 
     it('un-saving a card while favorites-only is on removes it from view at once', function() {
