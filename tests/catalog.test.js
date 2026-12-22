@@ -46,6 +46,23 @@ describe('Catalog integrity (index, README, sitemap)', function() {
         }
     });
 
+    it('AGENTS_IDEAS.md lists every variant as existing, in catalog order, and proposes none of them again', function() {
+        // AGENTS_IDEAS.md is the backlog agents pick new variants from:
+        // its Existing list must mirror the catalog exactly, or a later
+        // run could rebuild a variant that already exists.
+        const ideas = read('AGENTS_IDEAS.md');
+        const cardNames = [...indexHtml.matchAll(/<h2>([^<]+)<\/h2>/g)].map(m => m[1]);
+        assert.strictEqual(cardNames.length, 53);
+        const existingSection = ideas.split('### Existing Variants (Reference)')[1];
+        assert.ok(existingSection, 'AGENTS_IDEAS.md must have an Existing Variants section');
+        const existing = [...existingSection.matchAll(/^\*\s+(.+)$/gm)].map(m => m[1].trim());
+        assert.deepStrictEqual(existing, cardNames, 'the Existing list must name every catalog game, in catalog order');
+        const backlog = ideas.split('### Existing Variants (Reference)')[0];
+        for (const name of cardNames) {
+            assert.ok(!backlog.includes(name), `AGENTS_IDEAS.md must not propose the existing variant ${name} again`);
+        }
+    });
+
     it('sitemap.xml lists the catalog root and every game page exactly once', function() {
         const locs = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
         const expected = [SITE, ...gameFiles.map(file => SITE + file)].sort();
