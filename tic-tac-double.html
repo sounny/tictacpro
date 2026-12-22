@@ -349,7 +349,7 @@
         gameAreaDiv.classList.add('hidden');
     </script>
     <footer class="mt-6 text-center">
-        <a href="index.html" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded">Return to Menu</a>
+        <a href="index.html" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded" aria-keyshortcuts="h">Return to Menu</a>
         <nav aria-label="More games" class="mt-4 flex flex-wrap justify-center gap-3 text-sm">
             <a rel="prev" href="tic-tac-adjacent.html" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-gray-200 rounded">&larr; Previous: Tic Tac Adjacent</a>
             <a rel="next" href="tic-tac-corners.html" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-gray-200 rounded">Next: Tic Tac Corners &rarr;</a>
@@ -412,6 +412,21 @@
             if (!changeMode) return;
             event.preventDefault();
             changeMode.click();
+        });
+        // Pressing H returns home to the game menu, so a keyboard
+        // player can leave without Tabbing to the Return to Menu
+        // link. Modified keys, typing in a field, and an open
+        // result dialog are left alone.
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'h' && event.key !== 'H') return;
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+            const target = event.target;
+            if (target && (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+            if (document.querySelector('[role="dialog"]:not([aria-hidden="true"])')) return;
+            const home = document.querySelector('footer a[href="index.html"]');
+            if (!home) return;
+            event.preventDefault();
+            home.click();
         });
     </script>
 </body>
