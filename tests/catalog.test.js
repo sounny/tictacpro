@@ -450,6 +450,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const png = fs.readFileSync(pngPath);
         assert.strictEqual(png.readUInt32BE(16), 1200, 'og-image.png must be 1200px wide');
         assert.strictEqual(png.readUInt32BE(20), 630, 'og-image.png must be 630px high');
+        assert.ok(read('og-image.svg').includes(`${gameFiles.length} tic tac toe variants in your browser`), 'og-image.svg tagline count must match the live variant count (the PNG is rendered from it and the og:image:alt text copies it)');
     });
 
     it('mask-icon.svg exists, is a single-colour silhouette and has no background', function() {
@@ -617,6 +618,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.ok(text.includes(`Site: ${SITE}`), 'humans.txt Site must be the canonical site root');
         assert.ok(text.includes('Contact: https://github.com/sounny/tictacpro/issues'), 'humans.txt Contact must be the repo issues URL');
         assert.ok(text.includes('Language: English'), 'humans.txt must declare the site language');
+        assert.ok(text.includes(`Components: ${gameFiles.length} tic tac toe variants`), 'humans.txt Components count must match the live variant count');
         for (const file of allFiles) {
             assert.ok(
                 read(file).includes('<link rel="author" type="text/plain" href="humans.txt">'),
