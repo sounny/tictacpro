@@ -101,6 +101,7 @@
                     <option value="name-desc">Name Z to A</option>
                 </select>
                 <button type="button" id="randomGame" class="random-game">Play a random game</button>
+                <button type="button" id="clearFilters" class="clear-filters" hidden>Clear filters</button>
             </div>
         </div>
         <p class="no-results" id="noResults" hidden>No games match those filters. <button type="button" id="clearSearch">Clear filters</button></p>
@@ -777,6 +778,7 @@
             var status = document.getElementById('searchStatus');
             var noResults = document.getElementById('noResults');
             var randomGame = document.getElementById('randomGame');
+            var clearFilters = document.getElementById('clearFilters');
             var sortSelect = document.getElementById('gameSort');
             var categorySelect = document.getElementById('gameCategory');
             var cards = Array.prototype.slice.call(document.querySelectorAll('.game-card'));
@@ -802,6 +804,14 @@
                 return { card: card, name: name, featured: index, category: card.getAttribute('data-category'), text: normalise(name + ' ' + card.querySelector('p').textContent) };
             });
 
+            // The Clear filters button is only useful while a filter
+            // is actually narrowing the catalog; with the defaults in
+            // place it stays hidden, like the tools themselves do
+            // without JavaScript.
+            function updateClearFilters() {
+                clearFilters.hidden = !(input.value.trim() || categorySelect.value !== 'all' || sortSelect.value !== 'featured');
+            }
+
             function applySearch() {
                 var terms = normalise(input.value).split(' ').filter(Boolean);
                 var category = categorySelect.value;
@@ -815,6 +825,7 @@
                 });
                 noResults.hidden = shown !== 0;
                 randomGame.disabled = shown === 0;
+                updateClearFilters();
                 status.textContent = terms.length === 0 && category === 'all'
                     ? 'Showing all ' + cards.length + ' games.'
                     : 'Showing ' + shown + ' of ' + cards.length + ' games'
@@ -835,6 +846,7 @@
                 // and link listeners intact; it only changes order.
                 var container = cards[0].parentNode;
                 ordered.forEach(function (entry) { container.appendChild(entry.card); });
+                updateClearFilters();
             }
 
             // Keep the search, category and sort in the URL
@@ -910,13 +922,22 @@
                 var pick = shown[Math.floor(Math.random() * shown.length)];
                 pick.card.querySelector('.play-button').click();
             });
-            document.getElementById('clearSearch').addEventListener('click', function () {
+            // One reset for every filter at once: search text,
+            // category and sort all return to their defaults, the
+            // featured order is restored and the URL drops its
+            // filter parameters. Both clear buttons share it.
+            function clearAllFilters() {
                 input.value = '';
                 categorySelect.value = 'all';
+                sortSelect.value = 'featured';
+                applySort();
                 applySearch();
                 syncUrl();
                 input.focus();
-            });
+            }
+
+            clearFilters.addEventListener('click', clearAllFilters);
+            document.getElementById('clearSearch').addEventListener('click', clearAllFilters);
 
             tools.hidden = false;
             restoreFromUrl();
