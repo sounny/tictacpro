@@ -83,7 +83,7 @@
             <label for="gameSearch">Find a game</label>
             <input id="gameSearch" type="search" placeholder="Try gravity, 3D, or hidden marks" autocomplete="off">
             <p class="search-status" id="searchStatus" role="status" aria-live="polite"></p>
-            <p class="search-hint">Press <kbd>/</kbd> to search, <kbd>Enter</kbd> to play the first match.</p>
+            <p class="search-hint">Press <kbd>/</kbd> to search, <kbd>Enter</kbd> to play the first match, <kbd>L</kbd> to switch between list and grid view.</p>
             <div class="catalog-actions">
                 <label for="gameCategory">Category</label>
                 <select id="gameCategory">
@@ -1106,6 +1106,12 @@
                     event.preventDefault();
                     input.focus();
                     input.select();
+                } else if ((event.key === 'l' || event.key === 'L') && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                    // L toggles the list/grid view, exactly like the
+                    // List view button (same click handler, so the
+                    // aria-pressed state, label and URL stay in sync).
+                    event.preventDefault();
+                    viewToggle.click();
                 }
             });
             // Random pick respects the shown cards, so "3D" plus

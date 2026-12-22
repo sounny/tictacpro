@@ -158,7 +158,7 @@ describe('Catalog integrity (index, README, sitemap)', function() {
         // keyboard-nav.test.js the shared board keys, and
         // play-again.test.js the end-game modal button; every
         // other suite is one variant's game logic.
-        const nonVariant = ['catalog.test.js', 'catalog-search.test.js', 'catalog-clear.test.js', 'catalog-clear-count.test.js', 'catalog-favorites.test.js', 'catalog-favorites-count.test.js', 'catalog-favorites-disable.test.js', 'catalog-random-count.test.js', 'catalog-play-first.test.js', 'catalog-sort-category.test.js', 'catalog-sort-shuffle.test.js', 'catalog-search-category.test.js', 'catalog-category-badge.test.js', 'catalog-view.test.js', 'keyboard-nav.test.js', 'keyboard-reset.test.js', 'keyboard-mode.test.js', 'keyboard-home.test.js', 'keyboard-prevnext.test.js', 'keyboard-hints.test.js', 'play-again.test.js'];
+        const nonVariant = ['catalog.test.js', 'catalog-search.test.js', 'catalog-clear.test.js', 'catalog-clear-count.test.js', 'catalog-favorites.test.js', 'catalog-favorites-count.test.js', 'catalog-favorites-disable.test.js', 'catalog-random-count.test.js', 'catalog-play-first.test.js', 'catalog-sort-category.test.js', 'catalog-sort-shuffle.test.js', 'catalog-search-category.test.js', 'catalog-category-badge.test.js', 'catalog-view.test.js', 'catalog-view-keyboard.test.js', 'keyboard-nav.test.js', 'keyboard-reset.test.js', 'keyboard-mode.test.js', 'keyboard-home.test.js', 'keyboard-prevnext.test.js', 'keyboard-hints.test.js', 'play-again.test.js'];
         const all = fs.readdirSync(path.join(root, 'tests')).filter(name => name.endsWith('.test.js'));
         for (const name of nonVariant) {
             assert.ok(all.includes(name), `tests/${name} must exist`);
