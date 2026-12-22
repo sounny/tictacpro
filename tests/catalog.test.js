@@ -1250,10 +1250,11 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             const html = read(file);
             const isGame = gameFiles.includes(file);
             const scriptSrcs = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map(m => m[1]);
-            // index.html also carries the site's Google Analytics tag
-            // (main, 2026-12); 404 stays script-free.
+            // Every page carries the site's Google Analytics tag
+            // (G-8JGCM2H8Y4, from main, 2026-12) as its first script;
+            // game pages then load the Tailwind CDN.
             const ga = 'https://www.googletagmanager.com/gtag/js?id=G-8JGCM2H8Y4';
-            const expectedScripts = isGame ? [tailwind] : (file === 'index.html' ? [ga] : []);
+            const expectedScripts = isGame ? [ga, tailwind] : [ga];
             assert.deepStrictEqual(scriptSrcs, expectedScripts, `${file}: external scripts must be ${isGame ? 'exactly the Tailwind CDN' : JSON.stringify(expectedScripts)}, got ${JSON.stringify(scriptSrcs)}`);
             const sheetHrefs = [...html.matchAll(/<link[^>]+rel="stylesheet"[^>]*>/g)]
                 .map(tag => (tag[0].match(/href="([^"]+)"/) || [])[1])
@@ -1266,6 +1267,23 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             } else {
                 assert.deepStrictEqual(jsdelivr, [], `${file}: no jsdelivr resources allowed outside 3D Pro`);
             }
+        }
+    });
+
+    it('every page carries the Google Analytics tag exactly once, with the shared measurement ID', function() {
+        // The standing rule is that every page of the site carries GA.
+        // The tag arrived on main with index.html only (2026-12); the
+        // 2026-12-22 polish run added the identical snippet to the 52
+        // game pages and 404.html. A dropped or duplicated tag, or a
+        // mistyped ID on one page, would silently lose that page's
+        // traffic or split it into another property.
+        const loader = '<script async src="https://www.googletagmanager.com/gtag/js?id=G-8JGCM2H8Y4"></script>';
+        const config = "gtag('config', 'G-8JGCM2H8Y4');";
+        for (const file of [...allFiles, '404.html']) {
+            const html = read(file);
+            assert.strictEqual(html.split(loader).length - 1, 1, `${file}: exactly one GA loader script required`);
+            assert.strictEqual(html.split(config).length - 1, 1, `${file}: exactly one GA config call for G-8JGCM2H8Y4 required`);
+            assert.ok(html.indexOf(loader) < html.indexOf('<meta charset'), `${file}: GA tag must come before the charset meta (right after <head>, as on index)`);
         }
     });
 
