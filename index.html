@@ -860,7 +860,23 @@
             // place it stays hidden, like the tools themselves do
             // without JavaScript.
             function updateClearFilters() {
-                clearFilters.hidden = !(input.value.trim() || categorySelect.value !== 'all' || sortSelect.value !== 'featured' || favoritesOnlyActive);
+                // The button carries the live count of active filters
+                // (search, category, sort and the favorites-only view
+                // each count as one), like the Random button carries
+                // the pickable count and the Favorites only button
+                // carries the saved count, so a visitor knows how
+                // much a clear will undo before pressing it. The
+                // static markup stays plain ("Clear filters"); the
+                // count is added here, so without JavaScript no stale
+                // count shows. The no-results Clear filters button
+                // (#clearSearch) stays plain: it sits in a sentence
+                // about the empty result, not in the actions row.
+                var active = (input.value.trim() ? 1 : 0)
+                    + (categorySelect.value !== 'all' ? 1 : 0)
+                    + (sortSelect.value !== 'featured' ? 1 : 0)
+                    + (favoritesOnlyActive ? 1 : 0);
+                clearFilters.hidden = active === 0;
+                clearFilters.textContent = active ? 'Clear filters (' + active + ')' : 'Clear filters';
             }
 
             // The Play first match button names the first game
