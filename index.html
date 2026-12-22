@@ -99,6 +99,7 @@
                     <option value="featured">Featured</option>
                     <option value="name-asc">Name A to Z</option>
                     <option value="name-desc">Name Z to A</option>
+                    <option value="category">By category</option>
                 </select>
                 <button type="button" id="randomGame" class="random-game">Play a random game</button>
                 <button type="button" id="playFirst" class="play-first">Play first match</button>
@@ -941,7 +942,17 @@
 
             function applySort() {
                 var ordered = entries.slice();
-                if (sortSelect.value === 'name-asc' || sortSelect.value === 'name-desc') {
+                if (sortSelect.value === 'category') {
+                    // Group the cards by category, in the order the
+                    // category menu lists them, keeping the featured
+                    // order inside each group, so browsing by kind
+                    // does not shuffle games within a kind.
+                    var categoryOrder = ['rules', 'bigger', 'moving', 'hidden', 'powers'];
+                    ordered.sort(function (a, b) {
+                        return categoryOrder.indexOf(a.category) - categoryOrder.indexOf(b.category)
+                            || a.featured - b.featured;
+                    });
+                } else if (sortSelect.value === 'name-asc' || sortSelect.value === 'name-desc') {
                     var direction = sortSelect.value === 'name-asc' ? 1 : -1;
                     ordered.sort(function (a, b) {
                         return direction * a.name.localeCompare(b.name) || a.featured - b.featured;
@@ -981,7 +992,7 @@
                 var sort = params.get('sort');
                 // Only a sort the select actually offers; anything
                 // else in a hand-edited link falls back to Featured.
-                if (sort === 'name-asc' || sort === 'name-desc') {
+                if (sort === 'name-asc' || sort === 'name-desc' || sort === 'category') {
                     sortSelect.value = sort;
                 }
                 var category = params.get('cat');
