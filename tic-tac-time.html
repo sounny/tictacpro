@@ -667,8 +667,8 @@
     <footer class="mt-6 text-center">
         <a href="index.html" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded" aria-keyshortcuts="h">Return to Menu</a>
         <nav aria-label="More games" class="mt-4 flex flex-wrap justify-center gap-3 text-sm">
-            <a rel="prev" href="tic-tac-freeze.html" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-gray-200 rounded">&larr; Previous: Tic Tac Freeze</a>
-            <a rel="next" href="tic-tac-portal.html" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-gray-200 rounded">Next: Tic Tac Portal &rarr;</a>
+            <a rel="prev" href="tic-tac-freeze.html" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-gray-200 rounded" aria-keyshortcuts="p">&larr; Previous: Tic Tac Freeze</a>
+            <a rel="next" href="tic-tac-portal.html" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-gray-200 rounded" aria-keyshortcuts="n">Next: Tic Tac Portal &rarr;</a>
         </nav>
     </footer>
     <script>
@@ -743,6 +743,21 @@
             if (!home) return;
             event.preventDefault();
             home.click();
+        });
+        // Pressing P goes to the previous game and N to the next
+        // game, so a keyboard player can move through the collection
+        // without Tabbing to the footer links. Modified keys, typing
+        // in a field, and an open result dialog are left alone.
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'p' && event.key !== 'P' && event.key !== 'n' && event.key !== 'N') return;
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+            const target = event.target;
+            if (target && (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+            if (document.querySelector('[role="dialog"]:not([aria-hidden="true"])')) return;
+            const link = document.querySelector(event.key === 'p' || event.key === 'P' ? 'a[rel=prev]' : 'a[rel=next]');
+            if (!link) return;
+            event.preventDefault();
+            link.click();
         });
     </script>
 </body>
