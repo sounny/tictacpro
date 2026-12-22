@@ -130,7 +130,7 @@
         <p id="status" class="text-lg text-center" role="status" aria-live="polite"></p>
         <div class="text-center space-x-2" role="group" aria-label="Game controls">
             <button type="button" id="resetButton" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded" aria-keyshortcuts="r">Reset</button>
-            <button type="button" id="changeModeButton" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded">Change Mode</button>
+            <button type="button" id="changeModeButton" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded" aria-keyshortcuts="m">Change Mode</button>
         </div>
     </div>
 
@@ -385,6 +385,21 @@
             if (!reset) return;
             event.preventDefault();
             reset.click();
+        });
+        // Pressing M returns to the mode selection, so a keyboard
+        // player can switch modes without Tabbing to the Change Mode
+        // button. Modified keys, typing in a field, and an open
+        // result dialog are left alone.
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'm' && event.key !== 'M') return;
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+            const target = event.target;
+            if (target && (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+            if (document.querySelector('[role="dialog"]:not([aria-hidden="true"])')) return;
+            const changeMode = document.getElementById('changeModeButton') || document.getElementById('changeMode');
+            if (!changeMode) return;
+            event.preventDefault();
+            changeMode.click();
         });
     </script>
 </body>
