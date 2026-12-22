@@ -90,7 +90,7 @@ describe('Previous / Next game keyboard shortcuts (P / N)', function() {
     it('every game page carries the shortcut once and its prev/next links advertise it; index/404 do not', function() {
         const games = fs.readdirSync(root)
             .filter(name => name.endsWith('.html') && name !== 'index.html' && name !== '404.html');
-        assert.strictEqual(games.length, 52);
+        assert.strictEqual(games.length, 53);
         for (const file of games) {
             const html = fs.readFileSync(path.join(root, file), 'utf8');
             assert.strictEqual(html.split('Pressing P goes to the previous game').length - 1, 1, file);

@@ -6,13 +6,13 @@ Welcome to Tic Tac Pro, a collection of classic and innovative Tic Tac Toe game 
 
 ## About This Project
 
-This project aims to explore different ways to play the simple game of Tic Tac Toe, introducing new rules, mechanics, and challenges to make it more engaging and fun. Each game is implemented as a standalone HTML page with its own JavaScript logic. The catalog page has a search box that filters all 52 variants by name or description as you type, a category filter (new rules, bigger boards, moving boards, hidden and memory, powers and traps), name sorting and a By category sort that groups the games by category in the category menu's order (featured order kept inside each group), and a random-game button (which shows how many games it can pick from under the current filters), a Play first match button (which names the first game currently shown, the same game Enter in the search box plays), and a Clear filters button that appears whenever a search, category, sort or the favorites view is active, shows how many filters are active, and resets them all at once; the search, category and sort filters live in the URL, so a filtered catalog can be shared. Each card also has a Favorite button: star the games you like, then use the Favorites only button (which shows how many games you have saved, and stays disabled until you have saved at least one) to see just those. Favorites are kept in memory for the visit only — the site uses no storage or cookies anywhere, so they reset when the page is reloaded.
+This project aims to explore different ways to play the simple game of Tic Tac Toe, introducing new rules, mechanics, and challenges to make it more engaging and fun. Each game is implemented as a standalone HTML page with its own JavaScript logic. The catalog page has a search box that filters all 53 variants by name or description as you type, a category filter (new rules, bigger boards, moving boards, hidden and memory, powers and traps), name sorting and a By category sort that groups the games by category in the category menu's order (featured order kept inside each group), and a random-game button (which shows how many games it can pick from under the current filters), a Play first match button (which names the first game currently shown, the same game Enter in the search box plays), and a Clear filters button that appears whenever a search, category, sort or the favorites view is active, shows how many filters are active, and resets them all at once; the search, category and sort filters live in the URL, so a filtered catalog can be shared. Each card also has a Favorite button: star the games you like, then use the Favorites only button (which shows how many games you have saved, and stays disabled until you have saved at least one) to see just those. Favorites are kept in memory for the visit only — the site uses no storage or cookies anywhere, so they reset when the page is reloaded.
 
 Every cell-based game can be played from the keyboard: Tab to the board, move around it with the arrow keys (Home and End jump to the ends of a row), and press Enter or Space to play a cell. On the catalog page, `/` jumps to the search box and Enter plays the first game shown. Pressing R at any point during a game resets it (the Reset button advertises the shortcut), and pressing M returns to the mode selection in the 49 games that have a Change Mode button (that button advertises the shortcut too). Pressing H returns to the game menu from any game (the Return to Menu link advertises the shortcut). Pressing P goes to the previous game and N to the next game in the catalog order (the Previous and Next links in each game footer advertise those shortcuts). Every game footer also lists these shortcuts in a visible Keyboard line, naming only the shortcuts that game actually supports. When a game ends with a result dialog, the dialog offers Play again, which starts a fresh game in the same mode without hunting for the Reset button.
 
 ## Game Variations
 
-Here are the 52 Tic Tac Toe variations currently available, in the same order as the live catalog (`index.html`):
+Here are the 53 Tic Tac Toe variations currently available, in the same order as the live catalog (`index.html`):
 
 *   **Tic Tac Classic (`tic-tac-classic.html`)**
     *   The timeless game of X's and O's. Simple, strategic, and fun for all ages.
@@ -169,6 +169,9 @@ Here are the 52 Tic Tac Toe variations currently available, in the same order as
 
 *   **Tic Tac Core (`tic-tac-core.html`)**
     *   Only lines through the center win! The outer rows and columns are decoys — the middle row, middle column and diagonals are the only paths to victory.
+
+*   **Tic Tac Capture (`tic-tac-capture.html`)**
+    *   Four in a row wins on a 4x4 board — and sandwiching an opponent's mark between two of yours flips it to your side, so a capture can build or steal a line.
 
 ## How to Play
 

@@ -73,7 +73,7 @@ describe('Change Mode keyboard shortcut (M)', function() {
     it('every game page with a Change Mode button carries the shortcut once and advertises it; the 3 pages without one do not', function() {
         const games = fs.readdirSync(root)
             .filter(name => name.endsWith('.html') && name !== 'index.html' && name !== '404.html');
-        assert.strictEqual(games.length, 52);
+        assert.strictEqual(games.length, 53);
         let withShortcut = 0;
         for (const file of games) {
             const html = fs.readFileSync(path.join(root, file), 'utf8');
@@ -86,7 +86,7 @@ describe('Change Mode keyboard shortcut (M)', function() {
             assert.strictEqual(html.split('Pressing M returns to the mode selection').length - 1, 1, file);
             assert.ok(tag[0].includes('aria-keyshortcuts="m"'), `${file}: Change Mode button must advertise the M shortcut`);
         }
-        assert.strictEqual(withShortcut, 49);
+        assert.strictEqual(withShortcut, 50);
         for (const file of ['index.html', '404.html']) {
             assert.ok(!fs.readFileSync(path.join(root, file), 'utf8').includes('Pressing M returns'), file);
         }

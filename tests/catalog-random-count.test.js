@@ -41,7 +41,7 @@ describe('Index catalog random count', function() {
 
     it('starts with the whole catalog once the catalog script runs', function() {
         load();
-        assert.strictEqual(randomText(), 'Play a random game (52)');
+        assert.strictEqual(randomText(), 'Play a random game (53)');
         assert.strictEqual(document.getElementById('randomGame').disabled, false);
     });
 
@@ -50,7 +50,7 @@ describe('Index catalog random count', function() {
         search('gravity');
         assert.strictEqual(randomText(), 'Play a random game (1)');
         search('');
-        assert.strictEqual(randomText(), 'Play a random game (52)');
+        assert.strictEqual(randomText(), 'Play a random game (53)');
     });
 
     it('follows the category filter', function() {
@@ -58,17 +58,17 @@ describe('Index catalog random count', function() {
         const category = document.getElementById('gameCategory');
         category.value = 'bigger';
         category.dispatchEvent(new window.Event('change', { bubbles: true }));
-        assert.strictEqual(randomText(), 'Play a random game (11)');
+        assert.strictEqual(randomText(), 'Play a random game (12)');
         category.value = 'all';
         category.dispatchEvent(new window.Event('change', { bubbles: true }));
-        assert.strictEqual(randomText(), 'Play a random game (52)');
+        assert.strictEqual(randomText(), 'Play a random game (53)');
     });
 
     it('follows the favorites-only filter, including un-saving while it is on', function() {
         load();
         favoriteButton('tic-tac-gravity.html').click();
         favoriteButton('tic-tac-quantum.html').click();
-        assert.strictEqual(randomText(), 'Play a random game (52)');
+        assert.strictEqual(randomText(), 'Play a random game (53)');
         document.getElementById('favoritesOnly').click();
         assert.strictEqual(randomText(), 'Play a random game (2)');
         favoriteButton('tic-tac-gravity.html').click();
@@ -87,7 +87,7 @@ describe('Index catalog random count', function() {
         search('gravity');
         assert.strictEqual(randomText(), 'Play a random game (1)');
         document.getElementById('clearFilters').click();
-        assert.strictEqual(randomText(), 'Play a random game (52)');
+        assert.strictEqual(randomText(), 'Play a random game (53)');
         assert.strictEqual(document.getElementById('randomGame').disabled, false);
     });
 

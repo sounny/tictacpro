@@ -54,7 +54,7 @@ describe('Index catalog sort by category', function() {
         const grouped = order.flatMap(cat => seen.filter(c => c === cat));
         assert.deepStrictEqual(seen, grouped, 'cards must appear as one block per category, in menu order');
         assert.strictEqual(seen.filter(c => c === 'rules').length, 15);
-        assert.strictEqual(seen.filter(c => c === 'bigger').length, 11);
+        assert.strictEqual(seen.filter(c => c === 'bigger').length, 12);
         assert.strictEqual(seen.filter(c => c === 'moving').length, 12);
         assert.strictEqual(seen.filter(c => c === 'hidden').length, 5);
         assert.strictEqual(seen.filter(c => c === 'powers').length, 9);
@@ -80,7 +80,7 @@ describe('Index catalog sort by category', function() {
         loadAt();
         sortBy('category');
         assert.strictEqual(document.getElementById('playFirst').textContent, 'Play first match: Tic Tac Classic');
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 52 games.');
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 53 games.');
         // The first bigger-board game is the first card after the rules block.
         assert.strictEqual(names()[15], 'Tic Tac Four');
     });

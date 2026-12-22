@@ -1,7 +1,7 @@
 {
   "name": "Tic Tac Pro",
   "short_name": "Tic Tac Pro",
-  "description": "52 tic tac toe variants in your browser",
+  "description": "53 tic tac toe variants in your browser",
   "lang": "en",
   "dir": "ltr",
   "id": "https://sounny.github.io/tictacpro/",
@@ -93,7 +93,7 @@
       "sizes": "1200x630",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Tic Tac Pro \u2014 52 tic tac toe variants in your browser"
+      "label": "Tic Tac Pro \u2014 53 tic tac toe variants in your browser"
     },
     {
       "src": "icon-512.png",

@@ -22,13 +22,13 @@ const indexHtml = read('index.html');
 const indexLinks = [...indexHtml.matchAll(/href="([^"]+\.html)"/g)].map(m => m[1]);
 
 describe('Catalog integrity (index, README, sitemap)', function() {
-    it('collects exactly 52 game variants', function() {
-        assert.strictEqual(gameFiles.length, 52);
+    it('collects exactly 53 game variants', function() {
+        assert.strictEqual(gameFiles.length, 53);
     });
 
     it('index.html links to every game exactly once, with no extras', function() {
-        assert.strictEqual(indexLinks.length, 52);
-        assert.strictEqual(new Set(indexLinks).size, 52, 'index links must be unique');
+        assert.strictEqual(indexLinks.length, 53);
+        assert.strictEqual(new Set(indexLinks).size, 53, 'index links must be unique');
         assert.deepStrictEqual([...indexLinks].sort(), gameFiles);
     });
 
@@ -38,9 +38,9 @@ describe('Catalog integrity (index, README, sitemap)', function() {
         }
     });
 
-    it('README names every game file and states the 52-variant count', function() {
+    it('README names every game file and states the 53-variant count', function() {
         const readme = read('README.md');
-        assert.ok(readme.includes('52'), 'README must state the variant count');
+        assert.ok(readme.includes('53'), 'README must state the variant count');
         for (const file of gameFiles) {
             assert.ok(readme.includes(file), `README must list ${file}`);
         }
@@ -49,13 +49,13 @@ describe('Catalog integrity (index, README, sitemap)', function() {
     it('sitemap.xml lists the catalog root and every game page exactly once', function() {
         const locs = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
         const expected = [SITE, ...gameFiles.map(file => SITE + file)].sort();
-        assert.strictEqual(locs.length, 53);
+        assert.strictEqual(locs.length, 54);
         assert.deepStrictEqual([...locs].sort(), expected);
     });
 
     it('every sitemap entry carries a valid lastmod date not in the future', function() {
         const entries = [...read('sitemap.xml').matchAll(/<url><loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)];
-        assert.strictEqual(entries.length, 53, 'every sitemap <url> must carry a <lastmod>');
+        assert.strictEqual(entries.length, 54, 'every sitemap <url> must carry a <lastmod>');
         const today = new Date().toISOString().slice(0, 10);
         for (const [, loc, lastmod] of entries) {
             assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(lastmod), `${loc}: lastmod must be YYYY-MM-DD, got ${lastmod}`);
@@ -69,7 +69,7 @@ describe('Catalog integrity (index, README, sitemap)', function() {
         this.timeout(15000);
         const { execFileSync } = require('child_process');
         const entries = [...read('sitemap.xml').matchAll(/<url><loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)];
-        assert.strictEqual(entries.length, 53, 'every sitemap <url> must carry a <lastmod>');
+        assert.strictEqual(entries.length, 54, 'every sitemap <url> must carry a <lastmod>');
         // One git log pass over all history: the first date a file appears under is its last commit date.
         let log;
         try {
@@ -93,7 +93,7 @@ describe('Catalog integrity (index, README, sitemap)', function() {
 
     it('every sitemap entry carries changefreq monthly and a priority (root 1.0, games 0.8)', function() {
         const entries = [...read('sitemap.xml').matchAll(/<url><loc>([^<]+)<\/loc><lastmod>[^<]+<\/lastmod><changefreq>([^<]+)<\/changefreq><priority>([^<]+)<\/priority><\/url>/g)];
-        assert.strictEqual(entries.length, 53, 'every sitemap <url> must carry changefreq and priority after lastmod');
+        assert.strictEqual(entries.length, 54, 'every sitemap <url> must carry changefreq and priority after lastmod');
         for (const [, loc, changefreq, priority] of entries) {
             assert.strictEqual(changefreq, 'monthly', `${loc}: changefreq must be monthly`);
             assert.strictEqual(priority, loc === SITE ? '1.0' : '0.8', `${loc}: priority must be ${loc === SITE ? '1.0' : '0.8'}`);
@@ -135,7 +135,7 @@ describe('Catalog integrity (index, README, sitemap)', function() {
         }
     });
 
-    it('there is one test file per variant (52 suites), plus the catalog suites', function() {
+    it('there is one test file per variant (53 suites), plus the catalog suites', function() {
         // catalog.test.js guards cross-page consistency and
         // catalog-search.test.js covers the index search and
         // keyboard-nav.test.js the shared board keys, and
@@ -146,7 +146,7 @@ describe('Catalog integrity (index, README, sitemap)', function() {
         for (const name of nonVariant) {
             assert.ok(all.includes(name), `tests/${name} must exist`);
         }
-        assert.strictEqual(all.filter(name => !nonVariant.includes(name)).length, 52);
+        assert.strictEqual(all.filter(name => !nonVariant.includes(name)).length, 53);
     });
 
     it('404.html is a branded not-found page that links home and stays out of the sitemap', function() {
@@ -216,7 +216,7 @@ describe('Catalog integrity (index, README, sitemap)', function() {
         const title = stripTags(html.match(/<title>([\s\S]*?)<\/title>/)[1]);
         const description = html.match(/<meta name="description" content="([^"]+)"/)[1];
         const imageUrl = SITE + 'og-image.png';
-        const imageAlt = 'Tic Tac Pro — 52 tic tac toe variants in your browser';
+        const imageAlt = 'Tic Tac Pro — 53 tic tac toe variants in your browser';
         for (const needle of [
             `<meta property="og:title" content="${title}">`,
             `<meta name="twitter:title" content="${title}">`,
@@ -379,7 +379,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             assert.strictEqual(data.url, canonicalOf(html), `${file}: JSON-LD url must equal canonical`);
         }
         const indexData = JSON.parse([...indexHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
-        assert.strictEqual(indexData.mainEntity.itemListElement.length, 52, 'index JSON-LD ItemList must list all 52 variants');
+        assert.strictEqual(indexData.mainEntity.itemListElement.length, 53, 'index JSON-LD ItemList must list all 53 variants');
     });
 
     it('every page carries the shared identity, indexing and social metas', function() {
@@ -423,7 +423,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
 
     it('every page social card is complete and matches its title, description and image', function() {
         const imageUrl = SITE + 'og-image.png';
-        const imageAlt = 'Tic Tac Pro — 52 tic tac toe variants in your browser';
+        const imageAlt = 'Tic Tac Pro — 53 tic tac toe variants in your browser';
         for (const file of allFiles) {
             const html = read(file);
             const title = stripTags(html.match(/<title>([\s\S]*?)<\/title>/)[1]);
@@ -511,7 +511,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             assert.ok(labelledby, `${file}: dialog must be aria-labelledby`);
             assert.ok(html.includes(`id="${labelledby[1]}"`), `${file}: dialog label target #${labelledby[1]} must exist`);
         }
-        assert.strictEqual(modalPages, 52, 'exactly 52 game pages have a result modal');
+        assert.strictEqual(modalPages, 53, 'exactly 53 game pages have a result modal');
     });
 
     it('every game-area, mode and extra selection region is a labelled group', function() {
@@ -531,8 +531,8 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
                 assert.ok(region.includes('role="group"') && region.includes('aria-label="'), `${file}: selection region must be a labelled group: ${region}`);
             }
         }
-        assert.strictEqual(gameAreas, 49, 'exactly 49 game pages have a #gameArea');
-        assert.strictEqual(modeSelections, 49, 'exactly 49 game pages have a #modeSelection');
+        assert.strictEqual(gameAreas, 50, 'exactly 50 game pages have a #gameArea');
+        assert.strictEqual(modeSelections, 50, 'exactly 50 game pages have a #modeSelection');
         assert.ok(/id="difficultySelection"[^>]*aria-label="Difficulty selection"/.test(read('tic-tac-classic.html')), 'Classic #difficultySelection label required');
         assert.ok(/id="symbolSelection"[^>]*aria-label="Symbol selection"/.test(read('tic-tac-wild.html')), 'Wild #symbolSelection label required');
     });
@@ -689,7 +689,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const manifest = JSON.parse(read('manifest.webmanifest'));
         assert.strictEqual(manifest.name, 'Tic Tac Pro');
         assert.strictEqual(manifest.short_name, 'Tic Tac Pro');
-        assert.strictEqual(manifest.description, '52 tic tac toe variants in your browser');
+        assert.strictEqual(manifest.description, '53 tic tac toe variants in your browser');
         assert.strictEqual(manifest.lang, 'en');
         assert.strictEqual(manifest.dir, 'ltr');
         assert.strictEqual(manifest.id, SITE, 'manifest id must be the canonical site root');
@@ -725,9 +725,9 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.strictEqual(indexData['@context'], 'https://schema.org', 'index: JSON-LD @context required');
         assert.strictEqual(indexData['@type'], 'CollectionPage', 'index: JSON-LD @type must be CollectionPage');
         assert.strictEqual(indexData.mainEntity['@type'], 'ItemList', 'index: mainEntity must be an ItemList');
-        assert.strictEqual(indexData.mainEntity.numberOfItems, 52, 'index: ItemList numberOfItems must be 52');
+        assert.strictEqual(indexData.mainEntity.numberOfItems, 53, 'index: ItemList numberOfItems must be 53');
         const items = indexData.mainEntity.itemListElement;
-        assert.deepStrictEqual(items.map(item => item.position), items.map((_, i) => i + 1), 'index: ItemList positions must run 1..52 in order');
+        assert.deepStrictEqual(items.map(item => item.position), items.map((_, i) => i + 1), 'index: ItemList positions must run 1..53 in order');
         assert.deepStrictEqual(items.map(item => item.url), indexLinks.map(file => SITE + file), 'index: ItemList urls must mirror the catalog card order');
         for (const item of items) {
             assert.strictEqual(item['@type'], 'ListItem', 'index: every ItemList element must be a ListItem');
@@ -802,7 +802,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // "<name> — <card description> Play free in Tic Tac Pro."
         // (meta descriptions encode apostrophes as &#x27;).
         const cards = indexHtml.split(/<div class="game-card"[^>]*>/).slice(1);
-        assert.strictEqual(cards.length, 52, 'index must carry exactly 52 game cards');
+        assert.strictEqual(cards.length, 53, 'index must carry exactly 53 game cards');
         const seen = [];
         for (const card of cards) {
             const heading = stripTags(card.match(/<h2>([\s\S]*?)<\/h2>/)[1]);
@@ -831,7 +831,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // card losing its heading/description/Play link, would pass
         // every existing guard silently.
         const cards = indexHtml.split(/<div class="game-card"[^>]*>/).slice(1);
-        assert.strictEqual(cards.length, 52, 'index must carry exactly 52 game cards');
+        assert.strictEqual(cards.length, 53, 'index must carry exactly 53 game cards');
         for (const rawCard of cards) {
             // The last card's split segment runs into the page footer,
             // so scope every count to the part before its Play link.
@@ -867,7 +867,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.ok(section, 'README must carry a Game Variations section');
         const entries = [...section.matchAll(/\*\s+\*\*(.+?) \(`([^`]+\.html)`\)\*\*\s*\n\s+\*\s+([\s\S]+?)(?=\n\n|\n\*|\s*$)/g)]
             .map(m => ({ name: m[1], file: m[2], description: m[3].replace(/\s+/g, ' ').trim() }));
-        assert.strictEqual(entries.length, 52, 'README Game Variations list must name exactly 52 variants');
+        assert.strictEqual(entries.length, 53, 'README Game Variations list must name exactly 53 variants');
         assert.deepStrictEqual(
             entries,
             expected.map(e => ({ name: e.name, file: e.file, description: e.description })),
@@ -937,10 +937,10 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
                 assert.ok(stripTags(match[2]).length > 0 || /aria-label="[^"]+"/.test(match[1]), `${file}: button must have visible text or an aria-label: <button ${match[1]}>`);
             }
         }
-        assert.strictEqual(descriptions.size, 54, 'all 54 pages must carry distinct meta descriptions');
+        assert.strictEqual(descriptions.size, 55, 'all 55 pages must carry distinct meta descriptions');
     });
 
-    it('every page title, H1 and keywords are unique across all 54 pages', function() {
+    it('every page title, H1 and keywords are unique across all 55 pages', function() {
         // Only meta descriptions were guarded for uniqueness; a copied
         // page that kept its donor's title, H1 or keywords would blur
         // two variants in search results and screen-reader outlines
@@ -959,7 +959,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             }
         }
         for (const field of Object.keys(seen)) {
-            assert.strictEqual(seen[field].size, 54, `all 54 pages must carry distinct ${field} values`);
+            assert.strictEqual(seen[field].size, 55, `all 55 pages must carry distinct ${field} values`);
         }
     });
 
@@ -978,8 +978,8 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             .filter(line => line.trim().startsWith('*'))
             .map(line => line.replace(/^\s*\*\s*/, '').trim())
             .filter(Boolean);
-        assert.strictEqual(entries.length, 52, 'Existing list must name exactly 52 variants');
-        assert.strictEqual(new Set(entries).size, 52, 'Existing list entries must be unique');
+        assert.strictEqual(entries.length, 53, 'Existing list must name exactly 53 variants');
+        assert.strictEqual(new Set(entries).size, 53, 'Existing list entries must be unique');
         const cards = indexHtml.split(/<div class="game-card"[^>]*>/).slice(1);
         const cardNameByFile = new Map(cards.map(card => [
             card.match(/<a href="([^"]+\.html)"/)[1],
@@ -1014,7 +1014,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // setAttribute. 3D Pro is the one exclusion: it is a WebGL
         // canvas game with no DOM cells, as in the keyboard polish run.
         const playable = gameFiles.filter(file => file !== 'tic-tac-3d-pro.html');
-        assert.strictEqual(playable.length, 51, 'exactly 51 DOM-cell game pages must carry keyboard support (3D Pro excluded)');
+        assert.strictEqual(playable.length, 52, 'exactly 52 DOM-cell game pages must carry keyboard support (3D Pro excluded)');
         for (const file of playable) {
             const html = read(file);
             assert.ok(/setAttribute\(['"]role['"],?\s*['"]button['"]\)/.test(html), `${file}: cells must carry role="button"`);
@@ -1041,7 +1041,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // Game" button; 3D Pro is the sole exception — its single
         // "Start Game" button starts the game and is relabelled by its
         // reset flow, as documented in its own suite.
-        assert.strictEqual(gameFiles.length, 52);
+        assert.strictEqual(gameFiles.length, 53);
         for (const file of gameFiles) {
             const html = read(file);
             const buttons = [...html.matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g)]
@@ -1068,7 +1068,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // button; the 3 without one (Eclipse, Trivia, 3D Pro) carry
         // none. Every game page carries exactly one footer link to
         // index.html whose text is exactly "Return to Menu".
-        assert.strictEqual(gameFiles.length, 52);
+        assert.strictEqual(gameFiles.length, 53);
         let withMode = 0;
         for (const file of gameFiles) {
             const html = read(file);
@@ -1087,7 +1087,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             const footer = html.match(/<footer[\s\S]*?<\/footer>/);
             assert.ok(footer && footer[0].includes('href="index.html"'), `${file}: the Return to Menu link must live inside the footer`);
         }
-        assert.strictEqual(withMode, 49, `expected 49 pages with #modeSelection, got ${withMode}`);
+        assert.strictEqual(withMode, 50, `expected 50 pages with #modeSelection, got ${withMode}`);
     });
 
     it('manifest.webmanifest is valid and every icon and shortcut it names exists or resolves', function() {
@@ -1165,7 +1165,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // or a javascript: href/src, but nothing guarded that, so a
         // future variant copied from an outside template could silently
         // introduce one (an XSS / CSP regression on a purely static
-        // site). All 52 pages (index + 50 games + 404.html) must stay
+        // site). All 53 pages (index + 50 games + 404.html) must stay
         // free of both.
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
@@ -1241,7 +1241,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // an outside template could silently load a script or stylesheet
         // from an arbitrary origin — a supply-chain and privacy
         // regression on a purely static site — while every existing
-        // guard still passed. Pre-audit: all 52 pages already comply.
+        // guard still passed. Pre-audit: all 53 pages already comply.
         const tailwind = 'https://cdn.tailwindcss.com';
         const inter = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap';
         const threeModule = 'https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.module.js';
@@ -1273,7 +1273,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
     it('every page carries the Google Analytics tag exactly once, with the shared measurement ID', function() {
         // The standing rule is that every page of the site carries GA.
         // The tag arrived on main with index.html only (2026-12); the
-        // 2026-12-22 polish run added the identical snippet to the 52
+        // 2026-12-22 polish run added the identical snippet to the 53
         // game pages and 404.html. A dropped or duplicated tag, or a
         // mistyped ID on one page, would silently lose that page's
         // traffic or split it into another property.
@@ -1298,7 +1298,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // noscript paragraph is inline-styled because the Tailwind
         // CDN is itself JavaScript and cannot style it with JS off.
         // Index/404 are static and work without JS, so they must NOT
-        // carry a noscript notice. Pre-audit: all 52 pages comply.
+        // carry a noscript notice. Pre-audit: all 53 pages comply.
         const gameSkip = '<a href="#main-content" class="skip-link">Skip to game</a>';
         const catalogSkip = '<a href="#main-content" class="skip-link">Skip to games</a>';
         const noscript = '<noscript><p style="text-align:center;padding:1rem;margin:1rem auto;max-width:28rem;background:#1e293b;color:#f1f5f9;border:1px solid #38bdf8;border-radius:0.5rem;font-family:system-ui,sans-serif;">This game needs JavaScript enabled to play. Please enable JavaScript and reload the page.</p></noscript>';
@@ -1324,7 +1324,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // closing tag, a title outside the head, or a charset declared
         // too late for a parser to honour it (the HTML spec requires
         // the encoding declaration within the first 1024 bytes) would
-        // have passed every existing guard. Pre-audit: all 52 pages
+        // have passed every existing guard. Pre-audit: all 53 pages
         // already comply (charset at byte ~60, single closings,
         // documents end with </html>).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
@@ -1385,7 +1385,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // The single-H1 guard counted H1s only: a page whose first
         // heading was an H2, or that jumped H1 -> H3, would have passed
         // every existing guard while breaking the heading outline
-        // screen readers navigate by. Pre-audit: all 52 pages comply
+        // screen readers navigate by. Pre-audit: all 53 pages comply
         // (first heading is the H1; levels only ever rise by one,
         // H1 -> H2, and fall freely).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
@@ -1408,7 +1408,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // assistive tech handles them poorly, and a template copied
         // in from elsewhere could introduce one without any existing
         // guard noticing — styling here is Tailwind/CSS and layout
-        // is flex/grid throughout. Pre-audit: all 52 pages already
+        // is flex/grid throughout. Pre-audit: all 53 pages already
         // comply (none of these elements appear anywhere).
         const obsolete = ['center', 'font', 'marquee', 'blink', 'frameset', 'frame', 'applet', 'basefont', 'big', 'strike', 'tt', 'dir', 'acronym', 'noframes', 'isindex', 'keygen', 'listing', 'plaintext', 'xmp', 'nextid', 'rb', 'rtc'];
         for (const file of ['index.html', '404.html', ...gameFiles]) {
@@ -1425,7 +1425,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // page shipped unfinished — neither is caught by the broken-
         // link guard, which skips fragment-only refs, or by the
         // empty-link guard, which only checks for visible text.
-        // Pre-audit: all 52 pages already comply (no dead anchors,
+        // Pre-audit: all 53 pages already comply (no dead anchors,
         // no lorem ipsum anywhere).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
@@ -1443,7 +1443,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // — styling here is Tailwind/CSS throughout. Neither is caught
         // by the dead-anchor guard (different placeholder family) or
         // the obsolete-element guard (elements, not attributes).
-        // Pre-audit: all 52 pages already comply (no markers, no
+        // Pre-audit: all 53 pages already comply (no markers, no
         // deprecated presentational attributes anywhere).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
@@ -1458,10 +1458,10 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // as files but skips fragment-only refs, and the dead-anchor
         // guard only bans the empty "#" form: a link to "#missing" or
         // "page.html#missing" would pass both while landing nowhere.
-        // The skip links are the live case (52 fragment hrefs, all
+        // The skip links are the live case (53 fragment hrefs, all
         // "#main-content"); this guard resolves every fragment —
         // same-page or cross-page — against the ids of its target
-        // page. Pre-audit: all 52 fragment hrefs already resolve.
+        // page. Pre-audit: all 53 fragment hrefs already resolve.
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
             const idsIn = (target) => new Set([...read(target).matchAll(/id="([^"]+)"/g)].map(m => m[1]));
@@ -1496,7 +1496,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
 
     it('no page or shared stylesheet carries trailing whitespace or tab characters', function() {
         // Trailing whitespace was never guarded: 328 lines across all
-        // 52 pages and style.css carried it (whitespace-only blank lines
+        // 53 pages and style.css carried it (whitespace-only blank lines
         // in style blocks, plus stray spaces at line ends in a handful
         // of older game scripts). It bloats diffs, makes later edits
         // look like they touch unrelated lines, and a tab sneaking in
@@ -1547,7 +1547,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // game needs — every game builds its board with DOM methods
         // and wires behaviour with addEventListener. None of these
         // was guarded before, so a template copied in from elsewhere
-        // could introduce one silently. Pre-audit: all 52 pages
+        // could introduce one silently. Pre-audit: all 53 pages
         // already comply (none of the four patterns appear anywhere).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
@@ -1566,7 +1566,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // page was reached over. Neither was guarded before. The
         // only http:// string allowed anywhere is the SVG namespace
         // identifier xmlns="http://www.w3.org/2000/svg" — a name,
-        // never fetched. Pre-audit: all 52 pages already comply;
+        // never fetched. Pre-audit: all 53 pages already comply;
         // every real subresource is https:// or a relative path.
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
@@ -1616,7 +1616,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // argument is a string is eval in disguise (the function
         // form is what every game uses), and no game needs a Web
         // Worker or importScripts. None of these was guarded
-        // before. Pre-audit: all 52 pages already comply (the word
+        // before. Pre-audit: all 53 pages already comply (the word
         // location does not appear in any page at all).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
@@ -1650,7 +1650,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // phone home or open a channel to another origin without
         // any existing guard noticing — the CDN allowlist guard
         // covers only markup-level loads, not script-level calls.
-        // Pre-audit: all 52 pages already comply (none of these
+        // Pre-audit: all 53 pages already comply (none of these
         // APIs appear in any page).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
@@ -1676,7 +1676,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // these was guarded before, so a copied-in snippet could
         // silently prompt for a device permission or fetch code
         // outside the allowlist without any existing guard noticing.
-        // Pre-audit: all 52 pages already comply (none of these
+        // Pre-audit: all 53 pages already comply (none of these
         // APIs appear in any page).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
@@ -1703,7 +1703,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // covered). Each of these would prompt the visitor or reach
         // outside the page, and none was guarded before, so a
         // copied-in snippet could add one silently. Pre-audit: all
-        // 52 pages already comply (none of these APIs appear in any
+        // 53 pages already comply (none of these APIs appear in any
         // page).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
@@ -1734,7 +1734,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // over the display, and none was guarded before (the device
         // guard above covers notifications, geolocation, getUserMedia
         // and clipboard only), so a copied-in snippet could add one
-        // silently. Pre-audit: all 52 pages already comply (none of
+        // silently. Pre-audit: all 53 pages already comply (none of
         // these APIs appear in any page or in style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
@@ -1768,7 +1768,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // snippet could introduce silently, and none was guarded
         // before (3D Pro's requestAnimationFrame render loop is its
         // own Three.js rendering, not one of these APIs, and stays
-        // allowed). Pre-audit: all 52 pages already comply (none of
+        // allowed). Pre-audit: all 53 pages already comply (none of
         // these APIs appear in any page or in style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
@@ -1802,7 +1802,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // introduce silently, and none was guarded before (CSS
         // @media print rules and 3D Pro's requestAnimationFrame
         // render loop are not these APIs and stay allowed).
-        // Pre-audit: all 52 pages already comply (none of these
+        // Pre-audit: all 53 pages already comply (none of these
         // APIs appear in any page or in style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
@@ -1842,7 +1842,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // branch behaviour per browser, and none was guarded before
         // (the Screen API guard above covers screen.* only; the
         // language a page declares is its own static lang attribute,
-        // not navigator.language). Pre-audit: all 52 pages already
+        // not navigator.language). Pre-audit: all 53 pages already
         // comply (none of these APIs appear in any page or in
         // style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
@@ -1886,7 +1886,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // offset). 3D Pro's requestAnimationFrame render loop and
         // Decay/3D Pro's layout reads (offset*/client*/
         // getBoundingClientRect) are their own rendering, not
-        // these APIs, and stay allowed. Pre-audit: all 52 pages
+        // these APIs, and stay allowed. Pre-audit: all 53 pages
         // already comply (none of these APIs appear in any page
         // or in style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
@@ -1927,7 +1927,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // visitor drags out, and none of it was guarded before
         // (the clipboard guard covers navigator.clipboard only,
         // and inline on* handler attributes are already banned
-        // separately). Pre-audit: all 52 pages already comply
+        // separately). Pre-audit: all 53 pages already comply
         // (no drag, drop or DataTransfer API appears in any page
         // or in style.css; Tailwind's backdrop classes are not
         // these APIs).
@@ -1962,7 +1962,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // but script-level cross-window access was not covered).
         // 3D Pro's window resize listener for its Three.js
         // renderer is its own rendering, not window management,
-        // and stays allowed. Pre-audit: all 52 pages already
+        // and stays allowed. Pre-audit: all 53 pages already
         // comply (none of these APIs appear in any page or in
         // style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
@@ -1997,7 +1997,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // was guarded before (navigator.clipboard is banned in
         // the device-API guard, but the copy/cut/paste and
         // contextmenu events and the leave trap were not).
-        // Pre-audit: all 52 pages already comply (none of these
+        // Pre-audit: all 53 pages already comply (none of these
         // listeners or properties appear in any page or in
         // style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
@@ -2025,7 +2025,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // game, and none was guarded before (the fingerprinting
         // guard covers getSelection() and execCommand only, not
         // Range creation, find, or the caret APIs). Pre-audit: all
-        // 52 pages already comply (none of these APIs appear in any
+        // 53 pages already comply (none of these APIs appear in any
         // page or in style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
@@ -2058,7 +2058,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // other page announces results through its status line
         // and modal. A copied-in snippet adding a dialog anywhere
         // else would now fail here instead of shipping silently.
-        // Pre-audit: all 52 pages already comply with exactly
+        // Pre-audit: all 53 pages already comply with exactly
         // these sets.
         const promptPages = new Set(['numerical-tic-tac-toe.html', 'tic-tac-trivia.html']);
         const alertPages = new Set();
@@ -2084,7 +2084,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // labelled dialog div, guarded above. Those are component
         // surfaces a copied-in snippet could use to hide markup
         // and behaviour from the page's own tests and accessibility
-        // tree, and none was guarded before. Pre-audit: all 52
+        // tree, and none was guarded before. Pre-audit: all 53
         // pages already comply (none of these APIs or elements
         // appear in any page or in style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
@@ -2112,7 +2112,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // out of the game to wherever they came from, and
         // history.length / history.state / history.scrollRestoration
         // introspect or alter that shared browser state, which no
-        // local game needs. Pre-audit: all 52 pages already comply
+        // local game needs. Pre-audit: all 53 pages already comply
         // (no history reference of any kind appears in any page or
         // in style.css beyond the pushState/replaceState guard).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
@@ -2159,7 +2159,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // apps or the visitor's contacts — a permission prompt or an
         // external surface a copied-in snippet could add silently —
         // and none was guarded before (the hardware guard above
-        // covers Bluetooth/USB/serial/HID only). Pre-audit: all 52
+        // covers Bluetooth/USB/serial/HID only). Pre-audit: all 53
         // pages already comply (none of these APIs appear in any
         // page or in style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
@@ -2185,7 +2185,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // outside the page — a permission prompt, a store surface,
         // or work that keeps running after the tab closes — that a
         // copied-in snippet could add silently, and none was
-        // guarded before. Pre-audit: all 52 pages already comply
+        // guarded before. Pre-audit: all 53 pages already comply
         // (none of these APIs appear in any page or in style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
@@ -2214,7 +2214,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // Each of these is permission-gated or fingerprints the
         // visitor's device and setup, and none was guarded before,
         // so a copied-in snippet could add one silently. Pre-audit:
-        // all 52 pages already comply (none of these APIs appear in
+        // all 53 pages already comply (none of these APIs appear in
         // any page or in style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
@@ -2242,7 +2242,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // across sites, or to broker their identity — the opposite
         // of a local board game — and none was guarded before, so
         // a copied-in snippet could add one silently. Pre-audit:
-        // all 52 pages already comply (none of these APIs appear
+        // all 53 pages already comply (none of these APIs appear
         // in any page or in style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
@@ -2272,7 +2272,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // surroundings, and none was guarded before (the earlier
         // sensor guard covers DeviceOrientation/DeviceMotion events
         // only, not these constructors), so a copied-in snippet
-        // could add one silently. Pre-audit: all 52 pages already
+        // could add one silently. Pre-audit: all 53 pages already
         // comply (none of these APIs appear in any page or in
         // style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
@@ -2302,7 +2302,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // SharedArrayBuffer/Atomics require cross-origin isolation
         // a static board game never needs — and none was guarded
         // before, so a copied-in snippet could add one silently.
-        // Pre-audit: all 52 pages already comply (none of these
+        // Pre-audit: all 53 pages already comply (none of these
         // APIs appear in any page or in style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
@@ -2329,7 +2329,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // not name, and Encrypted Media Extensions hand playback
         // to a closed DRM module a static board game never needs
         // — and neither was guarded before, so a copied-in snippet
-        // could add one silently. Pre-audit: all 52 pages already
+        // could add one silently. Pre-audit: all 53 pages already
         // comply (none of these APIs appear in any page or in
         // style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
@@ -2360,7 +2360,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // and opens a network channel the runtime-network guard
         // does not name — and it was not guarded before, so a
         // copied-in snippet could add one silently. Pre-audit: all
-        // 52 pages already comply (none of these APIs appear in
+        // 53 pages already comply (none of these APIs appear in
         // any page or in style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
@@ -2389,7 +2389,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // guard already bans the sinks themselves, but it does not
         // name the blessing/scrubbing layer, so a copied-in
         // snippet could add a permissive policy that silently
-        // re-opens those sinks. Pre-audit: all 52 pages already
+        // re-opens those sinks. Pre-audit: all 53 pages already
         // comply (none of these APIs appear in any page or in
         // style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
@@ -2420,7 +2420,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // getDirectoryHandle, createWritable,
         // createSyncAccessHandle). A copied-in snippet could open
         // an OPFS root and persist files across visits without any
-        // existing guard noticing. Pre-audit: all 52 pages already
+        // existing guard noticing. Pre-audit: all 53 pages already
         // comply (none of these APIs appear in any page or in
         // style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
@@ -2449,7 +2449,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // them). A copied-in snippet could call a local model,
         // download model weights in the background, or send board
         // text to a translation/summarisation model without any
-        // existing guard noticing. Pre-audit: all 52 pages already
+        // existing guard noticing. Pre-audit: all 53 pages already
         // comply (none of these APIs appear in any page or in
         // style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
@@ -2481,7 +2481,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // the visitor after the tab closes, and no earlier guard
         // names this surface (service-worker registration and
         // background sync/fetch properties are guarded separately).
-        // Pre-audit: all 52 pages already comply (none of these
+        // Pre-audit: all 53 pages already comply (none of these
         // APIs appear in any page or in style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
@@ -2508,7 +2508,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // a src/href attribute would be mixed content on the HTTPS
         // site (the http:// strings in xmlns/schema.org namespace
         // identifiers are not fetched and are not matched here).
-        // Pre-audit: all 52 pages already comply.
+        // Pre-audit: all 53 pages already comply.
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
             const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
@@ -2534,7 +2534,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // files from script, and no earlier guard names this
         // surface (the web-animation guard covers animate() and
         // timelines, the resource-loading guard covers only the
-        // declarative Inter link). Pre-audit: all 52 pages already
+        // declarative Inter link). Pre-audit: all 53 pages already
         // comply (none of these APIs appear in any page or in
         // style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
@@ -2565,7 +2565,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // the worker guard bans new Worker() and the network
         // guard bans postMessage/BroadcastChannel, but neither
         // names this registration/cache/channel surface.
-        // Pre-audit: all 52 pages already comply (none of these
+        // Pre-audit: all 53 pages already comply (none of these
         // APIs appear in any page or in style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
@@ -2593,7 +2593,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // no earlier guard names this surface (the sensor guard
         // bans DeviceOrientation events, not the orientation
         // lock/read API itself).
-        // Pre-audit: all 52 pages already comply (none of these
+        // Pre-audit: all 53 pages already comply (none of these
         // APIs appear in any page or in style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
@@ -2621,7 +2621,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // VRDisplay) — the XR guard bans navigator.xr, not
         // this older surface, and the canvas guard bans
         // getContext/createElement('canvas'), not OffscreenCanvas.
-        // Pre-audit: all 52 pages already comply (none of these
+        // Pre-audit: all 53 pages already comply (none of these
         // APIs appear in any page or in style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
@@ -2650,7 +2650,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // earlier device-API guard bans the modern
         // getUserMedia name only, not this enumeration surface
         // or its legacy spellings.
-        // Pre-audit: all 52 pages already comply (none of these
+        // Pre-audit: all 53 pages already comply (none of these
         // APIs appear in any page or in style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
@@ -2681,7 +2681,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // non-standard in current browsers, and would give a
         // page durable on-device storage the storage guard
         // (localStorage/sessionStorage/cookies) does not name.
-        // Pre-audit: all 52 pages already comply (none of these
+        // Pre-audit: all 53 pages already comply (none of these
         // APIs appear in any page or in style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
@@ -2712,7 +2712,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // itself, but neither of these manager/event families
         // was named, so a copied-in snippet registering them
         // would have passed silently.
-        // Pre-audit: all 52 pages already comply (none of these
+        // Pre-audit: all 53 pages already comply (none of these
         // APIs appear in any page or in style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
@@ -2741,7 +2741,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // the service-worker companion the periodic-sync guard
         // above does not name (it covers only the Periodic*
         // family, not plain SyncManager/SyncEvent).
-        // Pre-audit: all 52 pages already comply (none of these
+        // Pre-audit: all 53 pages already comply (none of these
         // APIs appear in any page or in style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
@@ -2772,7 +2772,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // types, and the dns-prefetch/preconnect hints the
         // site does use only warm connections, never fetch
         // content.
-        // Pre-audit: all 52 pages already comply (none of
+        // Pre-audit: all 53 pages already comply (none of
         // these hints or APIs appear in any page or in
         // style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
@@ -2800,7 +2800,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // (LanguageModel, Translator, Summarizer and
         // window.ai), not the WebNN graph API, which has its
         // own navigator entry point and type names.
-        // Pre-audit: all 52 pages already comply (none of
+        // Pre-audit: all 53 pages already comply (none of
         // these APIs appear in any page or in style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
@@ -2832,7 +2832,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // history-traversal guard bans history.back/forward/
         // go, but neither names this newer API, which has its
         // own window entry point and type names.
-        // Pre-audit: all 52 pages already comply (none of
+        // Pre-audit: all 53 pages already comply (none of
         // these APIs appear in any page or in style.css).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);

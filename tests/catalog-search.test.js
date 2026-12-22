@@ -36,9 +36,9 @@ describe('Index catalog search', function() {
         // so a dead search box must never be shown.
         assert.ok(html.includes('id="catalogTools" hidden'), 'tools must start hidden in the HTML');
         assert.strictEqual(document.getElementById('catalogTools').hidden, false);
-        assert.strictEqual(document.querySelectorAll('.game-card').length, 52);
-        assert.strictEqual(shownNames().length, 52);
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 52 games.');
+        assert.strictEqual(document.querySelectorAll('.game-card').length, 53);
+        assert.strictEqual(shownNames().length, 53);
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 53 games.');
         assert.strictEqual(document.getElementById('noResults').hidden, true);
     });
 
@@ -53,7 +53,7 @@ describe('Index catalog search', function() {
     it('filters to a game by name', function() {
         search('gravity');
         assert.deepStrictEqual(shownNames(), ['Tic Tac Gravity']);
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 1 of 52 games.');
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 1 of 53 games.');
     });
 
     it('matches descriptions, not just names', function() {
@@ -80,11 +80,11 @@ describe('Index catalog search', function() {
         search('zzzznothing');
         assert.deepStrictEqual(shownNames(), []);
         assert.strictEqual(document.getElementById('noResults').hidden, false);
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 0 of 52 games.');
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 0 of 53 games.');
 
         document.getElementById('clearSearch').click();
         assert.strictEqual(input.value, '');
-        assert.strictEqual(shownNames().length, 52);
+        assert.strictEqual(shownNames().length, 53);
         assert.strictEqual(document.getElementById('noResults').hidden, true);
         assert.strictEqual(document.activeElement, input, 'clearing returns focus to the search box');
     });
@@ -94,15 +94,15 @@ describe('Index catalog search', function() {
         assert.strictEqual(shownNames().length, 1);
         input.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
         assert.strictEqual(input.value, '');
-        assert.strictEqual(shownNames().length, 52);
+        assert.strictEqual(shownNames().length, 53);
     });
 
     it('emptying the box restores the full catalog', function() {
         search('quantum');
         assert.deepStrictEqual(shownNames(), ['Tic Tac Quantum']);
         search('');
-        assert.strictEqual(shownNames().length, 52);
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 52 games.');
+        assert.strictEqual(shownNames().length, 53);
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 53 games.');
     });
 
     it('style.css actually hides filtered cards', function() {
@@ -165,7 +165,7 @@ describe('Index catalog search', function() {
         assert.strictEqual(document.querySelector('label[for="gameSort"]').textContent, 'Sort games');
         sortBy('name-asc');
         const asc = allNames();
-        assert.strictEqual(asc.length, 52);
+        assert.strictEqual(asc.length, 53);
         assert.deepStrictEqual(asc, [...asc].sort((a, b) => a.localeCompare(b)));
         assert.strictEqual(asc[0], '3D Tic Tac Toe');
         assert.strictEqual(asc[asc.length - 1], 'Twin Tac Toe');
@@ -186,9 +186,9 @@ describe('Index catalog search', function() {
         search('3D');
         sortBy('name-desc');
         assert.deepStrictEqual(shownNames(), ['Tic Tac Toe 3D Pro', '3D Tic Tac Toe']);
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 2 of 52 games.');
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 2 of 53 games.');
         search('');
-        assert.strictEqual(shownNames().length, 52);
+        assert.strictEqual(shownNames().length, 53);
         assert.strictEqual(shownNames()[0], 'Twin Tac Toe', 'clearing search does not undo the sort');
     });
 
@@ -240,7 +240,7 @@ describe('Index catalog search', function() {
         assert.strictEqual(input.value, '3D');
         assert.strictEqual(document.getElementById('gameSort').value, 'name-desc');
         assert.deepStrictEqual(shownNames(), ['Tic Tac Toe 3D Pro', '3D Tic Tac Toe']);
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 2 of 52 games.');
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 2 of 53 games.');
     });
 
     it('ignores a sort the page does not offer', function() {
@@ -267,7 +267,7 @@ describe('Index catalog search', function() {
         document.getElementById('clearSearch').click();
         assert.strictEqual(window.location.search, '?utm_source=newsletter');
         assert.strictEqual(window.location.hash, '#main-content');
-        assert.strictEqual(shownNames().length, 52);
+        assert.strictEqual(shownNames().length, 53);
     });
 
     function category(value) {
@@ -286,17 +286,17 @@ describe('Index catalog search', function() {
             assert.ok(offered.slice(1).includes(cat), `${card.querySelector('h2').textContent}: bad category ${cat}`);
             counts[cat] = (counts[cat] || 0) + 1;
         });
-        assert.deepStrictEqual(counts, { rules: 15, powers: 9, moving: 12, bigger: 11, hidden: 5 });
-        assert.strictEqual(Object.values(counts).reduce((a, b) => a + b, 0), 52);
+        assert.deepStrictEqual(counts, { rules: 15, powers: 9, moving: 12, bigger: 12, hidden: 5 });
+        assert.strictEqual(Object.values(counts).reduce((a, b) => a + b, 0), 53);
     });
 
     it('selecting a category shows only that category', function() {
         category('moving');
         assert.deepStrictEqual(shownNames(), ['Tic Tac Gravity', 'Tic Tac Push', 'Tic Tac Flip', 'Tic Tac Spin', 'Tic Tac Teleport', 'Tic Tac Mirror', 'Tic Tac Slide', 'Tic Tac Wind', 'Tic Tac Portal', 'Tic Tac Orbit', 'Tic Tac Tsunami', 'Tic Tac Chaos']);
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 12 of 52 games in Moving boards.');
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 12 of 53 games in Moving boards.');
         category('all');
-        assert.strictEqual(shownNames().length, 52);
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 52 games.');
+        assert.strictEqual(shownNames().length, 53);
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 53 games.');
     });
 
     it('search words and category both have to match', function() {
@@ -305,7 +305,7 @@ describe('Index catalog search', function() {
         category('moving');
         assert.deepStrictEqual(shownNames(), ['Tic Tac Push', 'Tic Tac Flip', 'Tic Tac Spin', 'Tic Tac Mirror', 'Tic Tac Chaos']);
         assert.ok(bySearch > 5, 'the category really narrowed the search');
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 5 of 52 games in Moving boards.');
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 5 of 53 games in Moving boards.');
     });
 
     it('the no-results clear button clears search and category together', function() {
@@ -316,7 +316,7 @@ describe('Index catalog search', function() {
         document.getElementById('clearSearch').click();
         assert.strictEqual(input.value, '');
         assert.strictEqual(document.getElementById('gameCategory').value, 'all');
-        assert.strictEqual(shownNames().length, 52);
+        assert.strictEqual(shownNames().length, 53);
     });
 
     it('random and Enter respect the active category', function() {
@@ -335,23 +335,23 @@ describe('Index catalog search', function() {
         assert.strictEqual(shownNames().length, 5);
         loadAt('https://sounny.github.io/tictacpro/?cat=spicy');
         assert.strictEqual(document.getElementById('gameCategory').value, 'all');
-        assert.strictEqual(shownNames().length, 52);
+        assert.strictEqual(shownNames().length, 53);
     });
 
     it('labels every category with its real size, counted from the cards', function() {
         const labels = [...document.getElementById('gameCategory').options].map(o => o.textContent);
-        assert.deepStrictEqual(labels, ['All games (52)', 'New rules (15)', 'Bigger boards (11)', 'Moving boards (12)', 'Hidden & memory (5)', 'Powers & traps (9)']);
+        assert.deepStrictEqual(labels, ['All games (53)', 'New rules (15)', 'Bigger boards (12)', 'Moving boards (12)', 'Hidden & memory (5)', 'Powers & traps (9)']);
         // Counts are derived at load, not written into the markup.
         assert.ok(!html.includes('New rules (15)'), 'counts must not be hard-coded in the HTML');
     });
 
     it('names the active category in the result status, including no results', function() {
         category('hidden');
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 5 of 52 games in Hidden & memory.');
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 5 of 53 games in Hidden & memory.');
         search('3D');
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 0 of 52 games in Hidden & memory.');
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 0 of 53 games in Hidden & memory.');
         document.getElementById('clearSearch').click();
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 52 games.');
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 53 games.');
     });
 
     it('writes the category into the URL and drops it for all games', function() {

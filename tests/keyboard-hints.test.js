@@ -67,7 +67,7 @@ describe('Visible keyboard shortcut hints in the game footer', function() {
 
     it('every game page carries exactly one hint in its footer; index and 404 carry none', function() {
         const games = gameFiles();
-        assert.strictEqual(games.length, 52);
+        assert.strictEqual(games.length, 53);
         for (const file of games) {
             const html = fs.readFileSync(path.join(root, file), 'utf8');
             assert.strictEqual(html.split('class="keyboard-hints').length - 1, 1, file);
