@@ -10,6 +10,7 @@ describe('Numerical Tic-Tac-Toe Game Logic', function() {
     let window;
     let document;
     let promptQueue;
+    let promptMessages;
     let alertCount;
 
     beforeEach(async function() {
@@ -29,8 +30,9 @@ describe('Numerical Tic-Tac-Toe Game Logic', function() {
         });
         // The game asks for each number via prompt(); feed it from a queue.
         promptQueue = [];
+        promptMessages = [];
         alertCount = 0;
-        window.prompt = () => (promptQueue.length ? promptQueue.shift() : null);
+        window.prompt = (message) => { promptMessages.push(message); return promptQueue.length ? promptQueue.shift() : null; };
         window.alert = () => { alertCount++; };
     });
 
@@ -76,10 +78,12 @@ describe('Numerical Tic-Tac-Toe Game Logic', function() {
     it('should reject a number that was already used, then accept a valid one', async function() {
         await select2PlayerMode();
         play(4, 5); // X uses 5
-        // O first tries the already-used 5 (invalid, one alert), then picks 3.
+        // O first tries the already-used 5 (invalid), then picks 3. The
+        // error is folded into the re-prompt text; no alert() fires.
         promptQueue.push('5', '3');
         cells()[0].click();
-        assert.strictEqual(alertCount, 1);
+        assert.strictEqual(alertCount, 0, 'no blocking alert for an invalid number');
+        assert.ok(promptMessages[promptMessages.length - 1].startsWith('Invalid number. '), 're-prompt carries the invalid-number error');
         assert.strictEqual(cellText(0), '3');
         assert.strictEqual(statusText(), "Player X's turn. Available numbers: 1, 2, 4, 6, 7, 8, 9");
     });

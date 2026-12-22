@@ -2031,10 +2031,11 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // Native dialogs block the whole page, so their use is
         // deliberately narrow and was unguarded before: prompt()
         // is game input only in Numerical (choose a number) and
-        // Trivia (answer the question), alert() survives only as
-        // Numerical's invalid-number warning (Hex, Quantum, Trio,
-        // Ultimate and Twin grew the shared result modal on
-        // 2026-12-21 and dropped their win/tie alerts), and
+        // Trivia (answer the question), alert() is used nowhere
+        // (Hex, Quantum, Trio, Ultimate and Twin grew the shared
+        // result modal on 2026-12-21 and dropped their win/tie
+        // alerts, and Numerical folded its invalid-number warning
+        // into the re-prompt text on 2026-12-22), and
         // confirm() is used nowhere. Every
         // other page announces results through its status line
         // and modal. A copied-in snippet adding a dialog anywhere
@@ -2042,12 +2043,12 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // Pre-audit: all 52 pages already comply with exactly
         // these sets.
         const promptPages = new Set(['numerical-tic-tac-toe.html', 'tic-tac-trivia.html']);
-        const alertPages = new Set(['numerical-tic-tac-toe.html']);
+        const alertPages = new Set();
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
             assert.ok(!/\bconfirm\s*\(/.test(html), `${file}: no confirm() allowed anywhere`);
             assert.strictEqual(/\bprompt\s*\(/.test(html), promptPages.has(file), `${file}: prompt() is game input only in Numerical and Trivia`);
-            assert.strictEqual(/\balert\s*\(/.test(html), alertPages.has(file), `${file}: alert() is only Numerical's invalid-number warning`);
+            assert.strictEqual(/\balert\s*\(/.test(html), alertPages.has(file), `${file}: no alert() allowed anywhere in the collection`);
         }
         const css = read('style.css');
         assert.ok(!/\bconfirm\s*\(|\bprompt\s*\(|\balert\s*\(/.test(css), 'style.css: no native dialog calls allowed');

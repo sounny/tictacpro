@@ -349,9 +349,13 @@
             let chosenNumberStr;
             let chosenNumber;
 
-            // Loop until a valid number is entered or prompt is cancelled
+            // Loop until a valid number is entered or prompt is cancelled.
+            // An invalid entry re-prompts with the error folded into the
+            // prompt text instead of a separate blocking native alert.
+            let invalidEntry = false;
             while (true) {
-                chosenNumberStr = prompt(`Player ${currentPlayer}, choose an available number: ${availableNumbers.join(', ')}`);
+                const promptPrefix = invalidEntry ? 'Invalid number. ' : '';
+                chosenNumberStr = prompt(`${promptPrefix}Player ${currentPlayer}, choose an available number: ${availableNumbers.join(', ')}`);
                 if (chosenNumberStr === null) return; // Player cancelled prompt
 
                 chosenNumber = parseInt(chosenNumberStr);
@@ -359,7 +363,7 @@
                 if (!isNaN(chosenNumber) && availableNumbers.includes(chosenNumber)) {
                     break; // Valid number chosen
                 } else {
-                    alert(`Invalid number. Please choose from the available numbers: ${availableNumbers.join(', ')}`);
+                    invalidEntry = true;
                 }
             }
 
