@@ -927,15 +927,27 @@
             }
 
             function applySearch() {
-                var terms = normalise(input.value).split(' ').filter(Boolean);
+                var query = normalise(input.value);
+                var terms = query.split(' ').filter(Boolean);
                 var category = categorySelect.value;
                 var shown = 0;
                 entries.forEach(function (entry) {
+                    // A search that is exactly a category — its menu
+                    // label ("Powers & traps", "Hidden & memory") or
+                    // its short key ("powers", "hidden") — matches
+                    // every game in that category, even when the
+                    // words never appear in the game's name or
+                    // description. Any other search keeps the usual
+                    // every-word name/description matching, so a word
+                    // like "board" does not suddenly match whole
+                    // categories whose labels contain it.
+                    var categoryQuery = query !== ''
+                        && (query === entry.category || query === normalise(categoryLabels[entry.category]));
                     // Search words, category and the favorites-only
                     // filter all have to match.
                     var match = (category === 'all' || entry.category === category)
                         && (!favoritesOnlyActive || entry.favorite)
-                        && terms.every(function (term) { return entry.text.indexOf(term) !== -1; });
+                        && (categoryQuery || terms.every(function (term) { return entry.text.indexOf(term) !== -1; }));
                     entry.card.hidden = !match;
                     if (match) shown += 1;
                 });
