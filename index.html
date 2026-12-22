@@ -105,6 +105,7 @@
                 <button type="button" id="randomGame" class="random-game">Play a random game</button>
                 <button type="button" id="playFirst" class="play-first">Play first match</button>
                 <button type="button" id="favoritesOnly" class="favorites-only" aria-pressed="false">Favorites only</button>
+                <button type="button" id="viewToggle" class="view-toggle" aria-pressed="false">List view</button>
                 <button type="button" id="clearFilters" class="clear-filters" hidden>Clear filters</button>
             </div>
         </div>
@@ -804,6 +805,8 @@
             var playFirst = document.getElementById('playFirst');
             var favoritesOnly = document.getElementById('favoritesOnly');
             var clearFilters = document.getElementById('clearFilters');
+            var viewToggle = document.getElementById('viewToggle');
+            var container = document.querySelector('.game-cards-container');
             var sortSelect = document.getElementById('gameSort');
             var categorySelect = document.getElementById('gameCategory');
             var cards = Array.prototype.slice.call(document.querySelectorAll('.game-card'));
@@ -862,6 +865,18 @@
             // pressing it. The static markup stays plain ("Favorites
             // only"); the count is added here, so without JavaScript
             // no stale count shows.
+            // Grid is the default catalog layout; List view is a
+            // presentation choice only — it never filters, sorts or
+            // hides a card, so Clear filters leaves it alone. The
+            // toggle is inside the JS-only tools, so without
+            // JavaScript the catalog simply stays in grid view.
+            var listView = false;
+            function renderView() {
+                container.classList.toggle('list-view', listView);
+                viewToggle.setAttribute('aria-pressed', listView ? 'true' : 'false');
+                viewToggle.textContent = listView ? 'Grid view' : 'List view';
+            }
+
             function renderFavoritesOnly() {
                 favoritesOnly.textContent = 'Favorites only (' + favorites.length + ')';
                 // With nothing saved the favorites view can only
@@ -1037,6 +1052,7 @@
                     if (query) params.set('q', query); else params.delete('q');
                     if (categorySelect.value !== 'all') params.set('cat', categorySelect.value); else params.delete('cat');
                     if (sortSelect.value !== 'featured') params.set('sort', sortSelect.value); else params.delete('sort');
+                    if (listView) params.set('view', 'list'); else params.delete('view');
                     var text = params.toString();
                     window.history.replaceState(null, '', window.location.pathname + (text ? '?' + text : '') + window.location.hash);
                 } catch (e) { /* e.g. a file:// or sandboxed page: search still works */ }
@@ -1052,6 +1068,9 @@
                 if (sort === 'name-asc' || sort === 'name-desc' || sort === 'category' || sort === 'shuffle') {
                     sortSelect.value = sort;
                 }
+                // Only the exact list value turns list view on;
+                // anything else in a hand-edited link stays grid.
+                if (params.get('view') === 'list') listView = true;
                 var category = params.get('cat');
                 // Same rule for the category: only a value the
                 // select actually offers, anything else is all games.
@@ -1130,12 +1149,19 @@
                 applySearch();
             });
 
+            viewToggle.addEventListener('click', function () {
+                listView = !listView;
+                renderView();
+                syncUrl();
+            });
+
             clearFilters.addEventListener('click', clearAllFilters);
             document.getElementById('clearSearch').addEventListener('click', clearAllFilters);
 
             tools.hidden = false;
             renderFavoritesOnly();
             restoreFromUrl();
+            renderView();
             applySort();
             applySearch();
         })();

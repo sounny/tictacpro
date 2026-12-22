@@ -399,6 +399,54 @@ main {
     background-color: #0284c7; /* sky-600 */
 }
 
+.view-toggle {
+    background-color: #334155; /* slate-700 */
+    color: #e2e8f0; /* slate-200 */
+    padding: 0.6rem 1.2rem;
+    border: 1px solid #475569; /* slate-600 */
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.view-toggle:hover {
+    background-color: #475569; /* slate-600 */
+}
+
+.view-toggle[aria-pressed="true"] {
+    background-color: #0ea5e9; /* sky-500 */
+    border-color: #0ea5e9; /* sky-500 */
+    color: #ffffff;
+}
+
+/* List view: one wide row per game instead of the grid */
+.game-cards-container.list-view {
+    grid-template-columns: 1fr;
+}
+
+.game-cards-container.list-view .game-card {
+    flex-direction: row;
+    flex-wrap: wrap;
+    text-align: left;
+    gap: 1.5rem;
+    padding: 1.5rem 2rem;
+}
+
+.game-cards-container.list-view .game-preview {
+    margin-bottom: 0;
+    flex: 0 0 auto;
+}
+
+.game-cards-container.list-view .game-card p {
+    flex: 1 1 220px;
+    margin-bottom: 0;
+}
+
+.game-cards-container.list-view .play-button {
+    width: auto;
+}
+
 /* .game-card sets display:flex, which would beat the hidden attribute */
 .game-card[hidden] {
     display: none;
