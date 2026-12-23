@@ -209,6 +209,7 @@ main {
 .play-first:focus-visible,
 .clear-filters:focus-visible,
 .favorites-only:focus-visible,
+.view-toggle:focus-visible,
 .favorite-toggle:focus-visible,
 .no-results button:focus-visible {
     outline: 3px solid #38bdf8; /* sky-400 */
