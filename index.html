@@ -81,12 +81,12 @@
     <main id="main-content" tabindex="-1">
         <div class="catalog-tools" id="catalogTools" hidden>
             <label for="gameSearch">Find a game</label>
-            <input id="gameSearch" type="search" placeholder="Try gravity, 3D, or hidden marks" autocomplete="off">
+            <input id="gameSearch" type="search" placeholder="Try gravity, 3D, or hidden marks" autocomplete="off" aria-keyshortcuts="/">
             <p class="search-status" id="searchStatus" role="status" aria-live="polite"></p>
             <p class="search-hint">Press <kbd>/</kbd> to search, <kbd>Enter</kbd> to play the first match, <kbd>L</kbd> to switch between list and grid view, <kbd>F</kbd> to show favorites only, <kbd>R</kbd> to play a random game, <kbd>C</kbd> to clear filters, <kbd>P</kbd> to play the first match, <kbd>S</kbd> to jump to the sort menu, <kbd>G</kbd> to jump to the category menu, <kbd>T</kbd> to jump to the first game shown, <kbd>B</kbd> to jump to the last game shown, <kbd>V</kbd> to jump to the view toggle, <kbd>O</kbd> to jump to the favorites toggle, <kbd>U</kbd> to jump to the random game button, <kbd>I</kbd> to jump to the play first button, <kbd>E</kbd> to jump to the clear filters button, <kbd>J</kbd> to jump to the favorite button of the first shown game, <kbd>K</kbd> to jump to the favorite button of the last shown game.</p>
             <div class="catalog-actions">
                 <label for="gameCategory">Category</label>
-                <select id="gameCategory">
+                <select id="gameCategory" aria-keyshortcuts="g">
                     <option value="all">All games</option>
                     <option value="rules">New rules</option>
                     <option value="bigger">Bigger boards</option>
@@ -95,18 +95,18 @@
                     <option value="powers">Powers &amp; traps</option>
                 </select>
                 <label for="gameSort">Sort games</label>
-                <select id="gameSort">
+                <select id="gameSort" aria-keyshortcuts="s">
                     <option value="featured">Featured</option>
                     <option value="name-asc">Name A to Z</option>
                     <option value="name-desc">Name Z to A</option>
                     <option value="category">By category</option>
                     <option value="shuffle">Shuffle</option>
                 </select>
-                <button type="button" id="randomGame" class="random-game">Play a random game</button>
-                <button type="button" id="playFirst" class="play-first">Play first match</button>
-                <button type="button" id="favoritesOnly" class="favorites-only" aria-pressed="false">Favorites only</button>
-                <button type="button" id="viewToggle" class="view-toggle" aria-pressed="false">List view</button>
-                <button type="button" id="clearFilters" class="clear-filters" hidden>Clear filters</button>
+                <button type="button" id="randomGame" class="random-game" aria-keyshortcuts="r u">Play a random game</button>
+                <button type="button" id="playFirst" class="play-first" aria-keyshortcuts="p i">Play first match</button>
+                <button type="button" id="favoritesOnly" class="favorites-only" aria-pressed="false" aria-keyshortcuts="f o">Favorites only</button>
+                <button type="button" id="viewToggle" class="view-toggle" aria-pressed="false" aria-keyshortcuts="l v">List view</button>
+                <button type="button" id="clearFilters" class="clear-filters" hidden aria-keyshortcuts="c e">Clear filters</button>
             </div>
         </div>
         <p class="no-results" id="noResults" hidden>No games match those filters. <button type="button" id="clearSearch">Clear filters</button></p>

@@ -30,7 +30,7 @@ describe('Index catalog favorites count', function() {
     }
 
     it('the static markup stays plain, with no stale count without JavaScript', function() {
-        assert.ok(html.includes('id="favoritesOnly" class="favorites-only" aria-pressed="false">Favorites only</button>'), 'markup must start as plain "Favorites only"');
+        assert.ok(html.includes('id="favoritesOnly" class="favorites-only" aria-pressed="false" aria-keyshortcuts="f o">Favorites only</button>'), 'markup must start as plain "Favorites only"');
     });
 
     it('starts at zero once the catalog script runs', function() {

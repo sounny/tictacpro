@@ -42,7 +42,7 @@ describe('Index catalog clear-filters button', function() {
     }
 
     it('starts hidden in the markup and stays hidden with the default filters', function() {
-        assert.ok(html.includes('id="clearFilters" class="clear-filters" hidden'), 'button must start hidden in the HTML');
+        assert.ok(html.includes('id="clearFilters" class="clear-filters" hidden aria-keyshortcuts="c e"'), 'button must start hidden in the HTML');
         assert.strictEqual(clearFilters.hidden, true);
         assert.strictEqual(shownNames().length, 53);
     });

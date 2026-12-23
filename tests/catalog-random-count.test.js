@@ -36,7 +36,7 @@ describe('Index catalog random count', function() {
     }
 
     it('the static markup stays plain, with no stale count without JavaScript', function() {
-        assert.ok(html.includes('id="randomGame" class="random-game">Play a random game</button>'), 'markup must start as plain "Play a random game"');
+        assert.ok(html.includes('id="randomGame" class="random-game" aria-keyshortcuts="r u">Play a random game</button>'), 'markup must start as plain "Play a random game"');
     });
 
     it('starts with the whole catalog once the catalog script runs', function() {

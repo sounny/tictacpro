@@ -42,7 +42,7 @@ describe('Index catalog play first match', function() {
     }
 
     it('the static markup stays plain, with no stale game name without JavaScript', function() {
-        assert.ok(html.includes('id="playFirst" class="play-first">Play first match</button>'), 'markup must start as plain "Play first match"');
+        assert.ok(html.includes('id="playFirst" class="play-first" aria-keyshortcuts="p i">Play first match</button>'), 'markup must start as plain "Play first match"');
     });
 
     it('starts by naming the first featured game', function() {

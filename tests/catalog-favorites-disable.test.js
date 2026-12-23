@@ -31,7 +31,7 @@ describe('Index catalog favorites-only disabled at zero', function() {
     }
 
     it('the static markup carries no disabled attribute, so no stale state without JavaScript', function() {
-        assert.ok(html.includes('id="favoritesOnly" class="favorites-only" aria-pressed="false">Favorites only</button>'), 'markup must start plain and enabled');
+        assert.ok(html.includes('id="favoritesOnly" class="favorites-only" aria-pressed="false" aria-keyshortcuts="f o">Favorites only</button>'), 'markup must start plain and enabled');
     });
 
     it('starts disabled at zero saved games once the catalog script runs', function() {

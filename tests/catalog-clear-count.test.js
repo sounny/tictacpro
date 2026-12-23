@@ -38,7 +38,7 @@ describe('Index catalog clear-filters count', function() {
     }
 
     it('the static markup stays plain, with no stale count without JavaScript', function() {
-        assert.ok(html.includes('id="clearFilters" class="clear-filters" hidden>Clear filters</button>'), 'markup must start as plain "Clear filters"');
+        assert.ok(html.includes('id="clearFilters" class="clear-filters" hidden aria-keyshortcuts="c e">Clear filters</button>'), 'markup must start as plain "Clear filters"');
     });
 
     it('starts hidden and plain with no filters active', function() {

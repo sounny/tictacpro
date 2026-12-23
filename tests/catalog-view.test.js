@@ -22,7 +22,7 @@ describe('Index catalog grid/list view toggle', function() {
     function shown() { return [...document.querySelectorAll('.game-card')].filter(c => !c.hidden); }
 
     it('the static markup offers a plain List view toggle and no list-view class', function() {
-        assert.ok(html.includes('<button type="button" id="viewToggle" class="view-toggle" aria-pressed="false">List view</button>'));
+        assert.ok(html.includes('<button type="button" id="viewToggle" class="view-toggle" aria-pressed="false" aria-keyshortcuts="l v">List view</button>'));
         assert.ok(!/<section class="game-cards-container list-view"/.test(html), 'list view must be JS-only, never baked into markup');
         assert.ok(css.includes('.game-cards-container.list-view'), 'style.css must define the list layout');
     });
