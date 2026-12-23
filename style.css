@@ -534,6 +534,15 @@ footer p a:focus-visible {
 @media print {
     body { background: #ffffff; color: #0f172a; }
     .skip-link, .play-button, .favorite-toggle, .catalog-tools, .no-results, footer { display: none !important; }
+    /* Card backgrounds are dark translucent and browsers drop backgrounds
+       when printing by default, which would leave the cards' light text
+       on white paper. Force a light card with dark text instead. */
+    .hero h1 { background: none; -webkit-text-fill-color: #0f172a; color: #0f172a; filter: none; }
+    .hero p { color: #334155; }
+    .game-card { background: #ffffff; color: #0f172a; border: 1px solid #94a3b8; break-inside: avoid; animation: none; }
+    .game-card h2 { color: #0f172a; }
+    .game-card p { color: #334155; }
+    .game-preview { background: #ffffff; border-color: #94a3b8; }
 }
 
 /* Forced colours (Windows High Contrast): let the system palette win, keep focus visible */
