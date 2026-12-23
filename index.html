@@ -83,7 +83,7 @@
             <label for="gameSearch">Find a game</label>
             <input id="gameSearch" type="search" placeholder="Try gravity, 3D, or hidden marks" autocomplete="off">
             <p class="search-status" id="searchStatus" role="status" aria-live="polite"></p>
-            <p class="search-hint">Press <kbd>/</kbd> to search, <kbd>Enter</kbd> to play the first match, <kbd>L</kbd> to switch between list and grid view, <kbd>F</kbd> to show favorites only.</p>
+            <p class="search-hint">Press <kbd>/</kbd> to search, <kbd>Enter</kbd> to play the first match, <kbd>L</kbd> to switch between list and grid view, <kbd>F</kbd> to show favorites only, <kbd>R</kbd> to play a random game.</p>
             <div class="catalog-actions">
                 <label for="gameCategory">Category</label>
                 <select id="gameCategory">
@@ -1121,6 +1121,16 @@
                     if (!favoritesOnly.disabled) {
                         event.preventDefault();
                         favoritesOnly.click();
+                    }
+                } else if ((event.key === 'r' || event.key === 'R') && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                    // R plays a random game from the ones currently
+                    // shown, exactly like the Random button (same
+                    // click handler, so the filtered pool is
+                    // respected). The button disables when nothing
+                    // matches, so R does nothing then.
+                    if (!randomGame.disabled) {
+                        event.preventDefault();
+                        randomGame.click();
                     }
                 }
             });
