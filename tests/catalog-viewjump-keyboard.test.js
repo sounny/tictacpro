@@ -1,0 +1,90 @@
+const { JSDOM } = require('jsdom');
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+
+const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
+
+describe('Index catalog V keyboard shortcut for the view toggle', function() {
+    let window;
+    let document;
+
+    function load() {
+        const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://sounny.github.io/tictacpro/' });
+        window = dom.window;
+        document = window.document;
+        return dom;
+    }
+
+    function press(key, opts) {
+        const event = new window.KeyboardEvent('keydown', Object.assign({ key: key, bubbles: true, cancelable: true }, opts || {}));
+        document.body.dispatchEvent(event);
+        return event;
+    }
+
+    it('the static hint advertises the V shortcut alongside /, Enter, L, F, R, C, P, S, G, T and B', function() {
+        assert.ok(html.includes('<p class="search-hint">Press <kbd>/</kbd> to search, <kbd>Enter</kbd> to play the first match, <kbd>L</kbd> to switch between list and grid view, <kbd>F</kbd> to show favorites only, <kbd>R</kbd> to play a random game, <kbd>C</kbd> to clear filters, <kbd>P</kbd> to play the first match, <kbd>S</kbd> to jump to the sort menu, <kbd>G</kbd> to jump to the category menu, <kbd>T</kbd> to jump to the first game shown, <kbd>B</kbd> to jump to the last game shown, <kbd>V</kbd> to jump to the view toggle.</p>'));
+    });
+
+    it('pressing v moves focus to the view toggle without toggling the view', function() {
+        load();
+        const toggle = document.getElementById('viewToggle');
+        press('v');
+        assert.strictEqual(document.activeElement, toggle);
+        assert.strictEqual(toggle.getAttribute('aria-pressed'), 'false');
+        assert.strictEqual(toggle.textContent, 'List view');
+        assert.strictEqual(window.location.href, 'https://sounny.github.io/tictacpro/');
+    });
+
+    it('capital V (Shift held) moves focus to the view toggle too', function() {
+        load();
+        press('V', { shiftKey: true });
+        assert.strictEqual(document.activeElement, document.getElementById('viewToggle'));
+    });
+
+    it('v does not hide or show any game by itself', function() {
+        load();
+        press('v');
+        assert.strictEqual(document.querySelectorAll('.game-card:not([hidden])').length, 53);
+    });
+
+    it('v still jumps to the view toggle while a filter is active', function() {
+        load();
+        const input = document.getElementById('gameSearch');
+        input.value = 'gravity';
+        input.dispatchEvent(new window.Event('input', { bubbles: true }));
+        document.body.focus();
+        press('v');
+        assert.strictEqual(document.activeElement, document.getElementById('viewToggle'));
+        assert.strictEqual(document.querySelectorAll('.game-card:not([hidden])').length, 1);
+    });
+
+    it('v typed into the search box does not move focus', function() {
+        load();
+        const input = document.getElementById('gameSearch');
+        input.focus();
+        input.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'v', bubbles: true, cancelable: true }));
+        assert.strictEqual(document.activeElement, input);
+    });
+
+    it('v pressed while a select already has focus is left to that select', function() {
+        load();
+        const select = document.getElementById('gameSort');
+        select.focus();
+        const event = new window.KeyboardEvent('keydown', { key: 'v', bubbles: true, cancelable: true });
+        select.dispatchEvent(event);
+        assert.strictEqual(document.activeElement, select);
+        assert.strictEqual(event.defaultPrevented, false);
+    });
+
+    it('v with a browser modifier (Ctrl, Meta or Alt) does not move focus', function() {
+        load();
+        const toggle = document.getElementById('viewToggle');
+        press('v', { ctrlKey: true });
+        assert.notStrictEqual(document.activeElement, toggle);
+        press('v', { metaKey: true });
+        assert.notStrictEqual(document.activeElement, toggle);
+        press('v', { altKey: true });
+        assert.notStrictEqual(document.activeElement, toggle);
+    });
+});
