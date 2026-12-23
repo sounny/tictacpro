@@ -80,6 +80,14 @@
         @media print {
             body { background: #ffffff !important; }
             .skip-link, button, footer, .modal { display: none !important; }
+            /* The game card is dark slate with light text and browsers drop
+               backgrounds when printing by default, which would leave the
+               card's light text on white paper. Force a light card with
+               dark text instead, and un-gradient headings whose text is
+               filled transparently through background-clip. */
+            main { background: #ffffff !important; color: #0f172a !important; box-shadow: none !important; border: 1px solid #94a3b8; }
+            main h1 { background: none !important; -webkit-text-fill-color: #0f172a; color: #0f172a !important; }
+            main p, main [role="status"] { color: #334155 !important; }
         }
         @media (forced-colors: active) {
             .cell, button, a { forced-color-adjust: auto; }
