@@ -83,7 +83,7 @@
             <label for="gameSearch">Find a game</label>
             <input id="gameSearch" type="search" placeholder="Try gravity, 3D, or hidden marks" autocomplete="off">
             <p class="search-status" id="searchStatus" role="status" aria-live="polite"></p>
-            <p class="search-hint">Press <kbd>/</kbd> to search, <kbd>Enter</kbd> to play the first match, <kbd>L</kbd> to switch between list and grid view, <kbd>F</kbd> to show favorites only, <kbd>R</kbd> to play a random game.</p>
+            <p class="search-hint">Press <kbd>/</kbd> to search, <kbd>Enter</kbd> to play the first match, <kbd>L</kbd> to switch between list and grid view, <kbd>F</kbd> to show favorites only, <kbd>R</kbd> to play a random game, <kbd>C</kbd> to clear filters.</p>
             <div class="catalog-actions">
                 <label for="gameCategory">Category</label>
                 <select id="gameCategory">
@@ -1131,6 +1131,17 @@
                     if (!randomGame.disabled) {
                         event.preventDefault();
                         randomGame.click();
+                    }
+                } else if ((event.key === 'c' || event.key === 'C') && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                    // C clears every active filter at once, exactly
+                    // like the Clear filters button (same click
+                    // handler, so search, category, sort and the
+                    // favorites-only view all reset together). The
+                    // button stays hidden while no filter is active,
+                    // so C does nothing then.
+                    if (!clearFilters.hidden) {
+                        event.preventDefault();
+                        clearFilters.click();
                     }
                 }
             });

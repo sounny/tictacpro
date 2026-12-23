@@ -30,7 +30,7 @@ describe('Index catalog F keyboard shortcut for favorites only', function() {
     }
 
     it('the static hint advertises the F shortcut alongside /, Enter and L', function() {
-        assert.ok(html.includes('<p class="search-hint">Press <kbd>/</kbd> to search, <kbd>Enter</kbd> to play the first match, <kbd>L</kbd> to switch between list and grid view, <kbd>F</kbd> to show favorites only, <kbd>R</kbd> to play a random game.</p>'));
+        assert.ok(html.includes('<p class="search-hint">Press <kbd>/</kbd> to search, <kbd>Enter</kbd> to play the first match, <kbd>L</kbd> to switch between list and grid view, <kbd>F</kbd> to show favorites only, <kbd>R</kbd> to play a random game, <kbd>C</kbd> to clear filters.</p>'));
     });
 
     it('pressing f with a saved game shows favorites only, pressing f again shows everything', function() {
