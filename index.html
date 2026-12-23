@@ -83,7 +83,7 @@
             <label for="gameSearch">Find a game</label>
             <input id="gameSearch" type="search" placeholder="Try gravity, 3D, or hidden marks" autocomplete="off">
             <p class="search-status" id="searchStatus" role="status" aria-live="polite"></p>
-            <p class="search-hint">Press <kbd>/</kbd> to search, <kbd>Enter</kbd> to play the first match, <kbd>L</kbd> to switch between list and grid view, <kbd>F</kbd> to show favorites only, <kbd>R</kbd> to play a random game, <kbd>C</kbd> to clear filters, <kbd>P</kbd> to play the first match, <kbd>S</kbd> to jump to the sort menu.</p>
+            <p class="search-hint">Press <kbd>/</kbd> to search, <kbd>Enter</kbd> to play the first match, <kbd>L</kbd> to switch between list and grid view, <kbd>F</kbd> to show favorites only, <kbd>R</kbd> to play a random game, <kbd>C</kbd> to clear filters, <kbd>P</kbd> to play the first match, <kbd>S</kbd> to jump to the sort menu, <kbd>G</kbd> to jump to the category menu.</p>
             <div class="catalog-actions">
                 <label for="gameCategory">Category</label>
                 <select id="gameCategory">
@@ -1163,6 +1163,15 @@
                     // own keys; its change handler does the rest.
                     event.preventDefault();
                     sortSelect.focus();
+                } else if ((event.key === 'g' || event.key === 'G') && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                    // G jumps to the category menu, exactly like S
+                    // jumps to the sort menu, so the category filter
+                    // can be changed from the keyboard alone. The
+                    // visitor then picks a category with the
+                    // select's own keys; its change handler does
+                    // the rest.
+                    event.preventDefault();
+                    categorySelect.focus();
                 }
             });
             // Random pick respects the shown cards, so "3D" plus
