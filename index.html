@@ -83,7 +83,7 @@
             <label for="gameSearch">Find a game</label>
             <input id="gameSearch" type="search" placeholder="Try gravity, 3D, or hidden marks" autocomplete="off">
             <p class="search-status" id="searchStatus" role="status" aria-live="polite"></p>
-            <p class="search-hint">Press <kbd>/</kbd> to search, <kbd>Enter</kbd> to play the first match, <kbd>L</kbd> to switch between list and grid view, <kbd>F</kbd> to show favorites only, <kbd>R</kbd> to play a random game, <kbd>C</kbd> to clear filters.</p>
+            <p class="search-hint">Press <kbd>/</kbd> to search, <kbd>Enter</kbd> to play the first match, <kbd>L</kbd> to switch between list and grid view, <kbd>F</kbd> to show favorites only, <kbd>R</kbd> to play a random game, <kbd>C</kbd> to clear filters, <kbd>P</kbd> to play the first match.</p>
             <div class="catalog-actions">
                 <label for="gameCategory">Category</label>
                 <select id="gameCategory">
@@ -1142,6 +1142,18 @@
                     if (!clearFilters.hidden) {
                         event.preventDefault();
                         clearFilters.click();
+                    }
+                } else if ((event.key === 'p' || event.key === 'P') && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                    // P plays the first game currently shown, exactly
+                    // like the Play first match button (same click
+                    // handler, so search, category, sort and the
+                    // favorites-only view are all respected, in the
+                    // order currently on screen). The button disables
+                    // when nothing matches, so P does nothing then.
+                    // Enter in the search box plays the same game.
+                    if (!playFirst.disabled) {
+                        event.preventDefault();
+                        playFirst.click();
                     }
                 }
             });
