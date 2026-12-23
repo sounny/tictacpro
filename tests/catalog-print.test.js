@@ -45,4 +45,29 @@ describe('Index catalog print stylesheet in style.css', function() {
         assert.ok(/\.hero h1\s*\{[^}]*-webkit-text-fill-color:\s*#0f172a/.test(block),
             'hero h1 uses transparent gradient text on screen; print must fill it dark');
     });
+
+    it('print darkens the category badge on every card', function() {
+        // On screen the badge is sky-400 (#38bdf8) — near-invisible on the
+        // white printed card — and the badge element is built in script
+        // with the card-category class, so its own colour wins over the
+        // card's inherited dark text unless print overrides it.
+        assert.ok(html.includes('card-category'), 'card-category badge not found in index.html');
+        assert.ok(/\.card-category\s*\{[^}]*color:\s*#38bdf8/.test(css),
+            'on-screen badge colour changed; re-check the print contrast fix');
+        const block = printBlock();
+        assert.ok(/\.card-category\s*\{[^}]*color:\s*#0369a1/.test(block),
+            '.card-category must print in a readable dark sky-700');
+        assert.ok(/\.card-category\s*\{[^}]*border-color:\s*#334155/.test(block),
+            '.card-category border must print dark enough to outline the badge');
+    });
+
+    it('print darkens the card preview icon', function() {
+        // The preview icon inherits the neon-cyan primary accent (#00f2ff)
+        // via currentColor — effectively invisible on white paper — so
+        // print must give .game-preview a dark colour, not just a light
+        // background and border.
+        const block = printBlock();
+        assert.ok(/\.game-preview\s*\{[^}]*color:\s*#334155/.test(block),
+            '.game-preview must print its icon in a readable dark grey');
+    });
 });

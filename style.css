@@ -542,7 +542,8 @@ footer p a:focus-visible {
     .game-card { background: #ffffff; color: #0f172a; border: 1px solid #94a3b8; break-inside: avoid; animation: none; }
     .game-card h2 { color: #0f172a; }
     .game-card p { color: #334155; }
-    .game-preview { background: #ffffff; border-color: #94a3b8; }
+    .game-preview { background: #ffffff; border-color: #94a3b8; color: #334155; }
+    .card-category { color: #0369a1; border-color: #334155; }
 }
 
 /* Forced colours (Windows High Contrast): let the system palette win, keep focus visible */
