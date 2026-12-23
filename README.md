@@ -12,7 +12,7 @@ Every cell-based game can be played from the keyboard: Tab to the board, move ar
 
 ## Game Variations
 
-Here are the 53 Tic Tac Toe variations currently available, in the same order as the live catalog (`index.html`):
+Here are the 54 Tic Tac Toe variations currently available, in the same order as the live catalog (`index.html`):
 
 *   **Tic Tac Classic (`tic-tac-classic.html`)**
     *   The timeless game of X's and O's. Simple, strategic, and fun for all ages.
