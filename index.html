@@ -83,7 +83,7 @@
             <label for="gameSearch">Find a game</label>
             <input id="gameSearch" type="search" placeholder="Try gravity, 3D, or hidden marks" autocomplete="off">
             <p class="search-status" id="searchStatus" role="status" aria-live="polite"></p>
-            <p class="search-hint">Press <kbd>/</kbd> to search, <kbd>Enter</kbd> to play the first match, <kbd>L</kbd> to switch between list and grid view, <kbd>F</kbd> to show favorites only, <kbd>R</kbd> to play a random game, <kbd>C</kbd> to clear filters, <kbd>P</kbd> to play the first match, <kbd>S</kbd> to jump to the sort menu, <kbd>G</kbd> to jump to the category menu, <kbd>T</kbd> to jump to the first game shown, <kbd>B</kbd> to jump to the last game shown, <kbd>V</kbd> to jump to the view toggle.</p>
+            <p class="search-hint">Press <kbd>/</kbd> to search, <kbd>Enter</kbd> to play the first match, <kbd>L</kbd> to switch between list and grid view, <kbd>F</kbd> to show favorites only, <kbd>R</kbd> to play a random game, <kbd>C</kbd> to clear filters, <kbd>P</kbd> to play the first match, <kbd>S</kbd> to jump to the sort menu, <kbd>G</kbd> to jump to the category menu, <kbd>T</kbd> to jump to the first game shown, <kbd>B</kbd> to jump to the last game shown, <kbd>V</kbd> to jump to the view toggle, <kbd>O</kbd> to jump to the favorites toggle.</p>
             <div class="catalog-actions">
                 <label for="gameCategory">Category</label>
                 <select id="gameCategory">
@@ -1204,6 +1204,18 @@
                     // toggles it directly.
                     event.preventDefault();
                     viewToggle.focus();
+                } else if ((event.key === 'o' || event.key === 'O') && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                    // O jumps to the favorites toggle, exactly like
+                    // V jumps to the view toggle, so the favorites
+                    // filter can be reached from the keyboard alone.
+                    // It only focuses the button without toggling
+                    // it; Enter or Space on it toggles the view,
+                    // and F toggles it directly. The button disables
+                    // at zero saved games, so O does nothing then.
+                    if (!favoritesOnly.disabled) {
+                        event.preventDefault();
+                        favoritesOnly.focus();
+                    }
                 }
             });
             // Random pick respects the shown cards, so "3D" plus
