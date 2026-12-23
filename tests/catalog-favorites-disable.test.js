@@ -61,7 +61,7 @@ describe('Index catalog favorites-only disabled at zero', function() {
         assert.strictEqual(shownCount(), 1);
         favoritesOnly().click();
         assert.strictEqual(favoritesOnly().getAttribute('aria-pressed'), 'false');
-        assert.strictEqual(shownCount(), 53);
+        assert.strictEqual(shownCount(), 54);
         assert.strictEqual(favoritesOnly().disabled, false, 'a saved game keeps it enabled after toggling off');
     });
 
@@ -85,7 +85,7 @@ describe('Index catalog favorites-only disabled at zero', function() {
         favoritesOnly().click();
         assert.strictEqual(favoritesOnly().getAttribute('aria-pressed'), 'false');
         assert.strictEqual(favoritesOnly().disabled, true);
-        assert.strictEqual(shownCount(), 53);
+        assert.strictEqual(shownCount(), 54);
     });
 
     it('Clear filters turns the active view off and re-disables the button at zero, without unsaving later saves', function() {
@@ -96,7 +96,7 @@ describe('Index catalog favorites-only disabled at zero', function() {
         document.getElementById('clearFilters').click();
         assert.strictEqual(favoritesOnly().getAttribute('aria-pressed'), 'false');
         assert.strictEqual(favoritesOnly().disabled, true);
-        assert.strictEqual(shownCount(), 53);
+        assert.strictEqual(shownCount(), 54);
         favoriteButton('tic-tac-gravity.html').click();
         assert.strictEqual(favoritesOnly().disabled, false);
     });

@@ -40,11 +40,11 @@ describe('Index catalog F keyboard shortcut for favorites only', function() {
         press('f');
         assert.strictEqual(toggle().getAttribute('aria-pressed'), 'true');
         assert.strictEqual(shownCount(), 2);
-        assert.strictEqual(status(), 'Showing 2 of 53 games, favorites only.');
+        assert.strictEqual(status(), 'Showing 2 of 54 games, favorites only.');
         press('f');
         assert.strictEqual(toggle().getAttribute('aria-pressed'), 'false');
-        assert.strictEqual(shownCount(), 53);
-        assert.strictEqual(status(), 'Showing all 53 games.');
+        assert.strictEqual(shownCount(), 54);
+        assert.strictEqual(status(), 'Showing all 54 games.');
     });
 
     it('capital F (Shift held) toggles too', function() {
@@ -60,8 +60,8 @@ describe('Index catalog F keyboard shortcut for favorites only', function() {
         assert.strictEqual(toggle().disabled, true);
         press('f');
         assert.strictEqual(toggle().getAttribute('aria-pressed'), 'false');
-        assert.strictEqual(shownCount(), 53);
-        assert.strictEqual(status(), 'Showing all 53 games.');
+        assert.strictEqual(shownCount(), 54);
+        assert.strictEqual(status(), 'Showing all 54 games.');
     });
 
     it('f typed into the search box or a select does not toggle', function() {
@@ -82,7 +82,7 @@ describe('Index catalog F keyboard shortcut for favorites only', function() {
         press('f', { metaKey: true });
         press('f', { altKey: true });
         assert.strictEqual(toggle().getAttribute('aria-pressed'), 'false');
-        assert.strictEqual(shownCount(), 53);
+        assert.strictEqual(shownCount(), 54);
     });
 
     it('Clear filters turns a keyboard-set favorites view off but keeps the saved games', function() {
@@ -92,7 +92,7 @@ describe('Index catalog F keyboard shortcut for favorites only', function() {
         assert.strictEqual(shownCount(), 1);
         document.getElementById('clearFilters').click();
         assert.strictEqual(toggle().getAttribute('aria-pressed'), 'false');
-        assert.strictEqual(shownCount(), 53);
+        assert.strictEqual(shownCount(), 54);
         assert.strictEqual(toggle().textContent, 'Favorites only (1)');
         press('f');
         assert.strictEqual(shownCount(), 1, 'the saved game is still there to show again');
@@ -107,6 +107,6 @@ describe('Index catalog F keyboard shortcut for favorites only', function() {
         assert.strictEqual(toggle().disabled, false, 'stays enabled while the view is active');
         press('f');
         assert.strictEqual(toggle().getAttribute('aria-pressed'), 'false');
-        assert.strictEqual(shownCount(), 53);
+        assert.strictEqual(shownCount(), 54);
     });
 });

@@ -53,7 +53,7 @@ describe('Index catalog T keyboard shortcut for the first game shown', function(
     it('t does not hide or show any game by itself', function() {
         load();
         press('t');
-        assert.strictEqual(document.querySelectorAll('.game-card:not([hidden])').length, 53);
+        assert.strictEqual(document.querySelectorAll('.game-card:not([hidden])').length, 54);
     });
 
     it('t typed into the search box does not move focus', function() {

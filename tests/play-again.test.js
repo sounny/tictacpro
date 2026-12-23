@@ -194,7 +194,7 @@ describe('Play again button in the end-game modal', function() {
         assert.strictEqual(cells(window)[4].textContent, 'X', 'playable again');
     });
 
-    it('is present on exactly the 53 modal games, hidden, and nowhere else', function() {
+    it('is present on exactly the 54 modal games, hidden, and nowhere else', function() {
         const pages = fs.readdirSync(root).filter(name => name.endsWith('.html'));
         let withButton = 0;
         for (const file of pages) {
@@ -213,6 +213,6 @@ describe('Play again button in the end-game modal', function() {
             assert.ok(html.includes("document.getElementById('resetButton').click()") || html.includes("document.getElementById('reset').click()") || html.includes("document.getElementById('resetBtn').click()"),
                 `${file}: reuses the game's own Reset (Hex names its button #reset, 3D Pro #resetBtn)`);
         }
-        assert.strictEqual(withButton, 53);
+        assert.strictEqual(withButton, 54);
     });
 });

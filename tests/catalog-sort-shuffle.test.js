@@ -57,7 +57,7 @@ describe('Index catalog sort by shuffle', function() {
         window.Math.random = function() { return 0; };
         sortBy('shuffle');
         assert.strictEqual(document.getElementById('playFirst').textContent, 'Play first match: ' + featured[1]);
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 53 games.');
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 54 games.');
     });
 
     it('picking Shuffle again reshuffles from the featured order', function() {
@@ -90,7 +90,7 @@ describe('Index catalog sort by shuffle', function() {
         assert.strictEqual(window.location.search, '?sort=shuffle');
         loadAt('https://sounny.github.io/tictacpro/?sort=shuffle');
         assert.strictEqual(document.getElementById('gameSort').value, 'shuffle');
-        assert.strictEqual(cards().length, 53);
+        assert.strictEqual(cards().length, 54);
     });
 
     it('counts as an active filter and Clear filters restores featured order', function() {

@@ -57,7 +57,7 @@ describe('Index catalog sort by category', function() {
         assert.strictEqual(seen.filter(c => c === 'bigger').length, 12);
         assert.strictEqual(seen.filter(c => c === 'moving').length, 12);
         assert.strictEqual(seen.filter(c => c === 'hidden').length, 5);
-        assert.strictEqual(seen.filter(c => c === 'powers').length, 9);
+        assert.strictEqual(seen.filter(c => c === 'powers').length, 10);
     });
 
     it('keeps the featured order inside each category group', function() {
@@ -80,7 +80,7 @@ describe('Index catalog sort by category', function() {
         loadAt();
         sortBy('category');
         assert.strictEqual(document.getElementById('playFirst').textContent, 'Play first match: Tic Tac Classic');
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 53 games.');
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 54 games.');
         // The first bigger-board game is the first card after the rules block.
         assert.strictEqual(names()[15], 'Tic Tac Four');
     });

@@ -29,13 +29,13 @@ describe('Index catalog search by category', function() {
             .map(card => card.querySelector('h2').textContent);
     }
 
-    const POWERS = ['Tic Tac Decay', 'Tic Tac Swap', 'Tic Tac Bomb', 'Tic Tac Eclipse', 'Tic Tac Freeze', 'Tic Tac Time', 'Tic Tac Ban', 'Tic Tac Pass', 'Tic Tac Steal'];
+    const POWERS = ['Tic Tac Decay', 'Tic Tac Swap', 'Tic Tac Bomb', 'Tic Tac Eclipse', 'Tic Tac Freeze', 'Tic Tac Time', 'Tic Tac Ban', 'Tic Tac Pass', 'Tic Tac Steal', 'Tic Tac Loot'];
     const HIDDEN = ['Tic Tac Quantum', 'Tic Tac Fog', 'Tic Tac Blind', 'Tic Tac Stealth', 'Tic Tac Poison'];
 
     it('searching the short category key shows every game in that category', function() {
         search('powers');
         assert.deepStrictEqual(shownNames(), POWERS);
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 9 of 53 games.');
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 10 of 54 games.');
     });
 
     it('searching the full category label shows that category', function() {
@@ -101,11 +101,11 @@ describe('Index catalog search by category', function() {
 
     it('clearing a category search restores the full catalog', function() {
         search('powers');
-        assert.strictEqual(shownNames().length, 9);
+        assert.strictEqual(shownNames().length, 10);
         assert.strictEqual(document.getElementById('clearFilters').hidden, false);
         document.getElementById('clearFilters').click();
         assert.strictEqual(input.value, '');
-        assert.strictEqual(shownNames().length, 53);
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 53 games.');
+        assert.strictEqual(shownNames().length, 54);
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 54 games.');
     });
 });

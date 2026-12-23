@@ -79,6 +79,6 @@ describe('Index catalog favorites count', function() {
         assert.strictEqual(favoritesOnlyText(), 'Favorites only (1)');
         const shown = cards().filter(card => !card.hidden).map(card => card.querySelector('h2').textContent);
         assert.deepStrictEqual(shown, ['Tic Tac Gravity']);
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 1 of 53 games, favorites only.');
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 1 of 54 games, favorites only.');
     });
 });

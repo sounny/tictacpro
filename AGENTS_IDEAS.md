@@ -10,7 +10,6 @@ Agents: Maintain this list. When you complete a variant, move it to the "Existin
 
 ### Brainstorming Zone
 *   *Tic Tac Chess*: Pieces move like knights or rooks?
-*   *Tic Tac Loot*: Collecting items in cells gives powers?
 *   *Tic Tac Royale*: 100 players? (Maybe too ambitious for now).
 
 ### Existing Variants (Reference)
@@ -67,3 +66,4 @@ Agents: Maintain this list. When you complete a variant, move it to the "Existin
 *   Tic Tac Steal
 *   Tic Tac Core
 *   Tic Tac Capture
+*   Tic Tac Loot

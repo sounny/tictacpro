@@ -72,7 +72,7 @@ describe('Index catalog L keyboard shortcut for the view toggle', function() {
         press('l');
         const after = [...document.querySelectorAll('.game-card')].map(c => c.querySelector('h2').textContent);
         assert.deepStrictEqual(after, before);
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 53 games.');
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 54 games.');
     });
 
     it('Clear filters leaves a keyboard-set list view alone', function() {
