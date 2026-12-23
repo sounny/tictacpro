@@ -83,7 +83,7 @@
             <label for="gameSearch">Find a game</label>
             <input id="gameSearch" type="search" placeholder="Try gravity, 3D, or hidden marks" autocomplete="off">
             <p class="search-status" id="searchStatus" role="status" aria-live="polite"></p>
-            <p class="search-hint">Press <kbd>/</kbd> to search, <kbd>Enter</kbd> to play the first match, <kbd>L</kbd> to switch between list and grid view, <kbd>F</kbd> to show favorites only, <kbd>R</kbd> to play a random game, <kbd>C</kbd> to clear filters, <kbd>P</kbd> to play the first match.</p>
+            <p class="search-hint">Press <kbd>/</kbd> to search, <kbd>Enter</kbd> to play the first match, <kbd>L</kbd> to switch between list and grid view, <kbd>F</kbd> to show favorites only, <kbd>R</kbd> to play a random game, <kbd>C</kbd> to clear filters, <kbd>P</kbd> to play the first match, <kbd>S</kbd> to jump to the sort menu.</p>
             <div class="catalog-actions">
                 <label for="gameCategory">Category</label>
                 <select id="gameCategory">
@@ -1155,6 +1155,14 @@
                         event.preventDefault();
                         playFirst.click();
                     }
+                } else if ((event.key === 's' || event.key === 'S') && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                    // S jumps to the sort menu, exactly like /
+                    // jumps to the search box, so the sort order
+                    // can be changed from the keyboard alone. The
+                    // visitor then picks an order with the select's
+                    // own keys; its change handler does the rest.
+                    event.preventDefault();
+                    sortSelect.focus();
                 }
             });
             // Random pick respects the shown cards, so "3D" plus
