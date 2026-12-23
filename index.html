@@ -83,7 +83,7 @@
             <label for="gameSearch">Find a game</label>
             <input id="gameSearch" type="search" placeholder="Try gravity, 3D, or hidden marks" autocomplete="off">
             <p class="search-status" id="searchStatus" role="status" aria-live="polite"></p>
-            <p class="search-hint">Press <kbd>/</kbd> to search, <kbd>Enter</kbd> to play the first match, <kbd>L</kbd> to switch between list and grid view, <kbd>F</kbd> to show favorites only, <kbd>R</kbd> to play a random game, <kbd>C</kbd> to clear filters, <kbd>P</kbd> to play the first match, <kbd>S</kbd> to jump to the sort menu, <kbd>G</kbd> to jump to the category menu, <kbd>T</kbd> to jump to the first game shown, <kbd>B</kbd> to jump to the last game shown, <kbd>V</kbd> to jump to the view toggle, <kbd>O</kbd> to jump to the favorites toggle, <kbd>U</kbd> to jump to the random game button, <kbd>I</kbd> to jump to the play first button, <kbd>E</kbd> to jump to the clear filters button.</p>
+            <p class="search-hint">Press <kbd>/</kbd> to search, <kbd>Enter</kbd> to play the first match, <kbd>L</kbd> to switch between list and grid view, <kbd>F</kbd> to show favorites only, <kbd>R</kbd> to play a random game, <kbd>C</kbd> to clear filters, <kbd>P</kbd> to play the first match, <kbd>S</kbd> to jump to the sort menu, <kbd>G</kbd> to jump to the category menu, <kbd>T</kbd> to jump to the first game shown, <kbd>B</kbd> to jump to the last game shown, <kbd>V</kbd> to jump to the view toggle, <kbd>O</kbd> to jump to the favorites toggle, <kbd>U</kbd> to jump to the random game button, <kbd>I</kbd> to jump to the play first button, <kbd>E</kbd> to jump to the clear filters button, <kbd>J</kbd> to jump to the favorite button of the first shown game.</p>
             <div class="catalog-actions">
                 <label for="gameCategory">Category</label>
                 <select id="gameCategory">
@@ -1254,6 +1254,19 @@
                     if (!clearFilters.hidden) {
                         event.preventDefault();
                         clearFilters.focus();
+                    }
+                } else if ((event.key === 'j' || event.key === 'J') && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                    // J jumps to the first shown game's favorite
+                    // button, exactly like T jumps to its Play link,
+                    // so a game can be saved from the keyboard
+                    // alone. It only focuses the button without
+                    // toggling it; Enter or Space on it saves the
+                    // game. Hidden (filtered-out) cards are skipped,
+                    // and J does nothing when nothing matches.
+                    var firstFavorite = document.querySelector('.game-card:not([hidden]) .favorite-toggle');
+                    if (firstFavorite) {
+                        event.preventDefault();
+                        firstFavorite.focus();
                     }
                 }
             });
