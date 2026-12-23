@@ -83,7 +83,7 @@
             <label for="gameSearch">Find a game</label>
             <input id="gameSearch" type="search" placeholder="Try gravity, 3D, or hidden marks" autocomplete="off">
             <p class="search-status" id="searchStatus" role="status" aria-live="polite"></p>
-            <p class="search-hint">Press <kbd>/</kbd> to search, <kbd>Enter</kbd> to play the first match, <kbd>L</kbd> to switch between list and grid view, <kbd>F</kbd> to show favorites only, <kbd>R</kbd> to play a random game, <kbd>C</kbd> to clear filters, <kbd>P</kbd> to play the first match, <kbd>S</kbd> to jump to the sort menu, <kbd>G</kbd> to jump to the category menu, <kbd>T</kbd> to jump to the first game shown.</p>
+            <p class="search-hint">Press <kbd>/</kbd> to search, <kbd>Enter</kbd> to play the first match, <kbd>L</kbd> to switch between list and grid view, <kbd>F</kbd> to show favorites only, <kbd>R</kbd> to play a random game, <kbd>C</kbd> to clear filters, <kbd>P</kbd> to play the first match, <kbd>S</kbd> to jump to the sort menu, <kbd>G</kbd> to jump to the category menu, <kbd>T</kbd> to jump to the first game shown, <kbd>B</kbd> to jump to the last game shown.</p>
             <div class="catalog-actions">
                 <label for="gameCategory">Category</label>
                 <select id="gameCategory">
@@ -1182,6 +1182,18 @@
                     if (firstLink) {
                         event.preventDefault();
                         firstLink.focus();
+                    }
+                } else if ((event.key === 'b' || event.key === 'B') && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                    // B jumps to the last game currently shown,
+                    // focusing its Play link without following it,
+                    // so the visitor can Tab backwards through the
+                    // cards from the end of the current filtered
+                    // order. Hidden (filtered-out) cards are skipped.
+                    var shownLinks = document.querySelectorAll('.game-card:not([hidden]) .play-button');
+                    var lastLink = shownLinks[shownLinks.length - 1];
+                    if (lastLink) {
+                        event.preventDefault();
+                        lastLink.focus();
                     }
                 }
             });
