@@ -45,4 +45,28 @@ describe('Game page print stylesheet — board cells', function() {
         // 53 of 54 variants render DOM cells; only 3D Pro (WebGL) does not.
         assert.ok(cellPages >= 53, 'expected at least 53 pages with DOM board cells, got ' + cellPages);
     });
+
+    it('print darkens the X and O marks on every game page', function() {
+        // On screen the marks are red-500/blue-500 (Eclipse red-400/blue-400),
+        // chosen against the dark cell background. On the white printed cell
+        // they fall to roughly 3:1 contrast or less, so the printed board's
+        // marks would look washed out. The print block must darken them to
+        // red-700/blue-700 while keeping X and O distinguishable.
+        for (const file of gameFiles) {
+            const block = printBlock(file);
+            assert.ok(/main \.cell\.x\s*\{\s*color:\s*#b91c1c\s*!important/.test(block),
+                file + ': print must force X marks to dark red-700');
+            assert.ok(/main \.cell\.o\s*\{\s*color:\s*#1d4ed8\s*!important/.test(block),
+                file + ': print must force O marks to dark blue-700');
+        }
+    });
+
+    it('the mark classes the print rules target really exist', function() {
+        let markPages = 0;
+        for (const file of gameFiles) {
+            const html = fs.readFileSync(path.join(root, file), 'utf8');
+            if (/\.cell\.x\s*\{/.test(html) || html.includes("'x'") || html.includes('"x"')) markPages += 1;
+        }
+        assert.ok(markPages >= 20, 'expected at least 20 pages styling .cell.x marks, got ' + markPages);
+    });
 });
