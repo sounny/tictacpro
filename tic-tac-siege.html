@@ -290,18 +290,20 @@
         function showModal(msg) {
             document.getElementById('modalPlayAgainButton').style.display = gameActive ? 'none' : '';
             modalMessageElement.textContent = msg;
-            messageModal.style.display = 'flex'; messageModal.removeAttribute('aria-hidden'); modalCloseButton.focus();
+            messageModal.style.display = 'flex'; messageModal.removeAttribute('aria-hidden'); messageModal._returnFocus = document.activeElement; modalCloseButton.focus();
         }
 
         function closeModal() {
             messageModal.style.display = 'none'; messageModal.setAttribute('aria-hidden', 'true');
+            if (messageModal._returnFocus && messageModal._returnFocus.isConnected) messageModal._returnFocus.focus(); messageModal._returnFocus = null;
         }
 
         function closeRules() {
             rulesModal.style.display = 'none'; rulesModal.setAttribute('aria-hidden', 'true');
+            if (rulesModal._returnFocus && rulesModal._returnFocus.isConnected) rulesModal._returnFocus.focus(); rulesModal._returnFocus = null;
         }
 
-        document.getElementById('showRules').onclick = () => { rulesModal.style.display = 'flex'; rulesModal.removeAttribute('aria-hidden'); document.getElementById('closeRules').focus(); };
+        document.getElementById('showRules').onclick = () => { rulesModal.style.display = 'flex'; rulesModal.removeAttribute('aria-hidden'); rulesModal._returnFocus = document.activeElement; document.getElementById('closeRules').focus(); };
         document.getElementById('closeRules').onclick = closeRules;
         modalCloseButton.onclick = closeModal;
         // Play again (shown only at game end) closes the modal and

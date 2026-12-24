@@ -367,14 +367,14 @@
 
         const directions = ['North', 'South', 'East', 'West'];
 
-        function showRules() { rulesModal.style.display = 'flex'; rulesModal.removeAttribute('aria-hidden'); document.getElementById('closeRules').focus(); }
-        function closeRules() { rulesModal.style.display = 'none'; rulesModal.setAttribute('aria-hidden', 'true'); }
+        function showRules() { rulesModal.style.display = 'flex'; rulesModal.removeAttribute('aria-hidden'); rulesModal._returnFocus = document.activeElement; document.getElementById('closeRules').focus(); }
+        function closeRules() { rulesModal.style.display = 'none'; rulesModal.setAttribute('aria-hidden', 'true'); if (rulesModal._returnFocus && rulesModal._returnFocus.isConnected) rulesModal._returnFocus.focus(); rulesModal._returnFocus = null; }
         function showModal(message) {
             document.getElementById('modalPlayAgainButton').style.display = gameActive ? 'none' : '';
             modalMessageElement.textContent = message;
-            messageModal.style.display = 'flex'; messageModal.removeAttribute('aria-hidden'); document.getElementById('modalCloseButton').focus();
+            messageModal.style.display = 'flex'; messageModal.removeAttribute('aria-hidden'); messageModal._returnFocus = document.activeElement; document.getElementById('modalCloseButton').focus();
         }
-        function closeModal() { messageModal.style.display = 'none'; messageModal.setAttribute('aria-hidden', 'true'); }
+        function closeModal() { messageModal.style.display = 'none'; messageModal.setAttribute('aria-hidden', 'true'); if (messageModal._returnFocus && messageModal._returnFocus.isConnected) messageModal._returnFocus.focus(); messageModal._returnFocus = null; }
         document.addEventListener('keydown', (event) => { if (event.key === 'Escape') { closeModal(); closeRules(); } });
 
         document.getElementById('showRules').onclick = showRules;

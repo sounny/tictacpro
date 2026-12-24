@@ -581,7 +581,7 @@
             document.getElementById('modalPlayAgainButton').style.display = gameActive ? 'none' : '';
             modalMessageText.textContent = message;
             messageModal.classList.remove('hidden');
-            messageModal.removeAttribute('aria-hidden'); modalCloseButton.focus();
+            messageModal.removeAttribute('aria-hidden'); messageModal._returnFocus = document.activeElement; modalCloseButton.focus();
             messageModal.classList.add('flex'); // Use flex to center
             // Trigger reflow for transition
             void modalDialog.offsetWidth;
@@ -600,6 +600,7 @@
                 messageModal.classList.add('hidden');
                 messageModal.setAttribute('aria-hidden', 'true');
                 messageModal.classList.remove('flex');
+                if (messageModal._returnFocus && messageModal._returnFocus.isConnected) messageModal._returnFocus.focus(); messageModal._returnFocus = null;
             }, 300); // Match transition duration
         }
 

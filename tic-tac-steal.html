@@ -206,8 +206,8 @@
         function isAllowed(index) { return board[index]===''; }
         function allowedCells() { return board.map((v,i)=> v==='' ? i : null).filter(v=>v!==null); }
 
-        function showModal(message) { document.getElementById('modalPlayAgainButton').style.display = gameActive ? 'none' : ''; modalMessageElement.textContent = message; messageModal.style.display = 'flex'; messageModal.removeAttribute('aria-hidden'); modalCloseButton.focus(); }
-        function closeModal() { messageModal.style.display = 'none'; messageModal.setAttribute('aria-hidden', 'true'); }
+        function showModal(message) { document.getElementById('modalPlayAgainButton').style.display = gameActive ? 'none' : ''; modalMessageElement.textContent = message; messageModal.style.display = 'flex'; messageModal.removeAttribute('aria-hidden'); messageModal._returnFocus = document.activeElement; modalCloseButton.focus(); }
+        function closeModal() { messageModal.style.display = 'none'; messageModal.setAttribute('aria-hidden', 'true'); if (messageModal._returnFocus && messageModal._returnFocus.isConnected) messageModal._returnFocus.focus(); messageModal._returnFocus = null; }
         modalCloseButton.addEventListener('click', closeModal);
         // Play again (shown only at game end) closes the modal and
         // reuses this game's own Reset, then focuses the first cell.

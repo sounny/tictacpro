@@ -182,7 +182,7 @@ const modalCloseButton = document.getElementById('modalCloseButton');
 function showModal(message) {
     document.getElementById('modalPlayAgainButton').style.display = gameActive ? 'none' : '';
     modalMessageElement.textContent = message;
-    messageModal.style.display = 'flex'; messageModal.removeAttribute('aria-hidden'); modalCloseButton.focus();
+    messageModal.style.display = 'flex'; messageModal.removeAttribute('aria-hidden'); messageModal._returnFocus = document.activeElement; modalCloseButton.focus();
 }
 function closeModal() {
     messageModal.style.display = 'none'; messageModal.setAttribute('aria-hidden', 'true');
@@ -258,6 +258,7 @@ function createBoard() {
         cube.position.set((col-1)*spacing, (1-row)*spacing, (1-layer)*spacing);
         scene.add(cube);
         cubes.push(cube);
+    if (messageModal._returnFocus && messageModal._returnFocus.isConnected) messageModal._returnFocus.focus(); messageModal._returnFocus = null;
     }
 }
 

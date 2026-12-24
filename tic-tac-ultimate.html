@@ -346,10 +346,11 @@
         function showModal(message) {
             document.getElementById('modalPlayAgainButton').style.display = gameActive ? 'none' : '';
             modalMessageElement.textContent = message;
-            messageModal.style.display = 'flex'; messageModal.removeAttribute('aria-hidden'); modalCloseButton.focus();
+            messageModal.style.display = 'flex'; messageModal.removeAttribute('aria-hidden'); messageModal._returnFocus = document.activeElement; modalCloseButton.focus();
         }
         function closeModal() {
             messageModal.style.display = 'none'; messageModal.setAttribute('aria-hidden', 'true');
+            if (messageModal._returnFocus && messageModal._returnFocus.isConnected) messageModal._returnFocus.focus(); messageModal._returnFocus = null;
         }
         modalCloseButton.addEventListener('click', closeModal);
         // Play again (shown only at game end) closes the modal and
