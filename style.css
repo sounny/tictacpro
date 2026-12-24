@@ -550,6 +550,7 @@ footer p a:focus-visible {
 @media (forced-colors: active) {
     .game-card, .play-button, a { forced-color-adjust: auto; }
     .play-button:focus-visible, footer p a:focus-visible, .catalog-tools input:focus-visible, .catalog-tools select:focus-visible, .random-game:focus-visible, .play-first:focus-visible, .clear-filters:focus-visible, .favorites-only:focus-visible, .view-toggle:focus-visible, .favorite-toggle:focus-visible, .no-results button:focus-visible, .skip-link:focus { outline: 3px solid Highlight !important; outline-offset: 2px; }
+    .hero h1 { background: none !important; -webkit-text-fill-color: CanvasText; color: CanvasText !important; filter: none !important; }
 }
 
 /* Reduced motion (accessibility) */
