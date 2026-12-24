@@ -2910,6 +2910,32 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         });
     });
 
+    it('the five flat-layout games show a visible rules paragraph under the heading', function() {
+        // Hex, Quantum, Trio, Ultimate and Twin are the flat-layout
+        // pages: unlike the card-layout games they carried no visible
+        // rules text at all — their rules lived only in the meta
+        // description and the index card, so a visitor who landed
+        // directly on the game never saw how to play. Each now has
+        // the same instruction paragraph the card games use, placed
+        // between the heading and the mode selection.
+        const expected = {
+            'hex-tac-toe.html': 'board of hexagons',
+            'tic-tac-quantum.html': 'quantum moves in two squares',
+            'tic-tac-trio.html': 'Three players duel on a 5x5 board',
+            'tic-tac-ultimate.html': 'Win small boards to claim spots on the big board',
+            'twin-tac-toe.html': 'two separate lines of three',
+        };
+        for (const [file, phrase] of Object.entries(expected)) {
+            const html = read(file);
+            const para = html.match(/<p class="text-slate-300 text-sm sm:text-base my-4 text-center max-w-xs sm:max-w-sm mx-auto leading-relaxed">([^<]+)<\/p>/);
+            assert.ok(para, `${file}: visible rules paragraph required`);
+            assert.ok(para[1].includes(phrase), `${file}: rules paragraph must mention "${phrase}"`);
+            assert.ok(html.indexOf(para[0]) > html.indexOf('</header>') &&
+                html.indexOf(para[0]) < html.indexOf('id="modeSelection"'),
+                `${file}: rules paragraph must sit between the heading and the mode selection`);
+        }
+    });
+
     it('every page skip-link target is its main landmark or inside it, and is focusable', function() {
         // The skip link is the first thing a keyboard visitor
         // uses: it must land on the main content, not on a
