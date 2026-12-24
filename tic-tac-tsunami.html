@@ -266,7 +266,7 @@
             Tic Tac Tsunami
         </h1></header>
 
-        <div id="waveWarning">
+        <div id="waveWarning" aria-live="polite" aria-hidden="true">
             <span>Incoming Tsunami!</span>
             <span id="warningArrow" class="arrow">→</span>
         </div>
@@ -389,6 +389,7 @@
             gameActive = true;
             moveCount = 0;
             waveWarning.classList.remove('warning-active');
+            waveWarning.setAttribute('aria-hidden', 'true');
             pickNextWaveDirection();
             renderBoard();
             updateStatus();
@@ -444,6 +445,7 @@
             } else {
                 if (moveCount % 3 === 2) {
                     waveWarning.classList.add('warning-active');
+                    waveWarning.removeAttribute('aria-hidden');
                 }
                 switchPlayer();
             }
@@ -465,6 +467,7 @@
             gameActive = false;
             statusElement.textContent = "TSUNAMI HIT!";
             waveWarning.classList.remove('warning-active');
+            waveWarning.setAttribute('aria-hidden', 'true');
 
             // Animation
             tsunamiOverlay.className = `tsunami-wave wave-${nextWaveDirection.toLowerCase()}`;
