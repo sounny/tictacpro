@@ -682,5 +682,26 @@
             link.click();
         });
     </script>
+    <script>
+        // Tab is trapped inside an open dialog (aria-modal), so a
+        // keyboard player cannot Tab out into the board behind it.
+        // Focus cycles between the dialog's visible buttons: OK on
+        // its own for mid-game notices, OK and Play again at game
+        // end, and the single Close button on the rules dialogs.
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Tab') return;
+            const dialog = document.querySelector('[role="dialog"]:not([aria-hidden="true"])');
+            if (!dialog) return;
+            const focusable = [...dialog.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter(el => !el.disabled && el.style.display !== 'none');
+            if (!focusable.length) { event.preventDefault(); return; }
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (event.shiftKey) {
+                if (document.activeElement === first || !dialog.contains(document.activeElement)) { event.preventDefault(); last.focus(); }
+            } else if (document.activeElement === last || !dialog.contains(document.activeElement)) {
+                event.preventDefault(); first.focus();
+            }
+        });
+    </script>
 </body>
 </html>
