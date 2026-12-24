@@ -80,8 +80,18 @@ describe('Index catalog favorites', function() {
         assert.ok(button.getAttribute('aria-label').includes('Save Tic Tac Gravity'));
     });
 
-    it('favorites use no storage: the feature is in-memory only, like every page on the site', function() {
-        assert.ok(!/\blocalStorage\b/.test(html), 'index.html must not use localStorage');
+    it('favorites use no storage themselves: the page localStorage belongs to the upvotes only', function() {
+        // Favorites stay in-memory, as they always have. Since
+        // 2026-12-24 the catalog's upvotes are the page's one
+        // storage exception (see catalog-upvotes.test.js), so the
+        // old blanket ban becomes a scoping rule: every
+        // localStorage line in index.html must be an upvote line,
+        // which leaves none for the favorites.
+        const storageLines = html.split('\n').filter(line => /\blocalStorage\b/.test(line));
+        assert.ok(storageLines.length > 0, 'the upvote localStorage lines should be present');
+        storageLines.forEach(function(line) {
+            assert.ok(/upvote/i.test(line), 'localStorage is for upvotes only, found: ' + line.trim());
+        });
         assert.ok(!/\bsessionStorage\b/.test(html), 'index.html must not use sessionStorage');
         assert.ok(!/document\.cookie\b/.test(html), 'index.html must not use cookies');
     });

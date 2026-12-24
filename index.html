@@ -100,6 +100,7 @@
                     <option value="name-asc">Name A to Z</option>
                     <option value="name-desc">Name Z to A</option>
                     <option value="category">By category</option>
+                    <option value="upvotes">Most upvoted</option>
                     <option value="shuffle">Shuffle</option>
                 </select>
                 <button type="button" id="randomGame" class="random-game" aria-keyshortcuts="r u">Play a random game</button>
@@ -874,14 +875,14 @@
             });
 
             // Favorites are a list of game page hrefs kept in memory
-            // for this visit only. The site deliberately uses no Web
-            // Storage or cookies anywhere (guarded in
-            // tests/catalog.test.js: every page's state is
-            // in-memory), so favorites reset on reload rather than
-            // breaking that rule for one feature. Saving is
-            // progressive enhancement like the rest of the tools:
-            // the buttons are built here, so without JavaScript no
-            // dead controls show.
+            // for this visit only, so they reset on reload. Game
+            // state is in-memory on every page of the site (guarded
+            // in tests/catalog.test.js); the upvotes further down
+            // are the one deliberate storage exception, and
+            // favorites do not join it. Saving is progressive
+            // enhancement like the rest of the tools: the buttons
+            // are built here, so without JavaScript no dead
+            // controls show.
             var favorites = [];
             var favoritesOnlyActive = false;
 
@@ -936,6 +937,65 @@
                     // Un-saving a card while the favorites-only filter
                     // is on removes it from view at once.
                     if (favoritesOnlyActive) applySearch();
+                });
+                entry.card.appendChild(button);
+            });
+
+            // Upvotes are the catalog's one deliberate storage
+            // exception (2026-12-24): a visitor's upvote is a
+            // preference worth keeping between visits, unlike game
+            // state, which stays in-memory on every page. One vote
+            // per game per browser, kept as a map of game page
+            // href -> 1 under a single key; the count a card shows
+            // is the visitor's own vote (1) or none (0), never a
+            // global tally — the site has no backend to hold one.
+            // tests/catalog.test.js guards the exception's scope:
+            // localStorage may appear on this page only on upvote
+            // lines. Storage can be missing or blocked (private
+            // mode, a sandboxed frame), so every access is wrapped
+            // and a failure falls back to the in-memory map: the
+            // vote still counts for this visit. The buttons are
+            // built here, like the Favorite buttons, so without
+            // JavaScript no dead controls show.
+            var UPVOTES_KEY = 'ttp-upvotes-v1';
+            var upvotes = loadUpvotes();
+
+            function loadUpvotes() {
+                try {
+                    var savedUpvotes = JSON.parse(window.localStorage.getItem(UPVOTES_KEY));
+                    return savedUpvotes && typeof savedUpvotes === 'object' ? savedUpvotes : {};
+                } catch (e) { /* storage unavailable: upvotes live in memory for this visit */ return {}; }
+            }
+
+            function saveUpvotes() {
+                try {
+                    window.localStorage.setItem(UPVOTES_KEY, JSON.stringify(upvotes));
+                } catch (e) { /* storage unavailable: the in-memory upvotes map still holds the vote */ }
+            }
+
+            function renderUpvote(entry) {
+                var count = entry.upvoted ? 1 : 0;
+                entry.upvoteButton.setAttribute('aria-pressed', entry.upvoted ? 'true' : 'false');
+                entry.upvoteButton.textContent = '▲ Upvote (' + count + ')';
+                entry.upvoteButton.setAttribute('aria-label', (entry.upvoted ? 'Remove upvote from ' : 'Upvote ') + entry.name);
+            }
+
+            entries.forEach(function (entry) {
+                entry.upvoted = upvotes[entry.href] === 1;
+                var button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'upvote-toggle';
+                entry.upvoteButton = button;
+                renderUpvote(entry);
+                button.addEventListener('click', function () {
+                    entry.upvoted = !entry.upvoted;
+                    if (entry.upvoted) { upvotes[entry.href] = 1; } else { delete upvotes[entry.href]; }
+                    saveUpvotes();
+                    renderUpvote(entry);
+                    // Re-sort at once while Most upvoted is the
+                    // active order, like un-saving under Favorites
+                    // only updates that view at once.
+                    if (sortSelect.value === 'upvotes') applySort();
                 });
                 entry.card.appendChild(button);
             });
@@ -1040,6 +1100,15 @@
                         return categoryOrder.indexOf(a.category) - categoryOrder.indexOf(b.category)
                             || a.featured - b.featured;
                     });
+                } else if (sortSelect.value === 'upvotes') {
+                    // Most upvoted first: an on-device vote is one
+                    // per game, so this floats every game the
+                    // visitor has upvoted to the top, keeping the
+                    // featured order inside each group, like By
+                    // category keeps it inside each category.
+                    ordered.sort(function (a, b) {
+                        return (b.upvoted ? 1 : 0) - (a.upvoted ? 1 : 0) || a.featured - b.featured;
+                    });
                 } else if (sortSelect.value === 'shuffle') {
                     // Fisher-Yates shuffle of the featured order, so
                     // browsing itself becomes a way to rediscover
@@ -1091,7 +1160,7 @@
                 var sort = params.get('sort');
                 // Only a sort the select actually offers; anything
                 // else in a hand-edited link falls back to Featured.
-                if (sort === 'name-asc' || sort === 'name-desc' || sort === 'category' || sort === 'shuffle') {
+                if (sort === 'name-asc' || sort === 'name-desc' || sort === 'category' || sort === 'upvotes' || sort === 'shuffle') {
                     sortSelect.value = sort;
                 }
                 // Only the exact list value turns list view on;

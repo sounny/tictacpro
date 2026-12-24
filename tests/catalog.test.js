@@ -158,7 +158,7 @@ describe('Catalog integrity (index, README, sitemap)', function() {
         // keyboard-nav.test.js the shared board keys, and
         // play-again.test.js the end-game modal button; every
         // other suite is one variant's game logic.
-        const nonVariant = ['catalog.test.js', 'catalog-search.test.js', 'catalog-clear.test.js', 'catalog-clear-count.test.js', 'catalog-favorites.test.js', 'catalog-favorites-count.test.js', 'catalog-favorites-disable.test.js', 'catalog-random-count.test.js', 'catalog-play-first.test.js', 'catalog-sort-category.test.js', 'catalog-sort-shuffle.test.js', 'catalog-search-category.test.js', 'catalog-category-badge.test.js', 'catalog-view.test.js', 'catalog-view-keyboard.test.js', 'catalog-favorites-keyboard.test.js', 'catalog-random-keyboard.test.js', 'catalog-clear-keyboard.test.js', 'catalog-playfirst-keyboard.test.js', 'catalog-sort-keyboard.test.js', 'catalog-category-keyboard.test.js', 'catalog-first-keyboard.test.js', 'catalog-last-keyboard.test.js', 'catalog-viewjump-keyboard.test.js', 'catalog-favoritesjump-keyboard.test.js', 'catalog-randomjump-keyboard.test.js', 'catalog-playfirstjump-keyboard.test.js', 'catalog-clearjump-keyboard.test.js', 'catalog-favoritejump-keyboard.test.js', 'catalog-favoritelastjump-keyboard.test.js', 'catalog-keyshortcuts.test.js', 'catalog-focus.test.js', 'catalog-forcedcolors.test.js', 'catalog-print.test.js', 'game-print.test.js', 'game-print-aux.test.js', 'game-print-cells.test.js', 'game-print-accents.test.js', 'game-print-winning.test.js', 'game-print-states.test.js', 'game-print-boards.test.js', 'game-forcedcolors-winning.test.js', 'game-forcedcolors-states.test.js', 'game-forcedcolors-blocked.test.js', 'game-forcedcolors-heading.test.js', 'catalog-forcedcolors-heading.test.js', 'game-forcedcolors-activeboard.test.js', 'catalog-forcedcolors-pressed.test.js', 'game-forcedcolors-swap.test.js', 'game-decay-winning.test.js', 'game-siege-lastmove.test.js', 'readme-count.test.js', 'keyboard-nav.test.js', 'keyboard-reset.test.js', 'keyboard-mode.test.js', 'keyboard-home.test.js', 'keyboard-prevnext.test.js', 'keyboard-hints.test.js', 'play-again.test.js'];
+        const nonVariant = ['catalog.test.js', 'catalog-search.test.js', 'catalog-clear.test.js', 'catalog-clear-count.test.js', 'catalog-favorites.test.js', 'catalog-favorites-count.test.js', 'catalog-favorites-disable.test.js', 'catalog-random-count.test.js', 'catalog-play-first.test.js', 'catalog-sort-category.test.js', 'catalog-sort-shuffle.test.js', 'catalog-search-category.test.js', 'catalog-category-badge.test.js', 'catalog-view.test.js', 'catalog-view-keyboard.test.js', 'catalog-favorites-keyboard.test.js', 'catalog-random-keyboard.test.js', 'catalog-clear-keyboard.test.js', 'catalog-playfirst-keyboard.test.js', 'catalog-sort-keyboard.test.js', 'catalog-category-keyboard.test.js', 'catalog-first-keyboard.test.js', 'catalog-last-keyboard.test.js', 'catalog-viewjump-keyboard.test.js', 'catalog-favoritesjump-keyboard.test.js', 'catalog-randomjump-keyboard.test.js', 'catalog-playfirstjump-keyboard.test.js', 'catalog-clearjump-keyboard.test.js', 'catalog-favoritejump-keyboard.test.js', 'catalog-favoritelastjump-keyboard.test.js', 'catalog-keyshortcuts.test.js', 'catalog-focus.test.js', 'catalog-forcedcolors.test.js', 'catalog-print.test.js', 'game-print.test.js', 'game-print-aux.test.js', 'game-print-cells.test.js', 'game-print-accents.test.js', 'game-print-winning.test.js', 'game-print-states.test.js', 'game-print-boards.test.js', 'game-forcedcolors-winning.test.js', 'game-forcedcolors-states.test.js', 'game-forcedcolors-blocked.test.js', 'game-forcedcolors-heading.test.js', 'catalog-forcedcolors-heading.test.js', 'game-forcedcolors-activeboard.test.js', 'catalog-forcedcolors-pressed.test.js', 'catalog-upvotes.test.js', 'game-forcedcolors-swap.test.js', 'game-decay-winning.test.js', 'game-siege-lastmove.test.js', 'readme-count.test.js', 'keyboard-nav.test.js', 'keyboard-reset.test.js', 'keyboard-mode.test.js', 'keyboard-home.test.js', 'keyboard-prevnext.test.js', 'keyboard-hints.test.js', 'play-again.test.js'];
         const all = fs.readdirSync(path.join(root, 'tests')).filter(name => name.endsWith('.test.js'));
         for (const name of nonVariant) {
             assert.ok(all.includes(name), `tests/${name} must exist`);
@@ -1613,7 +1613,22 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // devtools and no other page had any.
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);
-            assert.ok(!/\blocalStorage\b/.test(html), `${file}: no localStorage allowed (game state is in-memory only)`);
+            // One deliberate exception (2026-12-24): the catalog's
+            // upvotes on index.html persist one vote per game in
+            // localStorage, so a visitor's picks survive a reload —
+            // a preference, not game state. The exception is scoped
+            // to that feature: on index.html every localStorage
+            // line must be an upvote line, and no other page may
+            // use localStorage at all.
+            if (file === 'index.html') {
+                const storageLines = html.split('\n').filter(line => /\blocalStorage\b/.test(line));
+                assert.ok(storageLines.length > 0, 'index.html: the upvote localStorage lines are missing');
+                for (const line of storageLines) {
+                    assert.ok(/upvote/i.test(line), `index.html: localStorage is for upvotes only, found: ${line.trim()}`);
+                }
+            } else {
+                assert.ok(!/\blocalStorage\b/.test(html), `${file}: no localStorage allowed (game state is in-memory only)`);
+            }
             assert.ok(!/\bsessionStorage\b/.test(html), `${file}: no sessionStorage allowed (game state is in-memory only)`);
             assert.ok(!/document\.cookie\b/.test(html), `${file}: no document.cookie allowed`);
             assert.ok(!/document\.domain\b/.test(html), `${file}: no document.domain allowed`);
