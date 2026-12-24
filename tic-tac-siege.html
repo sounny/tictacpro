@@ -135,6 +135,7 @@
             button:focus-visible, a:focus-visible, .cell:focus { outline: 3px solid Highlight !important; outline-offset: 2px; }
             .bg-yellow-400 { outline: 3px solid Highlight !important; outline-offset: -3px; }
             .cell.wall { outline: 3px solid Highlight !important; outline-offset: -3px; }
+            .cell.last-move { outline: 3px solid Highlight !important; outline-offset: -2px; }
             h1 { background: none !important; -webkit-text-fill-color: CanvasText; color: CanvasText !important; }
         }
     </style>
@@ -281,6 +282,7 @@
         let difficulty = 'medium';
         let wallsLeft = { 'X': 3, 'O': 3 };
         let placingWall = false;
+        let lastMoveIndex = -1;
 
         const WIN_COUNT = 4;
         const GRID_SIZE = 5;
@@ -312,6 +314,7 @@
             gameActive = true;
             wallsLeft = { 'X': 3, 'O': 3 };
             placingWall = false;
+            lastMoveIndex = -1;
             updateStatus();
             renderBoard();
 
@@ -342,6 +345,7 @@
                 if (cell === 'X') div.classList.add('x');
                 if (cell === 'O') div.classList.add('o');
                 if (cell === 'W') div.classList.add('wall');
+                if (i === lastMoveIndex) div.classList.add('last-move');
                 div.textContent = cell === 'W' ? '■' : cell;
                 div.setAttribute('aria-label', `Cell ${i + 1}, currently ${cell === 'W' ? 'a wall' : cell || 'empty'}`);
                 div.setAttribute('role', 'button');
@@ -362,6 +366,7 @@
             } else {
                 board[i] = currentPlayer;
             }
+            lastMoveIndex = i;
 
             afterMove();
         }
@@ -464,6 +469,7 @@
             } else {
                 board[move.index] = 'O';
             }
+            lastMoveIndex = move.index;
             afterMove();
         }
 
