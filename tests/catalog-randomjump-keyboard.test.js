@@ -44,7 +44,7 @@ describe('Index catalog U keyboard shortcut for the random game button', functio
     it('u does not hide or show any game by itself', function() {
         load();
         press('u');
-        assert.strictEqual(document.querySelectorAll('.game-card:not([hidden])').length, 54);
+        assert.strictEqual(document.querySelectorAll('.game-card:not([hidden])').length, 55);
     });
 
     it('u still jumps to the random game button while a filter is active', function() {

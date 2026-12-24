@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-8JGCM2H8Y4"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-8JGCM2H8Y4');
+</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="author" content="Sounny">
+    <meta name="color-scheme" content="dark">
+    <meta name="robots" content="index, follow">
+    <meta name="rating" content="general">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="description" content="Tic Tac Stack — Marks stack up to three high on any cell, even on top of your opponent's mark. Only the top mark of each cell counts, so no line is ever safe: bury a rival line's top, or stack your own mark back to the surface. First to hold three tops in a row wins. Play free in Tic Tac Pro.">
+    <meta name="keywords" content="tic tac toe, Tic Tac Stack, tic tac toe variant, browser game, online game, Tic Tac Pro">
+    <title>Tic Tac Stack</title>
+    <link rel="preconnect" href="https://cdn.tailwindcss.com">
+    <link rel="dns-prefetch" href="https://cdn.tailwindcss.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="dns-prefetch" href="https://fonts.gstatic.com">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; touch-action: manipulation; }
+        .cell {
+            width: 96px; height: 96px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2.5rem; font-weight: bold; cursor: pointer;
+            border: 2px solid #374151;
+            background-color: #1e293b;
+            transition: background-color 0.3s ease;
+        }
+        .cell:hover { background-color: #334155; }
+        .cell.x { color: #ef4444; }
+        .cell.o { color: #3b82f6; }
+        .cell.stack-2 { box-shadow: inset 0 -8px 0 0 #64748b, inset 0 0 0 2px #475569; }
+        .cell.stack-3 { box-shadow: inset 0 -8px 0 0 #64748b, inset 0 -16px 0 0 #475569, inset 0 0 0 2px #334155; }
+        @media (max-width: 600px) {
+            .cell { width: 72px; height: 72px; font-size: 1.75rem; }
+            .status { font-size: 1.125rem; }
+            .mode-button, .reset-button { padding: 0.5rem 1rem; font-size: 0.875rem; }
+        }
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5); align-items: center; justify-content: center; }
+        .modal-content { background-color: #ffffff; margin: auto; padding: 20px; border-radius: 8px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .modal-button { margin-top: 15px; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+
+        /* Reduced motion (accessibility) */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        .skip-link { position: absolute; left: -9999px; top: 0; background: #0ea5e9; color: #ffffff; padding: 0.75rem 1.25rem; z-index: 100; border-radius: 0 0 8px 0; font-weight: 600; }
+        .skip-link:focus { left: 0; outline: 3px solid #38bdf8; outline-offset: 2px; }
+        button:focus-visible, a:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+        ::selection { background: #38bdf8; color: #0f172a; }
+        @media print {
+            body { background: #ffffff !important; }
+            .skip-link, button, footer, .modal { display: none !important; }
+            /* The game card is dark slate with light text and browsers drop
+               backgrounds when printing by default, which would leave the
+               card's light text on white paper. Force a light card with
+               dark text instead, and un-gradient headings whose text is
+               filled transparently through background-clip. */
+            main { background: #ffffff !important; color: #0f172a !important; box-shadow: none !important; border: 1px solid #94a3b8; }
+            main h1 { background: none !important; -webkit-text-fill-color: #0f172a; color: #0f172a !important; }
+            main p, main [role="status"] { color: #334155 !important; }
+            main h2, main h3 { color: #0f172a !important; }
+            main .text-white, main .text-slate-100, main .text-slate-200, main .text-slate-300, main .text-slate-400, main .text-gray-200, main .text-gray-400, main .text-amber-100, main .text-amber-200 { color: #334155 !important; }
+            main .text-amber-400 { color: #b45309 !important; }
+            main .text-sky-400 { color: #0369a1 !important; }
+            main .text-rose-400 { color: #be123c !important; }
+            main .text-red-400 { color: #b91c1c !important; }
+            main .text-blue-400 { color: #1d4ed8 !important; }
+            main .text-cyan-400 { color: #0e7490 !important; }
+            main .text-orange-500 { color: #c2410c !important; }
+            main .cell, main [role="button"] { background: #ffffff !important; background-color: #ffffff !important; border: 1px solid #334155 !important; }
+            main .cell.x { color: #b91c1c !important; }
+            main .cell.o { color: #1d4ed8 !important; }
+            main .bg-yellow-400 { background: #fef08a !important; background-color: #fef08a !important; border: 3px solid #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            main .cell.stack-2, main .cell.stack-3 { box-shadow: inset 0 0 0 3px #334155 !important; }
+        }
+        @media (forced-colors: active) {
+            .cell, button, a { forced-color-adjust: auto; }
+            button:focus-visible, a:focus-visible, .cell:focus { outline: 3px solid Highlight !important; outline-offset: 2px; }
+            .bg-yellow-400 { outline: 3px solid Highlight !important; outline-offset: -3px; }
+            .cell.stack-2, .cell.stack-3 { outline: 3px solid Highlight !important; outline-offset: -6px; }
+            h1 { background: none !important; -webkit-text-fill-color: CanvasText; color: CanvasText !important; }
+        }
+    </style>
+    <meta name="theme-color" content="#0f172a">
+    <meta name="msapplication-TileColor" content="#0f172a">
+    <meta name="msapplication-config" content="browserconfig.xml">
+    <meta name="msapplication-TileImage" content="mstile-150x150.png">
+    <meta name="msapplication-starturl" content="https://sounny.github.io/tictacpro/tic-tac-stack.html">
+    <meta name="application-name" content="Tic Tac Pro">
+    <meta name="apple-mobile-web-app-title" content="Tic Tac Pro">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M12 12l18 18M30 12L12 30' stroke='%2322d3ee' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='41' cy='41' r='11' fill='none' stroke='%23f472b6' stroke-width='6'/%3E%3C/svg%3E">
+    <link rel="shortcut icon" href="favicon.ico">
+    <link rel="icon" type="image/png" sizes="16x16" href="icon-16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+    <link rel="mask-icon" href="mask-icon.svg" color="#0f172a">
+    <meta property="og:title" content="Tic Tac Stack">
+    <meta property="og:description" content="Tic Tac Stack — Marks stack up to three high on any cell, even on top of your opponent's mark. Only the top mark of each cell counts, so no line is ever safe: bury a rival line's top, or stack your own mark back to the surface. First to hold three tops in a row wins. Play free in Tic Tac Pro.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Tic Tac Pro">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="https://sounny.github.io/tictacpro/tic-tac-stack.html">
+    <meta property="og:image" content="https://sounny.github.io/tictacpro/og-image.png">
+    <meta property="og:image:secure_url" content="https://sounny.github.io/tictacpro/og-image.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Tic Tac Pro — 55 tic tac toe variants in your browser">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:domain" content="sounny.github.io">
+    <meta name="twitter:url" content="https://sounny.github.io/tictacpro/tic-tac-stack.html">
+    <meta name="twitter:image" content="https://sounny.github.io/tictacpro/og-image.png">
+    <meta name="twitter:image:alt" content="Tic Tac Pro — 55 tic tac toe variants in your browser">
+    <meta name="twitter:title" content="Tic Tac Stack">
+    <meta name="twitter:description" content="Tic Tac Stack — Marks stack up to three high on any cell, even on top of your opponent's mark. Only the top mark of each cell counts, so no line is ever safe: bury a rival line's top, or stack your own mark back to the surface. First to hold three tops in a row wins. Play free in Tic Tac Pro.">
+    <link rel="canonical" href="https://sounny.github.io/tictacpro/tic-tac-stack.html">
+    <link rel="alternate" hreflang="en" href="https://sounny.github.io/tictacpro/tic-tac-stack.html">
+    <link rel="alternate" hreflang="x-default" href="https://sounny.github.io/tictacpro/tic-tac-stack.html">
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="https://sounny.github.io/tictacpro/sitemap.xml">
+    <link rel="author" type="text/plain" href="humans.txt">
+    <link rel="license" href="LICENSE">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Tic Tac Stack", "description": "Tic Tac Stack — Marks stack up to three high on any cell, even on top of your opponent's mark. Only the top mark of each cell counts, so no line is ever safe: bury a rival line's top, or stack your own mark back to the surface. First to hold three tops in a row wins. Play free in Tic Tac Pro.", "url": "https://sounny.github.io/tictacpro/tic-tac-stack.html", "applicationCategory": "Game", "genre": "Tic Tac Toe", "gamePlatform": "Web browser", "playMode": ["SinglePlayer", "MultiPlayer"]}</script>
+</head>
+<body class="bg-gradient-to-br from-slate-900 to-slate-700 text-white min-h-screen flex flex-col items-center justify-center p-4">
+    <a href="#main-content" class="skip-link">Skip to game</a>
+    <noscript><p style="text-align:center;padding:1rem;margin:1rem auto;max-width:28rem;background:#1e293b;color:#f1f5f9;border:1px solid #38bdf8;border-radius:0.5rem;font-family:system-ui,sans-serif;">This game needs JavaScript enabled to play. Please enable JavaScript and reload the page.</p></noscript>
+    <main class="bg-slate-800 p-6 md:p-8 rounded-xl shadow-2xl w-full max-w-md">
+        <header><h1 id="main-content" tabindex="-1" class="text-4xl md:text-5xl font-bold text-center mb-6 bg-clip-text text-transparent bg-gradient-to-r from-pink-500 via-red-500 to-yellow-500">Tic Tac Stack</h1></header>
+        <p class="text-slate-300 text-sm sm:text-base my-4 text-center max-w-xs sm:max-w-sm mx-auto leading-relaxed">
+            Classic 3x3 board, but marks stack. Play on any cell that is not yet three high, even on top of your opponent's mark: only the top mark of each cell counts toward a line. Bury the top of a rival line to break it, or stack your own mark back to the surface to complete yours. First to hold three tops in a row wins; if every cell reaches three high with no line, it is a tie.
+        </p>
+        <div id="modeSelection" role="group" aria-label="Game mode selection" class="mb-6 text-center">
+            <h2 class="text-xl mb-3 text-slate-300">Choose Game Mode:</h2>
+            <div class="flex justify-center space-x-3">
+                <button type="button" id="vsPlayer" class="mode-button bg-sky-500 hover:bg-sky-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition duration-150 ease-in-out transform hover:scale-105">2 Players</button>
+                <button type="button" id="vsComputer" class="mode-button bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition duration-150 ease-in-out transform hover:scale-105">vs Computer</button>
+            </div>
+        </div>
+        <div id="gameArea" role="group" aria-label="Game area" class="hidden">
+            <div id="stackBoard" class="text-center text-lg mb-4 text-slate-200" aria-live="polite">Stack heights: 0 0 0 · 0 0 0 · 0 0 0 (max 3)</div>
+            <div id="gameBoard" role="group" aria-label="Game board" class="grid grid-cols-3 gap-1.5 mx-auto bg-slate-500 rounded-lg overflow-hidden shadow-lg" style="width: fit-content;"></div>
+            <p id="status" class="status text-xl text-center mt-6 mb-4 h-8 text-slate-300" role="status" aria-live="polite"></p>
+            <div class="flex justify-center space-x-3 mt-4" role="group" aria-label="Game controls">
+                 <button type="button" id="resetButton" class="reset-button bg-rose-500 hover:bg-rose-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md transition duration-150 ease-in-out transform hover:scale-105" aria-keyshortcuts="r">Reset Game</button>
+                 <button type="button" id="changeModeButton" class="reset-button bg-amber-500 hover:bg-amber-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md transition duration-150 ease-in-out transform hover:scale-105" aria-keyshortcuts="m">Change Mode</button>
+            </div>
+        </div>
+    </main>
+    <div id="messageModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalMessage" aria-hidden="true">
+        <div class="modal-content bg-slate-800 text-white p-6 rounded-lg shadow-xl max-w-sm mx-auto">
+            <p id="modalMessage" class="text-lg mb-4"></p>
+            <button type="button" id="modalCloseButton" class="modal-button bg-indigo-500 hover:bg-indigo-600 text-white font-semibold py-2 px-5 rounded-md">OK</button>
+            <button type="button" id="modalPlayAgainButton" class="modal-button ml-2 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-2 px-5 rounded-md" style="display: none;">Play again</button>
+        </div>
+    </div>
+    <script>
+
+        const gameBoardElement = document.getElementById('gameBoard');
+        const statusElement = document.getElementById('status');
+        const stackElement = document.getElementById('stackBoard');
+        const resetButton = document.getElementById('resetButton');
+        const changeModeButton = document.getElementById('changeModeButton');
+        const modeSelectionDiv = document.getElementById('modeSelection');
+        const gameAreaDiv = document.getElementById('gameArea');
+        const vsPlayerButton = document.getElementById('vsPlayer');
+        const vsComputerButton = document.getElementById('vsComputer');
+        const messageModal = document.getElementById('messageModal');
+        const modalMessageElement = document.getElementById('modalMessage');
+        const modalCloseButton = document.getElementById('modalCloseButton');
+
+        const winningConditions = [
+            [0,1,2],[3,4,5],[6,7,8],
+            [0,3,6],[1,4,7],[2,5,8],
+            [0,4,8],[2,4,6]
+        ];
+        const MAX_HEIGHT = 3;
+
+        // stacks[i] is the pile on cell i, bottom first; only its
+        // last element (the top mark) counts toward a line.
+        let stacks = Array.from({ length: 9 }, () => []);
+        let currentPlayer = 'X';
+        let gameActive = true;
+        let gameMode = '';
+
+        function showModal(message) { document.getElementById('modalPlayAgainButton').style.display = gameActive ? 'none' : ''; modalMessageElement.textContent = message; messageModal.style.display = 'flex'; messageModal.removeAttribute('aria-hidden'); modalCloseButton.focus(); }
+        function closeModal() { messageModal.style.display = 'none'; messageModal.setAttribute('aria-hidden', 'true'); }
+        modalCloseButton.addEventListener('click', closeModal);
+        document.getElementById('modalPlayAgainButton').addEventListener('click', () => { closeModal(); document.getElementById('resetButton').click(); const firstCell = document.querySelector('[role="button"]'); if (firstCell) firstCell.focus(); });
+        document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && messageModal.style.display === 'flex') closeModal(); });
+        window.addEventListener('click', (event) => { if (event.target === messageModal) closeModal(); });
+
+        function turnName() {
+            return (gameMode === 'PvC' && currentPlayer === 'O') ? "Computer's (O)" : `Player ${currentPlayer}'s`;
+        }
+
+        function playerName(player) {
+            return (gameMode === 'PvC' && player === 'O') ? 'Computer (O)' : `Player ${player}`;
+        }
+
+        function topMark(index) {
+            const pile = stacks[index];
+            return pile.length ? pile[pile.length - 1] : '';
+        }
+
+        function topBoard() {
+            return stacks.map((pile) => pile.length ? pile[pile.length - 1] : '');
+        }
+
+        function statusText(note) {
+            if (!gameActive) return;
+            statusElement.textContent = note ? `${note} ${turnName()} turn` : `${turnName()} turn`;
+        }
+
+        function updateStackDisplay() {
+            const rows = [0, 1, 2].map(r => stacks.slice(r * 3, r * 3 + 3).map(pile => pile.length).join(' '));
+            stackElement.textContent = `Stack heights: ${rows.join(' \u00b7 ')} (max ${MAX_HEIGHT})`;
+        }
+
+        function initializeGame() {
+            stacks = Array.from({ length: 9 }, () => []);
+            currentPlayer = 'X';
+            gameActive = true;
+            renderBoard();
+            updateStackDisplay();
+            statusText();
+        }
+
+        function cellLabel(index) {
+            const pile = stacks[index];
+            if (!pile.length) return `Cell ${index + 1}, empty, stack height 0 of ${MAX_HEIGHT}`;
+            return `Cell ${index + 1}, stack ${pile.join(' under ')}, top is ${topMark(index)}, height ${pile.length} of ${MAX_HEIGHT}`;
+        }
+
+        function renderBoard() {
+            gameBoardElement.innerHTML = '';
+            stacks.forEach((pile, index) => {
+                const cell = document.createElement('div');
+                cell.classList.add('cell', 'rounded-md');
+                cell.dataset.index = index;
+                cell.setAttribute('role', 'button');
+                cell.setAttribute('tabindex', '0');
+                cell.addEventListener('click', handleCellClick);
+                cell.addEventListener('touchend', handleCellClick, { passive: false });
+                gameBoardElement.appendChild(cell);
+            });
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            stacks.forEach((pile, index) => {
+                const cellElement = gameBoardElement.children[index];
+                if (!cellElement) return;
+                const top = topMark(index);
+                cellElement.textContent = top;
+                cellElement.classList.toggle('x', top === 'X');
+                cellElement.classList.toggle('o', top === 'O');
+                cellElement.classList.toggle('stack-2', pile.length === 2);
+                cellElement.classList.toggle('stack-3', pile.length === 3);
+                cellElement.setAttribute('aria-label', cellLabel(index));
+            });
+        }
+
+        function checkWinOn(tops, player) {
+            return winningConditions.some(condition => condition.every(index => tops[index] === player));
+        }
+
+        function handleCellClick(event) {
+            event.preventDefault();
+            if (!gameActive) return;
+            const clickedCellIndex = parseInt(event.currentTarget.dataset.index);
+            if (stacks[clickedCellIndex].length >= MAX_HEIGHT) return;
+            makeMove(clickedCellIndex, currentPlayer);
+            maybeComputerMove();
+        }
+
+        function makeMove(index, player) {
+            if (!gameActive || stacks[index].length >= MAX_HEIGHT) return;
+            const covered = topMark(index);
+            stacks[index].push(player);
+            if (checkWinOn(topBoard(), player)) {
+                endGame(false, player);
+                updateDisplay();
+                updateStackDisplay();
+                return;
+            }
+            if (stacks.every(pile => pile.length >= MAX_HEIGHT)) {
+                endGame(true);
+                updateDisplay();
+                updateStackDisplay();
+                return;
+            }
+            let note = '';
+            if (covered && covered !== player) {
+                note = `${playerName(player)} buried ${playerName(covered === 'X' ? 'X' : 'O')}'s mark on cell ${index + 1}!`;
+            } else if (covered === player) {
+                note = `${playerName(player)} stacked higher on cell ${index + 1}.`;
+            }
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+            updateDisplay();
+            updateStackDisplay();
+            statusText(note);
+        }
+
+        function maybeComputerMove() {
+            if (!gameActive) return;
+            if (gameMode === 'PvC' && currentPlayer === 'O') {
+                statusElement.textContent = "Computer's (O) thinking...";
+                toggleBoardInteraction(false);
+                setTimeout(() => { computerMove(); toggleBoardInteraction(true); maybeComputerMove(); }, 700);
+            }
+        }
+
+        // Would stacking `player`'s mark on cell i give them a line?
+        function stackingWins(index, player) {
+            if (stacks[index].length >= MAX_HEIGHT) return false;
+            const tops = topBoard();
+            tops[index] = player;
+            return checkWinOn(tops, player);
+        }
+
+        function computerMove() {
+            if (!gameActive) return;
+            const free = stacks.map((pile, i) => pile.length < MAX_HEIGHT ? i : null).filter(v => v !== null);
+            if (!free.length) return;
+            let bestMove = -1;
+            // Win if possible.
+            for (const i of free) { if (stackingWins(i, 'O')) { bestMove = i; break; } }
+            // Block the human's winning stack.
+            if (bestMove === -1) { for (const i of free) { if (stackingWins(i, 'X')) { bestMove = i; break; } } }
+            // Otherwise bury a human top mark that sits in a live
+            // two-in-a-row, else take the centre, a corner, or any cell.
+            if (bestMove === -1) {
+                const preference = [4, 0, 2, 6, 8, 1, 3, 5, 7];
+                for (const i of preference) {
+                    if (!free.includes(i) || topMark(i) !== 'X') continue;
+                    const inThreat = winningConditions.some(line => line.includes(i) &&
+                        line.filter(j => topMark(j) === 'X').length === 2);
+                    if (inThreat) { bestMove = i; break; }
+                }
+                if (bestMove === -1) { for (const i of preference) { if (free.includes(i)) { bestMove = i; break; } } }
+            }
+            if (bestMove === -1) bestMove = free[Math.floor(Math.random() * free.length)];
+            makeMove(bestMove, 'O');
+        }
+
+        function endGame(isTie, winner = null) {
+            gameActive = false;
+            if (isTie) {
+                statusElement.textContent = "It's a Tie!";
+                showModal("It's a Tie! Every stack is three high and no line stands. Well played by both sides.");
+            } else if (winner) {
+                const winnerName = playerName(winner);
+                statusElement.textContent = `${winnerName} wins!`;
+                showModal(`${winnerName} wins! Congratulations!`);
+            }
+        }
+
+        function toggleBoardInteraction(enable) {
+            document.querySelectorAll('.cell').forEach(cell => {
+                cell.style.pointerEvents = enable ? 'auto' : 'none';
+                cell.style.opacity = enable ? '1' : '0.7';
+            });
+        }
+
+        vsPlayerButton.addEventListener('click', () => {
+            gameMode = '2P'; modeSelectionDiv.classList.add('hidden'); gameAreaDiv.classList.remove('hidden'); initializeGame();
+        });
+        vsComputerButton.addEventListener('click', () => {
+            gameMode = 'PvC'; modeSelectionDiv.classList.add('hidden'); gameAreaDiv.classList.remove('hidden'); initializeGame();
+        });
+        resetButton.addEventListener('click', () => { initializeGame(); });
+        changeModeButton.addEventListener('click', () => {
+            gameAreaDiv.classList.add('hidden'); modeSelectionDiv.classList.remove('hidden'); statusElement.textContent = "";
+        });
+        gameBoardElement.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                const activeElement = document.activeElement;
+                if (activeElement && activeElement.classList.contains('cell')) {
+                    handleCellClick({ currentTarget: activeElement, preventDefault: () => {} });
+                }
+            }
+        });
+        modeSelectionDiv.classList.remove('hidden');
+        gameAreaDiv.classList.add('hidden');
+    </script>
+    <footer class="mt-6 text-center">
+        <a href="index.html" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded" aria-keyshortcuts="h">Return to Menu</a>
+        <nav aria-label="More games" class="mt-4 flex flex-wrap justify-center gap-3 text-sm">
+            <a rel="prev" href="tic-tac-loot.html" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-gray-200 rounded" aria-keyshortcuts="p">&larr; Previous: Tic Tac Loot</a>
+            <a rel="next" href="tic-tac-classic.html" class="px-3 py-2 bg-gray-800 hover:bg-gray-700 text-gray-200 rounded" aria-keyshortcuts="n">Next: Tic Tac Classic &rarr;</a>
+        </nav>
+        <p class="keyboard-hints mt-3 text-xs text-gray-400">Keyboard: Arrow keys move &middot; Enter plays &middot; <kbd>R</kbd> Reset &middot; <kbd>M</kbd> Mode &middot; <kbd>H</kbd> Menu &middot; <kbd>P</kbd> Previous &middot; <kbd>N</kbd> Next</p>
+    </footer>
+    <script>
+        // Arrow keys move focus around the board, so a keyboard
+        // player does not have to Tab through every cell. The board
+        // is the focused cell's parent, which keeps this right for
+        // every size (3x3 to 5x5), each 3D layer, and each Ultimate
+        // mini board. Focus stops at the edges instead of wrapping.
+        document.addEventListener('keydown', function (event) {
+            if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+            const cell = event.target.closest ? event.target.closest('[role="button"]') : null;
+            if (!cell || !cell.parentElement) return;
+            const cells = [...cell.parentElement.children].filter(el => el.getAttribute('role') === 'button');
+            const columns = Math.round(Math.sqrt(cells.length));
+            const index = cells.indexOf(cell);
+            if (index < 0 || columns * columns !== cells.length) return;
+            let row = Math.floor(index / columns);
+            let column = index % columns;
+            if (event.key === 'ArrowLeft') column = Math.max(0, column - 1);
+            if (event.key === 'ArrowRight') column = Math.min(columns - 1, column + 1);
+            if (event.key === 'ArrowUp') row = Math.max(0, row - 1);
+            if (event.key === 'ArrowDown') row = Math.min(columns - 1, row + 1);
+            if (event.key === 'Home') column = 0;
+            if (event.key === 'End') column = columns - 1;
+            event.preventDefault();
+            cells[row * columns + column].focus();
+        });
+    </script>
+    <script>
+        // Pressing R resets the game, so a keyboard player can start
+        // over without Tabbing to the Reset button. Modified keys,
+        // typing in a field, and an open result dialog are left alone
+        // (the dialog's own Play again covers that moment).
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'r' && event.key !== 'R') return;
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+            const target = event.target;
+            if (target && (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+            if (document.querySelector('[role="dialog"]:not([aria-hidden="true"])')) return;
+            const reset = document.getElementById('resetButton') || document.getElementById('reset') || document.getElementById('resetBtn');
+            if (!reset) return;
+            event.preventDefault();
+            reset.click();
+        });
+        // Pressing M returns to the mode selection, so a keyboard
+        // player can switch modes without Tabbing to the Change Mode
+        // button. Modified keys, typing in a field, and an open
+        // result dialog are left alone.
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'm' && event.key !== 'M') return;
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+            const target = event.target;
+            if (target && (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+            if (document.querySelector('[role="dialog"]:not([aria-hidden="true"])')) return;
+            const changeMode = document.getElementById('changeModeButton') || document.getElementById('changeMode');
+            if (!changeMode) return;
+            event.preventDefault();
+            changeMode.click();
+        });
+        // Pressing H returns home to the game menu, so a keyboard
+        // player can leave without Tabbing to the Return to Menu
+        // link. Modified keys, typing in a field, and an open
+        // result dialog are left alone.
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'h' && event.key !== 'H') return;
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+            const target = event.target;
+            if (target && (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+            if (document.querySelector('[role="dialog"]:not([aria-hidden="true"])')) return;
+            const home = document.querySelector('footer a[href="index.html"]');
+            if (!home) return;
+            event.preventDefault();
+            home.click();
+        });
+        // Pressing P goes to the previous game and N to the next
+        // game, so a keyboard player can move through the collection
+        // without Tabbing to the footer links. Modified keys, typing
+        // in a field, and an open result dialog are left alone.
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'p' && event.key !== 'P' && event.key !== 'n' && event.key !== 'N') return;
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+            const target = event.target;
+            if (target && (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+            if (document.querySelector('[role="dialog"]:not([aria-hidden="true"])')) return;
+            const link = document.querySelector(event.key === 'p' || event.key === 'P' ? 'a[rel=prev]' : 'a[rel=next]');
+            if (!link) return;
+            event.preventDefault();
+            link.click();
+        });
+    </script>
+</body>
+</html>

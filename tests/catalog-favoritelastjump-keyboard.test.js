@@ -45,7 +45,7 @@ describe('Index catalog K keyboard shortcut for the last shown game favorite but
         assert.strictEqual(document.activeElement, button);
         assert.strictEqual(button.getAttribute('aria-pressed'), 'false');
         assert.strictEqual(document.getElementById('favoritesOnly').textContent, 'Favorites only (0)');
-        assert.ok(button.getAttribute('aria-label').includes('Tic Tac Loot'));
+        assert.ok(button.getAttribute('aria-label').includes('Tic Tac Stack'));
     });
 
     it('capital K (Shift held) moves focus to the favorite button too', function() {

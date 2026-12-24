@@ -42,7 +42,7 @@ describe('Index catalog G keyboard shortcut for the category menu', function() {
         load();
         press('g');
         assert.strictEqual(document.getElementById('gameCategory').value, 'all');
-        assert.strictEqual(document.querySelectorAll('.game-card:not([hidden])').length, 54);
+        assert.strictEqual(document.querySelectorAll('.game-card:not([hidden])').length, 55);
     });
 
     it('after G, choosing a category in the select filters the catalog', function() {

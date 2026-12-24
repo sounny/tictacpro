@@ -83,7 +83,7 @@ describe('Return to Menu keyboard shortcut (H)', function() {
     it('every game page carries the shortcut once and its Return to Menu link advertises it; index/404 do not', function() {
         const games = fs.readdirSync(root)
             .filter(name => name.endsWith('.html') && name !== 'index.html' && name !== '404.html');
-        assert.strictEqual(games.length, 54);
+        assert.strictEqual(games.length, 55);
         for (const file of games) {
             const html = fs.readFileSync(path.join(root, file), 'utf8');
             assert.strictEqual(html.split('Pressing H returns home to the game menu').length - 1, 1, file);

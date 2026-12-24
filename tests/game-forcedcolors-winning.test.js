@@ -25,8 +25,8 @@ function forcedColorsBlock(file) {
 }
 
 describe('Game page forced-colors stylesheet — winning-cell highlight', function() {
-    it('the catalog links 54 game pages', function() {
-        assert.strictEqual(gameFiles.length, 54, 'expected 54 game pages, got ' + gameFiles.length);
+    it('the catalog links 55 game pages', function() {
+        assert.strictEqual(gameFiles.length, 55, 'expected 55 game pages, got ' + gameFiles.length);
     });
 
     it('forced-colors keeps the winning-cell highlight visible on every game page', function() {

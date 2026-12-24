@@ -12,8 +12,8 @@ const gameFiles = [...new Set([...indexHtml.matchAll(/href="([^"]+\.html)"/g)].m
 // Variations intro line kept saying "53 variations" and no test noticed.
 // Every variant count the README states must equal the real catalog size.
 describe('README variant counts', function() {
-    it('the catalog links 54 game pages', function() {
-        assert.strictEqual(gameFiles.length, 54, 'expected 54 game pages, got ' + gameFiles.length);
+    it('the catalog links 55 game pages', function() {
+        assert.strictEqual(gameFiles.length, 55, 'expected 55 game pages, got ' + gameFiles.length);
     });
 
     it('the Game Variations intro states the true count', function() {

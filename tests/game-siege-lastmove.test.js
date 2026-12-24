@@ -63,8 +63,8 @@ describe('Tic Tac Siege — last-move marker', function() {
         await new Promise(resolve => setTimeout(resolve, 20));
     }
 
-    it('the catalog links 54 game pages', function() {
-        assert.strictEqual(gameFiles.length, 54, 'expected 54 game pages, got ' + gameFiles.length);
+    it('the catalog links 55 game pages', function() {
+        assert.strictEqual(gameFiles.length, 55, 'expected 55 game pages, got ' + gameFiles.length);
     });
 
     it('no cell is marked before the first move', function() {

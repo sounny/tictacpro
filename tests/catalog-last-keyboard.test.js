@@ -32,7 +32,7 @@ describe('Index catalog B keyboard shortcut for the last game shown', function()
         const shown = document.querySelectorAll('.game-card:not([hidden]) .play-button');
         const last = shown[shown.length - 1];
         assert.strictEqual(document.activeElement, last);
-        assert.strictEqual(last.getAttribute('href'), 'tic-tac-loot.html');
+        assert.strictEqual(last.getAttribute('href'), 'tic-tac-stack.html');
         assert.strictEqual(window.location.href, 'https://sounny.github.io/tictacpro/');
     });
 
@@ -55,7 +55,7 @@ describe('Index catalog B keyboard shortcut for the last game shown', function()
     it('b does not hide or show any game by itself', function() {
         load();
         press('b');
-        assert.strictEqual(document.querySelectorAll('.game-card:not([hidden])').length, 54);
+        assert.strictEqual(document.querySelectorAll('.game-card:not([hidden])').length, 55);
     });
 
     it('b typed into the search box does not move focus', function() {

@@ -86,7 +86,7 @@ describe('Board arrow-key navigation', function() {
     it('is present on every cell-based game, and only there', function() {
         const games = fs.readdirSync(root)
             .filter(name => name.endsWith('.html') && name !== 'index.html' && name !== '404.html');
-        assert.strictEqual(games.length, 54);
+        assert.strictEqual(games.length, 55);
         for (const file of games) {
             const html = fs.readFileSync(path.join(root, file), 'utf8');
             // 3D Pro is a WebGL canvas with no cells to focus.

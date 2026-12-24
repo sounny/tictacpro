@@ -45,7 +45,7 @@ describe('Index catalog V keyboard shortcut for the view toggle', function() {
     it('v does not hide or show any game by itself', function() {
         load();
         press('v');
-        assert.strictEqual(document.querySelectorAll('.game-card:not([hidden])').length, 54);
+        assert.strictEqual(document.querySelectorAll('.game-card:not([hidden])').length, 55);
     });
 
     it('v still jumps to the view toggle while a filter is active', function() {

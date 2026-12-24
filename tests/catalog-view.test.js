@@ -32,7 +32,7 @@ describe('Index catalog grid/list view toggle', function() {
         assert.strictEqual(container().classList.contains('list-view'), false);
         assert.strictEqual(toggle().getAttribute('aria-pressed'), 'false');
         assert.strictEqual(toggle().textContent, 'List view');
-        assert.strictEqual(shown().length, 54);
+        assert.strictEqual(shown().length, 55);
     });
 
     it('toggling switches to list view and back', function() {
@@ -52,7 +52,7 @@ describe('Index catalog grid/list view toggle', function() {
         const before = shown().map(c => c.querySelector('h2').textContent);
         toggle().click();
         assert.deepStrictEqual(shown().map(c => c.querySelector('h2').textContent), before);
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 54 games.');
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 55 games.');
     });
 
     it('list view composes with search filtering', function() {
@@ -91,7 +91,7 @@ describe('Index catalog grid/list view toggle', function() {
         assert.strictEqual(clear.hidden, false);
         assert.strictEqual(clear.textContent, 'Clear filters (1)', 'view must not count as an active filter');
         clear.click();
-        assert.strictEqual(shown().length, 54);
+        assert.strictEqual(shown().length, 55);
         assert.strictEqual(container().classList.contains('list-view'), true);
         assert.strictEqual(window.location.search, '?view=list');
     });

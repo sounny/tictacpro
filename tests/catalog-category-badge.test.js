@@ -29,9 +29,9 @@ describe('Index catalog category badges', function() {
         assert.ok(!html.includes('<span class="card-category"'), 'badges must be built by the catalog script, not written into the markup');
     });
 
-    it('every one of the 54 cards gains exactly one badge once the script runs', function() {
+    it('every one of the 55 cards gains exactly one badge once the script runs', function() {
         load();
-        assert.strictEqual(cards().length, 54);
+        assert.strictEqual(cards().length, 55);
         cards().forEach(card => {
             assert.strictEqual(card.querySelectorAll('.card-category').length, 1, card.querySelector('h2').textContent);
         });
@@ -45,7 +45,7 @@ describe('Index catalog category badges', function() {
         });
         const counts = {};
         cards().forEach(card => { counts[badge(card).textContent] = (counts[badge(card).textContent] || 0) + 1; });
-        assert.deepStrictEqual(counts, { 'New rules': 15, 'Bigger boards': 12, 'Moving boards': 12, 'Hidden & memory': 5, 'Powers & traps': 10 });
+        assert.deepStrictEqual(counts, { 'New rules': 16, 'Bigger boards': 12, 'Moving boards': 12, 'Hidden & memory': 5, 'Powers & traps': 10 });
     });
 
     it('the badge sits directly after the card heading', function() {

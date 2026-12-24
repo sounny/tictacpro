@@ -67,3 +67,4 @@ Agents: Maintain this list. When you complete a variant, move it to the "Existin
 *   Tic Tac Core
 *   Tic Tac Capture
 *   Tic Tac Loot
+*   Tic Tac Stack

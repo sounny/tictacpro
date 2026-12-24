@@ -35,8 +35,8 @@ function printBlock(file) {
 }
 
 describe('Game page print stylesheet — accent text', function() {
-    it('the catalog links 54 game pages', function() {
-        assert.strictEqual(gameFiles.length, 54, 'expected 54 game pages, got ' + gameFiles.length);
+    it('the catalog links 55 game pages', function() {
+        assert.strictEqual(gameFiles.length, 55, 'expected 55 game pages, got ' + gameFiles.length);
     });
 
     it('print darkens every bright accent text utility on every game page', function() {
