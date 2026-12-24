@@ -2966,4 +2966,28 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
     });
 
+    it('no page uses the Media Capabilities API', function() {
+        // Every game is plain DOM, CSS and (on 3D Pro) a pinned
+        // Three.js module: no page plays, encodes or decodes media,
+        // so nothing needs to probe what the visitor's device can
+        // decode or encode (navigator.mediaCapabilities,
+        // MediaCapabilities, encodingInfo / decodingInfo). Such a
+        // probe is device-capability fingerprinting, and no earlier
+        // guard names it — the media-session guard covers
+        // navigator.mediaSession, the device-enumeration guard
+        // covers mediaDevices, and the WebCodecs guard covers the
+        // codec classes themselves, but not this capability query.
+        // Pre-audit: all 57 pages and style.css already comply
+        // (none of these APIs appear anywhere).
+        for (const file of ['index.html', '404.html', ...gameFiles]) {
+            const html = read(file);
+            assert.ok(!/\bmediaCapabilities\b/.test(html), `${file}: no navigator.mediaCapabilities allowed`);
+            assert.ok(!/\bMediaCapabilities\b/.test(html), `${file}: no MediaCapabilities API allowed`);
+            assert.ok(!/\bencodingInfo\b/.test(html), `${file}: no mediaCapabilities.encodingInfo() allowed`);
+            assert.ok(!/\bdecodingInfo\b/.test(html), `${file}: no mediaCapabilities.decodingInfo() allowed`);
+        }
+        const css = read('style.css');
+        assert.ok(!/\bmediaCapabilities\b|\bMediaCapabilities\b|\bencodingInfo\b|\bdecodingInfo\b/.test(css), 'style.css: no Media Capabilities API allowed');
+    });
+
 });
