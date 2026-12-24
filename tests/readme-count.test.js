@@ -23,6 +23,25 @@ describe('README variant counts', function() {
             'intro count ' + match[1] + ' must equal the ' + gameFiles.length + ' catalog games');
     });
 
+    it('the README documents upvotes and does not claim the site uses no storage', function() {
+        // Upvotes (2026-12-24) persist one vote per game in
+        // localStorage under ttp-upvotes-v1 — the site's one storage
+        // exception. The README previously said the site "uses no
+        // storage or cookies anywhere", which became false then.
+        assert.ok(!/uses no storage/.test(readme),
+            'README must not claim the site uses no storage: upvotes use localStorage');
+        assert.ok(readme.includes('Most upvoted'),
+            'README must mention the Most upvoted sort');
+        assert.ok(readme.includes('Upvote button'),
+            'README must mention the per-card Upvote button');
+        assert.ok(readme.includes('ttp-upvotes-v1'),
+            'README must name the upvotes localStorage key');
+        assert.ok(/no cookies/.test(readme),
+            'README must still state the site uses no cookies');
+        assert.ok(/Favorites are kept in memory for the visit only/.test(readme),
+            'README must still state favorites are in-memory only');
+    });
+
     it('no stale variant count survives anywhere in the README', function() {
         assert.ok(!/\b53 (Tic Tac Toe variations|variants)\b/.test(readme),
             'README must not state a stale 53-variant count');
