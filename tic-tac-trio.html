@@ -175,6 +175,7 @@
         let current=0;
         let gameActive=false;
         let vsComputer=false;
+        let winningLine=[];
         const winLines=[];
         for(let r=0;r<5;r++){
             for(let c=0;c<5;c++){
@@ -186,6 +187,7 @@
         }
         function initializeGame(){
             board=Array(25).fill('');
+            winningLine=[];
             current=0;
             gameActive=true;
             render();
@@ -203,6 +205,7 @@
                 if(m==='X')cell.classList.add('x');
                 if(m==='O')cell.classList.add('o');
                 if(m==='△')cell.classList.add('t');
+                if(winningLine.includes(i))cell.classList.add('bg-yellow-400','text-slate-800');
                 cell.textContent=m;
                 cell.dataset.index=i;
                 cell.tabIndex=0;
@@ -227,7 +230,7 @@
         function makeMove(idx,mark){
             board[idx]=mark;
             render();
-            if(checkWin(mark)){ endGame(false,mark); return; }
+            if(checkWin(mark)){ winningLine=winLines.find(line=>line.every(i=>board[i]===mark)); render(); endGame(false,mark); return; }
             if(board.every(c=>c!=='')){ endGame(true); return; }
             current=(current+1)%3;
             updateStatus();

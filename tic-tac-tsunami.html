@@ -363,6 +363,7 @@
         let difficulty = 'hard';
         let moveCount = 0;
         let nextWaveDirection = '';
+        let winningCells = [];
         let computerTimeout;
 
         const directions = ['North', 'South', 'East', 'West'];
@@ -386,6 +387,7 @@
 
         function initializeGame() {
             board = Array(16).fill('');
+            winningCells = [];
             gameActive = true;
             moveCount = 0;
             waveWarning.classList.remove('warning-active');
@@ -415,6 +417,7 @@
                 cell.setAttribute('aria-label', `Cell ${index + 1}, currently ${mark || 'empty'}`);
                 cell.setAttribute('role', 'button');
                 cell.setAttribute('tabindex', '0');
+                if (winningCells.includes(index)) cell.classList.add('bg-yellow-400', 'text-slate-800');
                 cell.onclick = () => handleCellClick(index);
                 gameBoardElement.appendChild(cell);
             });
@@ -513,21 +516,28 @@
             }
         }
 
+        const WIN_LINES = [
+            // Rows
+            [0,1,2], [1,2,3], [4,5,6], [5,6,7], [8,9,10], [9,10,11], [12,13,14], [13,14,15],
+            // Cols
+            [0,4,8], [4,8,12], [1,5,9], [5,9,13], [2,6,10], [6,10,14], [3,7,11], [7,11,15],
+            // Diags
+            [0,5,10], [1,6,11], [4,9,14], [5,10,15],
+            [2,5,8], [3,6,9], [6,9,12], [7,10,13]
+        ];
+
         function checkWin(player) {
-            const wins = [
-                // Rows
-                [0,1,2], [1,2,3], [4,5,6], [5,6,7], [8,9,10], [9,10,11], [12,13,14], [13,14,15],
-                // Cols
-                [0,4,8], [4,8,12], [1,5,9], [5,9,13], [2,6,10], [6,10,14], [3,7,11], [7,11,15],
-                // Diags
-                [0,5,10], [1,6,11], [4,9,14], [5,10,15],
-                [2,5,8], [3,6,9], [6,9,12], [7,10,13]
-            ];
-            return wins.some(w => w.every(i => board[i] === player));
+            return WIN_LINES.some(w => w.every(i => board[i] === player));
         }
 
         function endGame(msg) {
             gameActive = false;
+            // Highlight every completed line (both players' lines in a
+            // mutual-destruction wave finish), matching the other games.
+            winningCells = WIN_LINES
+                .filter(w => w.every(i => board[i] === 'X') || w.every(i => board[i] === 'O'))
+                .flat();
+            renderBoard();
             statusElement.textContent = msg;
             showModal(msg);
         }
