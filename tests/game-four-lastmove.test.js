@@ -1,0 +1,125 @@
+const { JSDOM } = require('jsdom');
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+
+const root = path.resolve(__dirname, '..');
+const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const gameFiles = [...new Set([...indexHtml.matchAll(/href="([^"]+\.html)"/g)].map((m) => m[1]))];
+const html = fs.readFileSync(path.join(root, 'tic-tac-four.html'), 'utf8');
+
+// Tic Tac Four now marks the most recent move, following the pattern
+// Tic Tac Siege established: a .cell.last-move 2px amber outline in the
+// base style, darkened to amber-700 in print, and restated as a 3px
+// system Highlight outline in forced-colors mode. The game tracks
+// lastMoveIndex in makeMove() — the one path every move takes, human
+// and computer alike — makeMove() toggles it in place across the board,
+// renderBoard() re-applies it after a re-render, and initializeGame()
+// clears it, so Reset and Play again start unmarked. The winning move
+// keeps the marker alongside the yellow line highlight.
+function forcedColorsBlock(file) {
+    const page = fs.readFileSync(path.join(root, file), 'utf8');
+    const start = page.indexOf('@media (forced-colors: active)');
+    assert.ok(start >= 0, file + ': @media (forced-colors: active) block missing');
+    const end = page.indexOf('\n        }', start);
+    assert.ok(end > start, file + ': forced-colors block not closed as expected');
+    return page.slice(start, end);
+}
+
+describe('Tic Tac Four — last-move marker', function() {
+    this.timeout(10000);
+    let dom;
+    let window;
+    let document;
+
+    beforeEach(async function() {
+        dom = new JSDOM(html, {
+            runScripts: 'dangerously',
+            pretendToBeVisual: true
+        });
+        window = dom.window;
+        document = window.document;
+        window.scrollTo = () => {};
+        await new Promise(resolve => {
+            if (document.readyState === 'complete') resolve();
+            else window.addEventListener('load', resolve);
+        });
+        document.getElementById('vsPlayer').click();
+        await new Promise(resolve => setTimeout(resolve, 50));
+    });
+
+    afterEach(function() {
+        dom.window.close();
+    });
+
+    function marked() {
+        return [...document.querySelectorAll('.cell.last-move')]
+            .map(cell => Number(cell.dataset.index));
+    }
+
+    async function play(index) {
+        document.querySelectorAll('.cell')[index].click();
+        await new Promise(resolve => setTimeout(resolve, 20));
+    }
+
+    it('the catalog links 55 game pages', function() {
+        assert.strictEqual(gameFiles.length, 55, 'expected 55 game pages, got ' + gameFiles.length);
+    });
+
+    it('no cell is marked before the first move', function() {
+        assert.deepStrictEqual(marked(), []);
+    });
+
+    it('the cell just played carries the last-move marker, and only that cell', async function() {
+        await play(5);
+        assert.deepStrictEqual(marked(), [5]);
+    });
+
+    it('the marker moves with each turn', async function() {
+        await play(5);
+        await play(0);
+        assert.deepStrictEqual(marked(), [0]);
+        await play(10);
+        assert.deepStrictEqual(marked(), [10]);
+    });
+
+    it('clicking an occupied cell does not move the marker', async function() {
+        await play(5);
+        await play(5);
+        assert.deepStrictEqual(marked(), [5]);
+    });
+
+    it('the winning move keeps the marker alongside the winning highlight', async function() {
+        // X: 0,1,2,3 top row; O: 4,5,6
+        await play(0); await play(4); await play(1); await play(5); await play(2); await play(6); await play(3);
+        assert.deepStrictEqual(marked(), [3]);
+        assert.ok(document.querySelectorAll('.cell')[3].classList.contains('bg-yellow-400'),
+            'winning cell keeps its yellow highlight');
+    });
+
+    it('reset clears the marker', async function() {
+        await play(5);
+        assert.deepStrictEqual(marked(), [5]);
+        document.getElementById('resetButton').click();
+        await new Promise(resolve => setTimeout(resolve, 20));
+        assert.deepStrictEqual(marked(), []);
+    });
+
+    it('the marker styles exist: amber base outline, darkened print outline, Highlight in forced-colors', function() {
+        assert.ok(/\.cell\.last-move\s*\{\s*outline:\s*2px solid #fbbf24/.test(html),
+            'base .cell.last-move rule must be the 2px amber outline');
+        assert.ok(/main \.cell\.last-move\s*\{\s*outline:\s*2px solid #b45309\s*!important/.test(html),
+            'print rule must darken the last-move outline');
+        const block = forcedColorsBlock('tic-tac-four.html');
+        assert.ok(/\.cell\.last-move\s*\{\s*outline:\s*3px solid Highlight\s*!important;\s*outline-offset:\s*-2px;/.test(block),
+            'forced-colors must give .cell.last-move a 3px Highlight outline at the normal -2px offset');
+    });
+
+    it('only Classic, Core, Corners, Four, Misere, Siege and Two use the last-move state', function() {
+        for (const file of gameFiles) {
+            if (file === 'tic-tac-classic.html' || file === 'tic-tac-core.html' || file === 'tic-tac-corners.html' || file === 'tic-tac-four.html' || file === 'misere-tic-tac-toe.html' || file === 'tic-tac-siege.html' || file === 'tic-tac-two.html') continue;
+            const page = fs.readFileSync(path.join(root, file), 'utf8');
+            assert.ok(!page.includes('last-move'), file + ': unexpected last-move state');
+        }
+    });
+});

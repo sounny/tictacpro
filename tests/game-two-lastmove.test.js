@@ -116,9 +116,9 @@ describe('Tic Tac Two — last-move marker', function() {
             'forced-colors must give .cell.last-move a 3px Highlight outline at the normal -2px offset');
     });
 
-    it('only Classic, Core, Corners, Misere, Siege and Two use the last-move state', function() {
+    it('only Classic, Core, Corners, Four, Misere, Siege and Two use the last-move state', function() {
         for (const file of gameFiles) {
-            if (file === 'tic-tac-classic.html' || file === 'tic-tac-core.html' || file === 'tic-tac-corners.html' || file === 'misere-tic-tac-toe.html' || file === 'tic-tac-siege.html' || file === 'tic-tac-two.html') continue;
+            if (file === 'tic-tac-classic.html' || file === 'tic-tac-core.html' || file === 'tic-tac-corners.html' || file === 'tic-tac-four.html' || file === 'misere-tic-tac-toe.html' || file === 'tic-tac-siege.html' || file === 'tic-tac-two.html') continue;
             const page = fs.readFileSync(path.join(root, file), 'utf8');
             assert.ok(!page.includes('last-move'), file + ': unexpected last-move state');
         }
