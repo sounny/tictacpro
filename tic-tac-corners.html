@@ -41,6 +41,10 @@
         .cell:hover { background-color: #334155; }
         .cell.x { color: #ef4444; }
         .cell.o { color: #3b82f6; }
+        .cell.last-move {
+            outline: 2px solid #fbbf24;
+            outline-offset: -2px;
+        }
         @media (max-width: 600px) {
             .cell { width: 80px; height: 80px; font-size: 2rem; }
             .status { font-size: 1.125rem; }
@@ -88,11 +92,13 @@
             main .cell.x { color: #b91c1c !important; }
             main .cell.o { color: #1d4ed8 !important; }
             main .bg-yellow-400 { background: #fef08a !important; background-color: #fef08a !important; border: 3px solid #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            main .cell.last-move { outline: 2px solid #b45309 !important; }
         }
         @media (forced-colors: active) {
             .cell, button, a { forced-color-adjust: auto; }
             button:focus-visible, a:focus-visible, .cell:focus { outline: 3px solid Highlight !important; outline-offset: 2px; }
             .bg-yellow-400 { outline: 3px solid Highlight !important; outline-offset: -3px; }
+            .cell.last-move { outline: 3px solid Highlight !important; outline-offset: -2px; }
             h1 { background: none !important; -webkit-text-fill-color: CanvasText; color: CanvasText !important; }
         }
     </style>
@@ -198,6 +204,7 @@
         let currentPlayer = 'X';
         let gameActive = true;
         let gameMode = '';
+        let lastMoveIndex = -1;
         const cornerCells = [0,2,6,8];
         function isAllowed(index) { return board[index]===''; }
         function allowedCells() { return board.map((v,i)=> v==='' ? i : null).filter(v=>v!==null); }
@@ -230,6 +237,7 @@
             board = Array(9).fill('');
             currentPlayer = 'X';
             gameActive = true;
+            lastMoveIndex = -1;
             renderBoard();
             updateDoubleDisplay();
             statusText();
@@ -247,6 +255,7 @@
                 cell.textContent = mark;
                 if (mark === 'X') cell.classList.add('x');
                 if (mark === 'O') cell.classList.add('o');
+                if (index === lastMoveIndex) cell.classList.add('last-move');
                 cell.dataset.index = index;
                 cell.setAttribute('aria-label', cellLabel(index));
                 cell.setAttribute('role', 'button');
@@ -264,6 +273,7 @@
                 cellElement.textContent = mark;
                 cellElement.classList.toggle('x', mark === 'X');
                 cellElement.classList.toggle('o', mark === 'O');
+                cellElement.classList.toggle('last-move', index === lastMoveIndex);
                 cellElement.setAttribute('aria-label', cellLabel(index));
             });
         }
@@ -280,6 +290,7 @@
         function makeMove(index, player) {
             if (board[index] !== '' || !gameActive) return;
             board[index] = player;
+            lastMoveIndex = index;
             if (checkWin(player) || checkCorners(player)) {
                 endGame(false, player);
                 updateDisplay();
