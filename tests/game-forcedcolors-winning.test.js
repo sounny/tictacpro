@@ -25,8 +25,8 @@ function forcedColorsBlock(file) {
 }
 
 describe('Game page forced-colors stylesheet — winning-cell highlight', function() {
-    it('the catalog links 55 game pages', function() {
-        assert.strictEqual(gameFiles.length, 55, 'expected 55 game pages, got ' + gameFiles.length);
+    it('the catalog links 56 game pages', function() {
+        assert.strictEqual(gameFiles.length, 56, 'expected 56 game pages, got ' + gameFiles.length);
     });
 
     it('forced-colors keeps the winning-cell highlight visible on every game page', function() {
@@ -45,7 +45,7 @@ describe('Game page forced-colors stylesheet — winning-cell highlight', functi
             const html = fs.readFileSync(path.join(root, file), 'utf8');
             if (/classList\.add\('bg-yellow-400',\s*'text-slate-800'\)/.test(html)) highlightPages += 1;
         }
-        assert.strictEqual(highlightPages, 53,
-            'expected 53 pages highlighting winning cells with bg-yellow-400, got ' + highlightPages);
+        assert.strictEqual(highlightPages, 54,
+            'expected 54 pages highlighting winning cells with bg-yellow-400, got ' + highlightPages);
     });
 });

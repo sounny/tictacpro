@@ -32,7 +32,7 @@ describe('Modal focus return', function() {
 
     it('every game page saves focus on modal open and restores it on close', function() {
         const files = gameFiles();
-        assert.strictEqual(files.length, 55);
+        assert.strictEqual(files.length, 56);
         for (const file of files) {
             const html = fs.readFileSync(path.join(root, file), 'utf8');
             assert.strictEqual(html.split(SAVE).length - 1, 1, `${file}: showModal saves the active element exactly once`);

@@ -45,8 +45,8 @@ describe('Index catalog C keyboard shortcut for clear filters', function() {
         assert.strictEqual(clearButton().hidden, false);
         press('c');
         assert.strictEqual(document.getElementById('gameSearch').value, '');
-        assert.strictEqual(shownCount(), 55);
-        assert.strictEqual(status(), 'Showing all 55 games.');
+        assert.strictEqual(shownCount(), 56);
+        assert.strictEqual(status(), 'Showing all 56 games.');
         assert.strictEqual(clearButton().hidden, true);
     });
 
@@ -54,7 +54,7 @@ describe('Index catalog C keyboard shortcut for clear filters', function() {
         load();
         search('gravity');
         press('C', { shiftKey: true });
-        assert.strictEqual(shownCount(), 55);
+        assert.strictEqual(shownCount(), 56);
     });
 
     it('c clears category and sort together with the search', function() {
@@ -69,7 +69,7 @@ describe('Index catalog C keyboard shortcut for clear filters', function() {
         press('c');
         assert.strictEqual(category.value, 'all');
         assert.strictEqual(sort.value, 'featured');
-        assert.strictEqual(shownCount(), 55);
+        assert.strictEqual(shownCount(), 56);
     });
 
     it('c turns the favorites-only view off but keeps the saved games', function() {
@@ -79,7 +79,7 @@ describe('Index catalog C keyboard shortcut for clear filters', function() {
         assert.strictEqual(shownCount(), 1);
         press('c');
         assert.strictEqual(document.getElementById('favoritesOnly').getAttribute('aria-pressed'), 'false');
-        assert.strictEqual(shownCount(), 55);
+        assert.strictEqual(shownCount(), 56);
         assert.strictEqual(document.getElementById('favoritesOnly').textContent, 'Favorites only (1)');
     });
 
@@ -87,8 +87,8 @@ describe('Index catalog C keyboard shortcut for clear filters', function() {
         load();
         assert.strictEqual(clearButton().hidden, true);
         press('c');
-        assert.strictEqual(shownCount(), 55);
-        assert.strictEqual(status(), 'Showing all 55 games.');
+        assert.strictEqual(shownCount(), 56);
+        assert.strictEqual(status(), 'Showing all 56 games.');
     });
 
     it('c typed into the search box or a select does not clear filters', function() {

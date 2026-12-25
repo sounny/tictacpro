@@ -35,7 +35,7 @@ describe('Index catalog search by category', function() {
     it('searching the short category key shows every game in that category', function() {
         search('powers');
         assert.deepStrictEqual(shownNames(), POWERS);
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 10 of 55 games.');
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 10 of 56 games.');
     });
 
     it('searching the full category label shows that category', function() {
@@ -49,7 +49,7 @@ describe('Index catalog search by category', function() {
         search('  hidden   MEMORY ');
         assert.deepStrictEqual(shownNames(), HIDDEN);
         search('new rules');
-        assert.strictEqual(shownNames().length, 16);
+        assert.strictEqual(shownNames().length, 17);
         assert.strictEqual(shownNames()[0], 'Tic Tac Classic');
     });
 
@@ -105,7 +105,7 @@ describe('Index catalog search by category', function() {
         assert.strictEqual(document.getElementById('clearFilters').hidden, false);
         document.getElementById('clearFilters').click();
         assert.strictEqual(input.value, '');
-        assert.strictEqual(shownNames().length, 55);
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 55 games.');
+        assert.strictEqual(shownNames().length, 56);
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 56 games.');
     });
 });

@@ -18,8 +18,8 @@ function metaContent(html, attr, name) {
 // places it appears (meta, Open Graph, Twitter, JSON-LD). Every count the
 // description states must agree with the real catalog size.
 describe('Catalog description variant count', function() {
-    it('the catalog links 55 game pages', function() {
-        assert.strictEqual(gameFiles.length, 55, 'expected 55 game pages, got ' + gameFiles.length);
+    it('the catalog links 56 game pages', function() {
+        assert.strictEqual(gameFiles.length, 56, 'expected 56 game pages, got ' + gameFiles.length);
     });
 
     it('the meta description states the true variant count', function() {

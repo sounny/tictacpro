@@ -63,8 +63,8 @@ describe('Tic Tac Siege — last-move marker', function() {
         await new Promise(resolve => setTimeout(resolve, 20));
     }
 
-    it('the catalog links 55 game pages', function() {
-        assert.strictEqual(gameFiles.length, 55, 'expected 55 game pages, got ' + gameFiles.length);
+    it('the catalog links 56 game pages', function() {
+        assert.strictEqual(gameFiles.length, 56, 'expected 56 game pages, got ' + gameFiles.length);
     });
 
     it('no cell is marked before the first move', function() {
@@ -114,9 +114,9 @@ describe('Tic Tac Siege — last-move marker', function() {
             'the last-move forced-colors rule must follow the wall rule');
     });
 
-    it('no game page other than Siege, Classic, Core, Corners, Four, Misere and Two uses the last-move state', function() {
+    it('no game page other than Siege, Classic, Core, Corners, Four, Misere, Two and Domino uses the last-move state', function() {
         for (const file of gameFiles) {
-            if (file === 'tic-tac-siege.html' || file === 'tic-tac-classic.html' || file === 'tic-tac-core.html' || file === 'tic-tac-corners.html' || file === 'tic-tac-four.html' || file === 'misere-tic-tac-toe.html' || file === 'tic-tac-two.html') continue;
+            if (file === 'tic-tac-siege.html' || file === 'tic-tac-classic.html' || file === 'tic-tac-core.html' || file === 'tic-tac-corners.html' || file === 'tic-tac-four.html' || file === 'misere-tic-tac-toe.html' || file === 'tic-tac-two.html' || file === 'tic-tac-domino.html') continue;
             const page = fs.readFileSync(path.join(root, file), 'utf8');
             assert.ok(!page.includes('last-move'), file + ': unexpected last-move state');
         }

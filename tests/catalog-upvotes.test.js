@@ -48,10 +48,10 @@ describe('Index catalog upvotes', function() {
         select.dispatchEvent(new window.Event('change', { bubbles: true }));
     }
 
-    it('every one of the 55 cards gains an upvote toggle button at zero', function() {
+    it('every one of the 56 cards gains an upvote toggle button at zero', function() {
         load();
         const buttons = document.querySelectorAll('.upvote-toggle');
-        assert.strictEqual(buttons.length, 55);
+        assert.strictEqual(buttons.length, 56);
         buttons.forEach(function(button) {
             assert.strictEqual(button.type, 'button');
             assert.strictEqual(button.getAttribute('aria-pressed'), 'false');
@@ -143,7 +143,7 @@ describe('Index catalog upvotes', function() {
         // it leads the upvoted group; the first game never upvoted
         // (Classic, the featured leader) heads the rest.
         assert.deepStrictEqual(names.slice(0, 3), ['Tic Tac Gravity', 'Tic Tac Quantum', 'Tic Tac Classic']);
-        assert.strictEqual(names.length, 55);
+        assert.strictEqual(names.length, 56);
     });
 
     it('upvoting while Most upvoted is the active sort re-sorts at once', function() {

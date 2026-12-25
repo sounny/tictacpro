@@ -54,7 +54,7 @@ describe('Index catalog O keyboard shortcut for the favorites toggle', function(
     it('o does not hide or show any game by itself', function() {
         load();
         press('o');
-        assert.strictEqual(document.querySelectorAll('.game-card:not([hidden])').length, 55);
+        assert.strictEqual(document.querySelectorAll('.game-card:not([hidden])').length, 56);
     });
 
     it('o still jumps to the favorites toggle while a filter is active', function() {

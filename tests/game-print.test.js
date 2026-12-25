@@ -22,8 +22,8 @@ function printBlock(file) {
 }
 
 describe('Game page print stylesheet', function() {
-    it('the catalog links 55 game pages', function() {
-        assert.strictEqual(gameFiles.length, 55, 'expected 55 game pages, got ' + gameFiles.length);
+    it('the catalog links 56 game pages', function() {
+        assert.strictEqual(gameFiles.length, 56, 'expected 56 game pages, got ' + gameFiles.length);
     });
 
     it('print still hides the interactive chrome on every game page', function() {

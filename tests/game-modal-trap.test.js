@@ -41,7 +41,7 @@ describe('Modal focus trap', function() {
 
     it('every game page carries the trap exactly once', function() {
         const files = gameFiles();
-        assert.strictEqual(files.length, 55);
+        assert.strictEqual(files.length, 56);
         for (const file of files) {
             const html = fs.readFileSync(path.join(root, file), 'utf8');
             assert.strictEqual(html.split(MARKER).length - 1, 1, `${file}: trap snippet exactly once`);

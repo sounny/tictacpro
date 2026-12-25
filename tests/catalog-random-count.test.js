@@ -41,7 +41,7 @@ describe('Index catalog random count', function() {
 
     it('starts with the whole catalog once the catalog script runs', function() {
         load();
-        assert.strictEqual(randomText(), 'Play a random game (55)');
+        assert.strictEqual(randomText(), 'Play a random game (56)');
         assert.strictEqual(document.getElementById('randomGame').disabled, false);
     });
 
@@ -50,7 +50,7 @@ describe('Index catalog random count', function() {
         search('gravity');
         assert.strictEqual(randomText(), 'Play a random game (1)');
         search('');
-        assert.strictEqual(randomText(), 'Play a random game (55)');
+        assert.strictEqual(randomText(), 'Play a random game (56)');
     });
 
     it('follows the category filter', function() {
@@ -61,14 +61,14 @@ describe('Index catalog random count', function() {
         assert.strictEqual(randomText(), 'Play a random game (12)');
         category.value = 'all';
         category.dispatchEvent(new window.Event('change', { bubbles: true }));
-        assert.strictEqual(randomText(), 'Play a random game (55)');
+        assert.strictEqual(randomText(), 'Play a random game (56)');
     });
 
     it('follows the favorites-only filter, including un-saving while it is on', function() {
         load();
         favoriteButton('tic-tac-gravity.html').click();
         favoriteButton('tic-tac-quantum.html').click();
-        assert.strictEqual(randomText(), 'Play a random game (55)');
+        assert.strictEqual(randomText(), 'Play a random game (56)');
         document.getElementById('favoritesOnly').click();
         assert.strictEqual(randomText(), 'Play a random game (2)');
         favoriteButton('tic-tac-gravity.html').click();
@@ -87,7 +87,7 @@ describe('Index catalog random count', function() {
         search('gravity');
         assert.strictEqual(randomText(), 'Play a random game (1)');
         document.getElementById('clearFilters').click();
-        assert.strictEqual(randomText(), 'Play a random game (55)');
+        assert.strictEqual(randomText(), 'Play a random game (56)');
         assert.strictEqual(document.getElementById('randomGame').disabled, false);
     });
 

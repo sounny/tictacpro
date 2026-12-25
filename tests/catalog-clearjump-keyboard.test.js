@@ -112,7 +112,7 @@ describe('Index catalog E keyboard shortcut for the clear filters button', funct
         assert.strictEqual(document.activeElement, button);
         button.click();
         assert.strictEqual(document.getElementById('gameSearch').value, '');
-        assert.strictEqual(document.querySelectorAll('.game-card:not([hidden])').length, 55);
+        assert.strictEqual(document.querySelectorAll('.game-card:not([hidden])').length, 56);
         assert.strictEqual(button.hidden, true);
     });
 });

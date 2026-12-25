@@ -44,22 +44,22 @@ describe('Index catalog clear-filters button', function() {
     it('starts hidden in the markup and stays hidden with the default filters', function() {
         assert.ok(html.includes('id="clearFilters" class="clear-filters" hidden aria-keyshortcuts="c e"'), 'button must start hidden in the HTML');
         assert.strictEqual(clearFilters.hidden, true);
-        assert.strictEqual(shownNames().length, 55);
+        assert.strictEqual(shownNames().length, 56);
     });
 
     it('style.css hides the button while it carries the hidden attribute', function() {
         assert.ok(/\.clear-filters\[hidden\]\s*\{\s*display:\s*none;?\s*\}/.test(css), 'style.css must hide .clear-filters[hidden]');
     });
 
-    it('appears when a search narrows the catalog, and clearing restores all 55 games', function() {
+    it('appears when a search narrows the catalog, and clearing restores all 56 games', function() {
         search('gravity');
         assert.deepStrictEqual(shownNames(), ['Tic Tac Gravity']);
         assert.strictEqual(clearFilters.hidden, false);
 
         clearFilters.click();
         assert.strictEqual(input.value, '');
-        assert.strictEqual(shownNames().length, 55);
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 55 games.');
+        assert.strictEqual(shownNames().length, 56);
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 56 games.');
         assert.strictEqual(clearFilters.hidden, true, 'button hides again once nothing is filtered');
         assert.strictEqual(document.activeElement, input, 'clearing returns focus to the search box');
         assert.strictEqual(window.location.search, '', 'clearing drops the filter parameters from the URL');
@@ -85,7 +85,7 @@ describe('Index catalog clear-filters button', function() {
         assert.notStrictEqual(orderedNames()[0], 'Tic Tac Classic');
         clearFilters.click();
         assert.strictEqual(orderedNames()[0], 'Tic Tac Classic');
-        assert.strictEqual(shownNames().length, 55);
+        assert.strictEqual(shownNames().length, 56);
     });
 
     it('the no-results clear button now resets the sort too', function() {
@@ -95,7 +95,7 @@ describe('Index catalog clear-filters button', function() {
         document.getElementById('clearSearch').click();
         assert.strictEqual(document.getElementById('gameSort').value, 'featured');
         assert.strictEqual(orderedNames()[0], 'Tic Tac Classic');
-        assert.strictEqual(shownNames().length, 55);
+        assert.strictEqual(shownNames().length, 56);
         assert.strictEqual(clearFilters.hidden, true);
     });
 });

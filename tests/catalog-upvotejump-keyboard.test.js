@@ -54,7 +54,7 @@ describe('Index catalog A/Z keyboard shortcuts for the shown games upvote button
         press('z');
         assert.strictEqual(document.activeElement, button);
         assert.strictEqual(button.getAttribute('aria-pressed'), 'false');
-        assert.ok(button.getAttribute('aria-label').includes('Tic Tac Stack'));
+        assert.ok(button.getAttribute('aria-label').includes('Tic Tac Domino'));
     });
 
     it('capital A and Z (Shift held) move focus to the upvote buttons too', function() {
