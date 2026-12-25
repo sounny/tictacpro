@@ -341,6 +341,11 @@
                 const winnerName = (gameMode === 'PvC' && winner === 'O') ? "Computer (O)" : `Player ${winner}`;
                 statusElement.textContent = `${winnerName} wins!`;
                 showModal(`${winnerName} wins the match ${scores.X}–${scores.O}! Congratulations!`);
+                winningConditions.forEach(condition => {
+                    if (condition.every(index => board[index] === winner)) {
+                        condition.forEach(index => { gameBoardElement.children[index].classList.add('bg-yellow-400', 'text-slate-800'); });
+                    }
+                });
             }
         }
 
