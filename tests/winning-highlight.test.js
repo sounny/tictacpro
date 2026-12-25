@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
 
-// Trio, Tsunami, Adjacent, Core, Corners, Blitz, Dice, Double, Eclipse, Fog, Pass, Loot, Poison, Score, Shrink, Steal and Trivia carried the print / forced-colors CSS for the shared
+// Trio, Tsunami, Adjacent, Core, Corners, Blitz, Dice, Double, Eclipse, Fog, Pass, Loot, Poison, Score, Shrink, Steal, Trivia, Hex, Capture and Twin carried the print / forced-colors CSS for the shared
 // .bg-yellow-400 winning highlight but never added the class in their
 // game logic, so their winning lines stayed unhighlighted while the
 // other games lit theirs up. These tests pin the wiring: the winning
@@ -540,6 +540,94 @@ describe('Winning-line highlight (Shrink, Steal and Trivia)', function() {
         assert.deepStrictEqual(highlighted(window, '.cell'), []);
         playCells(document, [4, 2]);
         assert.deepStrictEqual(highlighted(window, '.cell'), [0, 1, 2]);
+        document.getElementById('resetButton').click();
+        await wait(50);
+        assert.deepStrictEqual(highlighted(window, '.cell'), []);
+    });
+});
+
+describe('Winning-line highlight (Hex, Capture and Twin)', function() {
+    this.timeout(10000);
+
+    async function start2P(window) {
+        await ready(window);
+        const { document } = window;
+        document.getElementById('vsPlayer').click();
+        await wait(50);
+        return document;
+    }
+    function playCells(document, seq) { seq.forEach(i => document.querySelectorAll('.cell')[i].click()); }
+
+    it('Hex highlights exactly the winning top row for X', async function() {
+        const window = load('hex-tac-toe.html');
+        const document = await start2P(window);
+        playCells(document, [0, 3, 1, 4, 2]); // X: 0,1,2 (same win as hex.test.js)
+        assert.strictEqual(document.getElementById('status').textContent, 'Player X wins!');
+        assert.deepStrictEqual(highlighted(window, '.cell'), [0, 1, 2]);
+    });
+
+    it('Hex highlights nothing mid-game and reset clears the highlight', async function() {
+        const window = load('hex-tac-toe.html');
+        const document = await start2P(window);
+        playCells(document, [0, 3, 1]);
+        assert.deepStrictEqual(highlighted(window, '.cell'), []);
+        playCells(document, [4, 2]);
+        assert.deepStrictEqual(highlighted(window, '.cell'), [0, 1, 2]);
+        document.getElementById('reset').click();
+        await wait(50);
+        assert.deepStrictEqual(highlighted(window, '.cell'), []);
+    });
+
+    it('Capture highlights exactly the winning top row for X', async function() {
+        const window = load('tic-tac-capture.html');
+        const document = await start2P(window);
+        playCells(document, [0, 1, 2, 5, 3]); // capture builds XXX, X at 3 completes four (capture.test.js)
+        assert.strictEqual(document.getElementById('status').textContent.includes('Player X'), true);
+        assert.deepStrictEqual(highlighted(window, '.cell'), [0, 1, 2, 3]);
+    });
+
+    it('Capture highlights exactly the winning column for X', async function() {
+        const window = load('tic-tac-capture.html');
+        const document = await start2P(window);
+        playCells(document, [0, 1, 4, 2, 8, 3, 12]); // X: 0,4,8,12 (capture.test.js)
+        assert.strictEqual(document.getElementById('status').textContent.includes('Player X'), true);
+        assert.deepStrictEqual(highlighted(window, '.cell'), [0, 4, 8, 12]);
+    });
+
+    it('Capture highlights nothing mid-game and reset clears the highlight', async function() {
+        const window = load('tic-tac-capture.html');
+        const document = await start2P(window);
+        playCells(document, [0, 1, 2]);
+        assert.deepStrictEqual(highlighted(window, '.cell'), []);
+        playCells(document, [5, 3]);
+        assert.deepStrictEqual(highlighted(window, '.cell'), [0, 1, 2, 3]);
+        document.getElementById('resetButton').click();
+        await wait(50);
+        assert.deepStrictEqual(highlighted(window, '.cell'), []);
+    });
+
+    it('Twin highlights both banked lines when the second line wins', async function() {
+        const window = load('twin-tac-toe.html');
+        const document = await start2P(window);
+        playCells(document, [0, 3, 1, 4, 2, 8, 5, 9, 10]); // X lines 0-1-2 and 0-5-10 (twin.test.js)
+        assert.strictEqual(document.getElementById('status').textContent, 'Player X wins!');
+        assert.deepStrictEqual(highlighted(window, '.cell'), [0, 1, 2, 5, 10]);
+    });
+
+    it('Twin highlights nothing for a single banked line', async function() {
+        const window = load('twin-tac-toe.html');
+        const document = await start2P(window);
+        playCells(document, [0, 3, 1, 4, 2]); // X completes only 0-1-2 — no win yet
+        assert.strictEqual(document.getElementById('status').textContent, 'Player O turn');
+        assert.deepStrictEqual(highlighted(window, '.cell'), []);
+    });
+
+    it('Twin highlights both lines completed by one move, and reset clears them', async function() {
+        const window = load('twin-tac-toe.html');
+        const document = await start2P(window);
+        playCells(document, [1, 24, 2, 23, 5, 18, 10, 19, 0]); // 0 completes 0-1-2 and 0-5-10 (twin.test.js)
+        assert.strictEqual(document.getElementById('status').textContent, 'Player X wins!');
+        assert.deepStrictEqual(highlighted(window, '.cell'), [0, 1, 2, 5, 10]);
         document.getElementById('resetButton').click();
         await wait(50);
         assert.deepStrictEqual(highlighted(window, '.cell'), []);

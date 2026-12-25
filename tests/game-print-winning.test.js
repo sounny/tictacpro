@@ -55,7 +55,7 @@ describe('Game page print stylesheet — winning-cell highlight', function() {
             const html = fs.readFileSync(path.join(root, file), 'utf8');
             if (/classList\.add\('bg-yellow-400',\s*'text-slate-800'\)/.test(html)) highlightPages += 1;
         }
-        assert.strictEqual(highlightPages, 46,
-            'expected 46 pages highlighting winning cells with bg-yellow-400, got ' + highlightPages);
+        assert.strictEqual(highlightPages, 49,
+            'expected 49 pages highlighting winning cells with bg-yellow-400, got ' + highlightPages);
     });
 });

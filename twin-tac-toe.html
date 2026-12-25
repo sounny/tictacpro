@@ -257,7 +257,8 @@
         function endGame(tie,winner=null){
             gameActive=false;
             if(tie){ statusElement.textContent="It's a tie!"; showModal("It's a tie!"); }
-            else { const name=gameMode==='PvC'&&winner==='O'?"Computer (O)":"Player "+winner; statusElement.textContent=`${name} wins!`; showModal(`${name} wins!`); }
+            else { const name=gameMode==='PvC'&&winner==='O'?"Computer (O)":"Player "+winner; statusElement.textContent=`${name} wins!`; showModal(`${name} wins!`);
+                winningLines.forEach((line,i)=>{ if(playerLines[winner].has(i)){ line.forEach(index=>{ gameBoardElement.children[index].classList.add('bg-yellow-400', 'text-slate-800'); }); } }); }
         }
         vsPlayerButton.addEventListener('click',()=>{gameMode='2P';currentPlayer='X';modeSelectionDiv.classList.add('hidden');gameAreaDiv.classList.remove('hidden');initializeGame();});
         vsComputerButton.addEventListener('click',()=>{gameMode='PvC';currentPlayer='X';modeSelectionDiv.classList.add('hidden');gameAreaDiv.classList.remove('hidden');initializeGame();});
