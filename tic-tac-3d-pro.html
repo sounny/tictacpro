@@ -309,24 +309,43 @@ function makeMove(index, cube) {
     const sprite = createTextSprite(currentPlayer, color);
     cube.add(sprite);
 
-    flashCube(cube, currentPlayer === 'X' ? 0xfca5a5 : 0xbfdbfe);
-
-    if (checkWin(currentPlayer)) {
+    const winningLine = getWinningLine(currentPlayer);
+    if (winningLine) {
+        // No flash on the winning move: flashCube restores the cube's
+        // original colour after 250ms and would erase the highlight.
+        highlightWinningLine(winningLine);
         document.getElementById('status').textContent = `Player ${currentPlayer} wins!`;
         gameActive = false;
         showModal(`Player ${currentPlayer} wins!`);
     } else if (board.every(c => c !== '')) {
+        flashCube(cube, currentPlayer === 'X' ? 0xfca5a5 : 0xbfdbfe);
         document.getElementById('status').textContent = "It's a tie!";
         gameActive = false;
         showModal("It's a tie!");
     } else {
+        flashCube(cube, currentPlayer === 'X' ? 0xfca5a5 : 0xbfdbfe);
         currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
         document.getElementById('status').textContent = `Player ${currentPlayer}'s turn`;
     }
 }
 
+function getWinningLine(player) {
+    return winningConditions.find(cond => cond.every(i => board[i] === player)) || null;
+}
+
 function checkWin(player) {
-    return winningConditions.some(cond => cond.every(i => board[i] === player));
+    return getWinningLine(player) !== null;
+}
+
+// The WebGL counterpart of the other variants' bg-yellow-400 winning
+// highlight: the three winning cubes turn yellow-400 (#facc15) and stay
+// that colour until Restart restores every cube to 0x4b5563.
+function highlightWinningLine(line) {
+    if (!line) return;
+    line.forEach(i => {
+        const cube = cubes[i];
+        if (cube) cube.material.color.set(0xfacc15);
+    });
 }
 
 function animate() {
@@ -352,7 +371,7 @@ resetBtn.addEventListener('click', () => {
         initialized = true;
     }
     board.fill('');
-    cubes.forEach(c => { while(c.children.length) c.remove(c.children[0]); });
+    cubes.forEach(c => { c.material.color.set(0x4b5563); while(c.children.length) c.remove(c.children[0]); });
     currentPlayer = 'X';
     document.getElementById('status').textContent = `Player ${currentPlayer}'s turn`;
     gameActive = true;

@@ -52,14 +52,19 @@ function createGame() {
     let currentPlayer = 'X';
     let gameActive = true;
     let status = "Player X's turn";
-    function checkWin(player) {
-        return winningConditions.some(cond => cond.every(i => board[i] === player));
+    function getWinningLine(player) {
+        return winningConditions.find(cond => cond.every(i => board[i] === player)) || null;
     }
+    function checkWin(player) {
+        return getWinningLine(player) !== null;
+    }
+    let winningLine = null;
     function play(index) {
         if (!gameActive) return;
         if (board[index] !== '') return;
         board[index] = currentPlayer;
-        if (checkWin(currentPlayer)) {
+        winningLine = getWinningLine(currentPlayer);
+        if (winningLine) {
             status = `Player ${currentPlayer} wins!`;
             gameActive = false;
         } else if (board.every(c => c !== '')) {
@@ -75,6 +80,7 @@ function createGame() {
         play,
         playMoves(moves) { moves.forEach(play); },
         status: () => status,
+        winningLine: () => winningLine,
         marks(symbol) { return board.filter(c => c === symbol).length; },
     };
 }
@@ -173,6 +179,16 @@ describe('3D Tic Tac Toe Pro Game Logic', function() {
             assert.ok(html.includes('`Player ${currentPlayer} wins!`'));
             assert.ok(html.includes('"It\'s a tie!"'));
             assert.ok(html.includes('`Player ${currentPlayer}\'s turn`'));
+        });
+        it('should highlight exactly the winning cubes in yellow until Restart', function() {
+            assert.ok(html.includes('function getWinningLine(player)'), 'getWinningLine missing');
+            assert.ok(html.includes('winningConditions.find(cond => cond.every(i => board[i] === player)) || null'));
+            assert.ok(html.includes('function highlightWinningLine(line)'), 'highlightWinningLine missing');
+            assert.ok(html.includes('cube.material.color.set(0xfacc15)'), 'winning cubes should turn yellow-400');
+            assert.ok(html.includes('const winningLine = getWinningLine(currentPlayer);'));
+            assert.ok(html.includes('highlightWinningLine(winningLine);'));
+            assert.ok(html.includes('c.material.color.set(0x4b5563);'), 'Restart should restore cube colour');
+            assert.ok(html.includes('color: 0x4b5563'), 'restored colour should match createBoard');
         });
     });
 
@@ -285,6 +301,20 @@ describe('3D Tic Tac Toe Pro Game Logic', function() {
             assert.strictEqual(game.status(), 'Player O wins!');
         });
 
+        it('should expose no winning line before a line is completed', function() {
+            const game = createGame();
+            game.playMoves([0, 9, 1]);
+            assert.strictEqual(game.winningLine(), null);
+        });
+
+        it('should expose exactly the winning line for X and O wins', function() {
+            const gx = createGame();
+            gx.playMoves([0, 9, 1, 10, 2]);
+            assert.deepStrictEqual(gx.winningLine(), [0, 1, 2]);
+            const go = createGame();
+            go.playMoves([0, 2, 1, 13, 9, 24]);
+            assert.deepStrictEqual(go.winningLine(), [2, 13, 24]);
+        });
         it('should not allow moves after the game has ended', function() {
             const game = createGame();
             game.playMoves([0, 9, 1, 10, 2]); // X wins the top row
