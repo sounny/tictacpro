@@ -263,6 +263,11 @@
             if (checkWin(player)) {
                 statusElement.textContent = `Player ${player} wins!`;
                 gameActive = false;
+                winningConditions.forEach(cond => {
+                    if (cond.every(idx => board[idx] === player)) {
+                        cond.forEach(idx => { gameBoardElement.children[idx].classList.add('bg-yellow-400', 'text-slate-800'); });
+                    }
+                });
                 showModal(`Player ${player} wins!`);
             } else if (board.every(c => c !== '')) {
                 statusElement.textContent = "It's a tie!";
