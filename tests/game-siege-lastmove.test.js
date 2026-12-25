@@ -114,9 +114,9 @@ describe('Tic Tac Siege — last-move marker', function() {
             'the last-move forced-colors rule must follow the wall rule');
     });
 
-    it('no game page other than Siege, Classic, Core, Corners, Five, Four, Gravity, Misere, Two and Domino uses the last-move state', function() {
+    it('no game page other than Siege, Ban, Classic, Core, Corners, Five, Four, Gravity, Misere, Two and Domino uses the last-move state', function() {
         for (const file of gameFiles) {
-            if (file === 'tic-tac-siege.html' || file === 'tic-tac-classic.html' || file === 'tic-tac-core.html' || file === 'tic-tac-corners.html' || file === 'tic-tac-five.html' || file === 'tic-tac-four.html' || file === 'misere-tic-tac-toe.html' || file === 'tic-tac-two.html' || file === 'tic-tac-domino.html' || file === 'tic-tac-gravity.html') continue;
+            if (file === 'tic-tac-siege.html' || file === 'tic-tac-ban.html' || file === 'tic-tac-classic.html' || file === 'tic-tac-core.html' || file === 'tic-tac-corners.html' || file === 'tic-tac-five.html' || file === 'tic-tac-four.html' || file === 'misere-tic-tac-toe.html' || file === 'tic-tac-two.html' || file === 'tic-tac-domino.html' || file === 'tic-tac-gravity.html') continue;
             const page = fs.readFileSync(path.join(root, file), 'utf8');
             assert.ok(!page.includes('last-move'), file + ': unexpected last-move state');
         }
