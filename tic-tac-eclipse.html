@@ -286,6 +286,11 @@
 
             renderBoard();
             if (checkWin()) {
+                winningLines.forEach(line => {
+                    if (line.every(index => board[index] === currentPlayer)) {
+                        line.forEach(index => { boardElement.children[index].classList.add('bg-yellow-400', 'text-slate-800'); });
+                    }
+                });
                 statusElement.textContent = `Player ${currentPlayer} wins!`;
                 gameActive = false;
                 eclipseBadge.textContent = 'Game over';
@@ -320,6 +325,7 @@
         function renderBoard() {
             Array.from(boardElement.children).forEach((cell, index) => {
                 cell.textContent = board[index];
+                cell.classList.remove('bg-yellow-400', 'text-slate-800');
                 cell.classList.toggle('x', board[index] === 'X');
                 cell.classList.toggle('o', board[index] === 'O');
                 const shadowed = cornersShadowed && cornerIndices.includes(index) && !board[index];

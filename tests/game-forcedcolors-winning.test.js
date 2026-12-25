@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '..');
 const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const gameFiles = [...new Set([...indexHtml.matchAll(/href="([^"]+\.html)"/g)].map((m) => m[1]))];
 
-// When a game is won, 37 variants highlight the winning cells in script by
+// When a game is won, 40 variants highlight the winning cells in script by
 // adding the Tailwind classes bg-yellow-400 and text-slate-800. In
 // forced-colors mode (Windows High Contrast) the browser overrides every
 // background with system colours, so that yellow fill disappears: a
@@ -45,7 +45,7 @@ describe('Game page forced-colors stylesheet — winning-cell highlight', functi
             const html = fs.readFileSync(path.join(root, file), 'utf8');
             if (/classList\.add\('bg-yellow-400',\s*'text-slate-800'\)/.test(html)) highlightPages += 1;
         }
-        assert.strictEqual(highlightPages, 37,
-            'expected 37 pages highlighting winning cells with bg-yellow-400, got ' + highlightPages);
+        assert.strictEqual(highlightPages, 40,
+            'expected 40 pages highlighting winning cells with bg-yellow-400, got ' + highlightPages);
     });
 });

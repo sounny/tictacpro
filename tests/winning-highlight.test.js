@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
 
-// Trio, Tsunami, Adjacent, Core, Corners, Blitz, Dice and Double carried the print / forced-colors CSS for the shared
+// Trio, Tsunami, Adjacent, Core, Corners, Blitz, Dice, Double, Eclipse, Fog and Pass carried the print / forced-colors CSS for the shared
 // .bg-yellow-400 winning highlight but never added the class in their
 // game logic, so their winning lines stayed unhighlighted while the
 // other games lit theirs up. These tests pin the wiring: the winning
@@ -283,6 +283,83 @@ describe('Winning-line highlight (Blitz, Dice and Double)', function() {
         playCells(document, [0, 4, 8, 1]);
         assert.deepStrictEqual(highlighted(window, '.cell'), []);
         playCells(document, [2]);
+        assert.deepStrictEqual(highlighted(window, '.cell'), [0, 1, 2]);
+        document.getElementById('resetButton').click();
+        await wait(50);
+        assert.deepStrictEqual(highlighted(window, '.cell'), []);
+    });
+});
+
+describe('Winning-line highlight (Eclipse, Fog and Pass)', function() {
+    this.timeout(10000);
+
+    it('Eclipse highlights exactly the winning top row for X', async function() {
+        const window = load('tic-tac-eclipse.html');
+        await ready(window);
+        const { document } = window;
+        const cells = () => document.getElementById('board').children;
+        // Same win as eclipse.test.js: O takes center, X plays edge 1 while shadowed, then corner 2.
+        [0, 4, 1, 3, 2].forEach(i => cells()[i].click());
+        assert.strictEqual(document.getElementById('status').textContent, 'Player X wins!');
+        assert.deepStrictEqual(highlighted(window, '#board .cell'), [0, 1, 2]);
+    });
+
+    it('Eclipse reset clears the highlight with the board', async function() {
+        const window = load('tic-tac-eclipse.html');
+        await ready(window);
+        const { document } = window;
+        const cells = () => document.getElementById('board').children;
+        [0, 4, 1, 3, 2].forEach(i => cells()[i].click());
+        assert.deepStrictEqual(highlighted(window, '#board .cell'), [0, 1, 2]);
+        document.getElementById('resetButton').click();
+        assert.deepStrictEqual(highlighted(window, '#board .cell'), []);
+        assert.strictEqual(cells()[0].textContent, '');
+    });
+
+    it('Fog highlights exactly the winning top row for X', async function() {
+        const window = load('tic-tac-fog.html');
+        await ready(window);
+        const { document } = window;
+        document.getElementById('vsPlayer').click();
+        await wait(50);
+        [0, 3, 1, 4, 2].forEach(i => document.querySelectorAll('.cell')[i].click());
+        assert.strictEqual(document.getElementById('status').textContent, 'Player X wins!');
+        assert.deepStrictEqual(highlighted(window, '.cell'), [0, 1, 2]);
+    });
+
+    it('Fog reset clears the highlight with the board', async function() {
+        const window = load('tic-tac-fog.html');
+        await ready(window);
+        const { document } = window;
+        document.getElementById('vsPlayer').click();
+        await wait(50);
+        [0, 3, 1, 4, 2].forEach(i => document.querySelectorAll('.cell')[i].click());
+        assert.deepStrictEqual(highlighted(window, '.cell'), [0, 1, 2]);
+        document.getElementById('resetButton').click();
+        await wait(50);
+        assert.deepStrictEqual(highlighted(window, '.cell'), []);
+    });
+
+    it('Pass highlights exactly the winning top row for X', async function() {
+        const window = load('tic-tac-pass.html');
+        await ready(window);
+        const { document } = window;
+        document.getElementById('vsPlayer').click();
+        await wait(50);
+        [0, 3, 1, 4, 2].forEach(i => document.querySelectorAll('.cell')[i].click());
+        assert.strictEqual(document.getElementById('status').textContent.includes('Player X'), true);
+        assert.deepStrictEqual(highlighted(window, '.cell'), [0, 1, 2]);
+    });
+
+    it('Pass highlights nothing mid-game and reset clears the highlight', async function() {
+        const window = load('tic-tac-pass.html');
+        await ready(window);
+        const { document } = window;
+        document.getElementById('vsPlayer').click();
+        await wait(50);
+        [0, 3, 1].forEach(i => document.querySelectorAll('.cell')[i].click());
+        assert.deepStrictEqual(highlighted(window, '.cell'), []);
+        [4, 2].forEach(i => document.querySelectorAll('.cell')[i].click());
         assert.deepStrictEqual(highlighted(window, '.cell'), [0, 1, 2]);
         document.getElementById('resetButton').click();
         await wait(50);
