@@ -377,6 +377,11 @@
                 const winnerName = playerName(winner);
                 statusElement.textContent = `${winnerName} wins!`;
                 showModal(`${winnerName} wins! Congratulations!`);
+                winningConditions.forEach(condition => {
+                    if (condition.every(index => topMark(index) === winner)) {
+                        condition.forEach(index => { gameBoardElement.children[index].classList.add('bg-yellow-400', 'text-slate-800'); });
+                    }
+                });
             }
         }
 

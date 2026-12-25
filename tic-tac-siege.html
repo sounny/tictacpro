@@ -433,12 +433,29 @@
             return lines.filter(l => l.length >= WIN_COUNT);
         }
 
+        function winningRun(b, player) {
+            for (let line of getLines()) {
+                let run = [];
+                for (let idx of line) {
+                    if (b[idx] === player) {
+                        run.push(idx);
+                    } else {
+                        if (run.length >= WIN_COUNT) return run;
+                        run = [];
+                    }
+                }
+                if (run.length >= WIN_COUNT) return run;
+            }
+            return [];
+        }
+
         function endGame(winner) {
             gameActive = false;
             if (winner) {
                 const name = (gameMode === 'PvC' && winner === 'O') ? "Computer" : `Player ${winner}`;
                 statusElement.textContent = `${name} Wins!`;
                 showModal(`${name} has claimed victory in the siege!`);
+                winningRun(board, winner).forEach(index => { gameBoardElement.children[index].classList.add('bg-yellow-400', 'text-slate-800'); });
             } else {
                 statusElement.textContent = "Siege Stalemate!";
                 showModal("Neither side could break through. It's a draw!");

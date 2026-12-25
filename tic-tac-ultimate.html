@@ -205,6 +205,7 @@
         let boards = [];
         let bigBoard = [];
         let activeBoard = -1;
+        let winningBoards = [];
         let currentPlayer = 'X';
         let gameActive = false;
         let gameMode = '';
@@ -217,6 +218,7 @@
         function initializeGame(){
             boards = Array.from({length:9}, () => Array(9).fill(''));
             bigBoard = Array(9).fill('');
+            winningBoards = [];
             activeBoard = -1;
             gameActive = true;
             renderBoard();
@@ -237,6 +239,7 @@
                 mini.forEach((mark, cIndex) => {
                     const cell = document.createElement('div');
                     cell.classList.add('cell');
+                    if(winningBoards.includes(bIndex)) cell.classList.add('bg-yellow-400', 'text-slate-800');
                     if(mark==='X') cell.classList.add('x');
                     if(mark==='O') cell.classList.add('o');
                     cell.textContent = mark==='X'||mark==='O'?mark:'';
@@ -331,6 +334,7 @@
                 const name = gameMode==='PvC' && winner==='O' ? 'Computer (O)' : `Player ${winner}`;
                 statusElement.textContent = `${name} wins!`;
                 showModal(`${name} wins the big board!`);
+                winningBoards = winningConditions.find(cond => cond.every(i => bigBoard[i]===winner)) || [];
             }
         }
 
