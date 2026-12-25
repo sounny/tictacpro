@@ -55,6 +55,7 @@
         .cell.o {
             color: #3b82f6; /* blue-500 */
         }
+        .cell.last-move { outline: 2px solid #fbbf24; outline-offset: -2px; }
         /* Responsive adjustments */
         @media (max-width: 600px) {
             .cell {
@@ -147,11 +148,13 @@
             main .cell.x { color: #b91c1c !important; }
             main .cell.o { color: #1d4ed8 !important; }
             main .bg-yellow-400 { background: #fef08a !important; background-color: #fef08a !important; border: 3px solid #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            main .cell.last-move { outline: 2px solid #b45309 !important; }
         }
         @media (forced-colors: active) {
             .cell, button, a { forced-color-adjust: auto; }
             button:focus-visible, a:focus-visible, .cell:focus { outline: 3px solid Highlight !important; outline-offset: 2px; }
             .bg-yellow-400 { outline: 3px solid Highlight !important; outline-offset: -3px; }
+            .cell.last-move { outline: 3px solid Highlight !important; outline-offset: -2px; }
             h1 { background: none !important; -webkit-text-fill-color: CanvasText; color: CanvasText !important; }
         }
     </style>
@@ -263,6 +266,7 @@
         let gameMode = ''; // '2P' or 'PvC'
         let playerBombUsed = { 'X': false, 'O': false };
         let bombModeActive = false;
+        let lastMoveIndex = -1;
         const bombButton = document.getElementById('bombButton');
 
         const winningConditions = [
@@ -358,6 +362,7 @@
             gameActive = true;
             playerBombUsed = { 'X': false, 'O': false };
             bombModeActive = false;
+            lastMoveIndex = -1;
             // currentPlayer = 'X'; // Reset based on mode later
             statusElement.textContent = `${gameMode === 'PvC' && currentPlayer === 'O' ? "Computer's (O)" : `Player ${currentPlayer}'s`} turn`;
             renderBoard();
@@ -381,6 +386,7 @@
                 cell.classList.add('cell', 'rounded-md'); // Cells have their own background now
                 if (mark === 'X') cell.classList.add('x');
                 if (mark === 'O') cell.classList.add('o');
+                if (index === lastMoveIndex) cell.classList.add('last-move');
                 cell.textContent = mark;
                 cell.dataset.index = index;
                 cell.setAttribute('aria-label', `Cell ${index + 1}, currently ${mark || 'empty'}`);
@@ -405,6 +411,9 @@
                 if (playerBombUsed[currentPlayer]) return; // Should be handled by button state
 
                 detonateBomb(clickedCellIndex);
+                // A bomb is not a move and never takes the marker; if the
+                // blast cleared the marked cell, the marker goes with it.
+                if (lastMoveIndex >= 0 && board[lastMoveIndex] === '') lastMoveIndex = -1;
                 playerBombUsed[currentPlayer] = true;
                 bombModeActive = false;
                 renderBoard();
@@ -472,6 +481,8 @@
         function makeMove(index, player) {
             if (board[index] === '' && gameActive) {
                 board[index] = player;
+                lastMoveIndex = index;
+                [...gameBoardElement.children].forEach((c, idx) => c.classList.toggle('last-move', idx === lastMoveIndex));
                 const cellElement = gameBoardElement.children[index];
                 cellElement.textContent = player;
                 if (player === 'X') cellElement.classList.add('x');
