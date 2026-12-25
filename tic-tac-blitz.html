@@ -353,7 +353,7 @@
             gameActive = false;
             clearTimeout(timerId); clearInterval(countdownId);
             if (tie) { statusElement.textContent = "It's a tie!"; showModal("It's a tie!"); }
-            else if (winner) { const name = gameMode === 'PvC' && winner === 'O' ? "Computer (O)" : "Player " + winner; statusElement.textContent = `${name} wins!`; showModal(`${name} wins!`); }
+            else if (winner) { const name = gameMode === 'PvC' && winner === 'O' ? "Computer (O)" : "Player " + winner; statusElement.textContent = `${name} wins!`; showModal(`${name} wins!`); winningConditions.forEach(condition => { if (condition.every(index => board[index] === winner)) { condition.forEach(index => { gameBoardElement.children[index].classList.add('bg-yellow-400', 'text-slate-800'); }); } }); }
         }
 
         function toggleBoardInteraction(enable) { Array.from(document.querySelectorAll('.cell')).forEach(c => { c.style.pointerEvents = enable ? 'auto' : 'none'; }); }
