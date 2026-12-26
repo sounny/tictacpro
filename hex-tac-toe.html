@@ -66,6 +66,7 @@
         .cell.o::before { background: #1e293b; border-color: #3b82f6; }
         .cell.x { color: #ef4444; }
         .cell.o { color: #3b82f6; }
+        .cell.last-move { outline: 2px solid #fbbf24; outline-offset: -2px; }
         .status { margin-top: 1rem; }
         @media (max-width: 640px) {
             .board { grid-template-columns: repeat(3, 80px); }
@@ -111,11 +112,13 @@
             main .cell.x { color: #b91c1c !important; }
             main .cell.o { color: #1d4ed8 !important; }
             main .bg-yellow-400 { background: #fef08a !important; background-color: #fef08a !important; border: 3px solid #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            main .cell.last-move { outline: 2px solid #b45309 !important; }
         }
         @media (forced-colors: active) {
             .cell, button, a { forced-color-adjust: auto; }
             button:focus-visible, a:focus-visible, .cell:focus { outline: 3px solid Highlight !important; outline-offset: 2px; }
             .bg-yellow-400 { outline: 3px solid Highlight !important; outline-offset: -3px; }
+            .cell.last-move { outline: 3px solid Highlight !important; outline-offset: -2px; }
         }
 
         /* Result modal: same dialog the other games use, replacing the
@@ -220,6 +223,7 @@ let board = Array(9).fill('');
 let gameMode = '2P';
 let currentPlayer = 'X';
 let gameActive = true;
+let lastMoveIndex = -1;
 
 const winningConditions = [
     [0,1,2], [3,4,5], [6,7,8],
@@ -234,6 +238,7 @@ function renderBoard(){
         cell.classList.add('cell');
         if(mark==='X') cell.classList.add('x');
         if(mark==='O') cell.classList.add('o');
+        if(idx===lastMoveIndex) cell.classList.add('last-move');
         cell.textContent = mark;
         cell.dataset.index = idx;
         cell.setAttribute('role', 'button');
@@ -251,6 +256,7 @@ function handleCellClick(e){
     if(board[index]!=='' ) return;
     if(gameMode==='PvC' && currentPlayer==='O') return;
     board[index]=currentPlayer;
+    lastMoveIndex=index;
     renderBoard();
     if(checkWin(currentPlayer)){
         endGame(false,currentPlayer);
@@ -297,6 +303,7 @@ function computerMove(){
     }
     if(move===-1){ move = available[Math.floor(Math.random()*available.length)]; }
     board[move]='O';
+    lastMoveIndex=move;
     renderBoard();
     if(checkWin('O')){ endGame(false,'O'); return; }
     if(board.every(c=>c!=='')){ endGame(true); return; }
@@ -333,6 +340,7 @@ function startGame(){
     board=Array(9).fill('');
     currentPlayer='X';
     gameActive=true;
+    lastMoveIndex=-1;
     modeSelection.classList.add('hidden');
     gameArea.classList.remove('hidden');
     renderBoard();
@@ -344,6 +352,7 @@ resetBtn.addEventListener('click', ()=>{
     board=Array(9).fill('');
     currentPlayer='X';
     gameActive=true;
+    lastMoveIndex=-1;
     renderBoard();
     statusElement.textContent='Player X\'s turn';
 });
