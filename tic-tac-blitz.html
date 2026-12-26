@@ -61,6 +61,8 @@
             color: #3b82f6;
         }
 
+        .cell.last-move { outline: 2px solid #fbbf24; outline-offset: -2px; }
+
         @media(max-width:600px) {
             .cell {
                 width: 80px;
@@ -144,11 +146,13 @@
             main .cell.x { color: #b91c1c !important; }
             main .cell.o { color: #1d4ed8 !important; }
             main .bg-yellow-400 { background: #fef08a !important; background-color: #fef08a !important; border: 3px solid #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            main .cell.last-move { outline: 2px solid #b45309 !important; }
         }
         @media (forced-colors: active) {
             .cell, button, a { forced-color-adjust: auto; }
             button:focus-visible, a:focus-visible, .cell:focus { outline: 3px solid Highlight !important; outline-offset: 2px; }
             .bg-yellow-400 { outline: 3px solid Highlight !important; outline-offset: -3px; }
+            .cell.last-move { outline: 3px solid Highlight !important; outline-offset: -2px; }
             h1 { background: none !important; -webkit-text-fill-color: CanvasText; color: CanvasText !important; }
         }
     </style>
@@ -260,6 +264,7 @@
         let currentPlayer = 'X';
         let gameActive = true;
         let gameMode = '';
+        let lastMoveIndex = -1;
         let timerId = null; let countdownId = null; let timeLeft = 5;
         let aiTimeout;
 
@@ -276,6 +281,7 @@
 
         function initializeGame() {
             board = ['', '', '', '', '', '', '', '', ''];
+            lastMoveIndex = -1;
             gameActive = true;
             statusElement.textContent = '';
             renderBoard();
@@ -296,6 +302,7 @@
                 cell.classList.add('cell', 'rounded-md');
                 if (mark === 'X') cell.classList.add('x');
                 if (mark === 'O') cell.classList.add('o');
+                if (i === lastMoveIndex) cell.classList.add('last-move');
                 cell.textContent = mark;
                 cell.dataset.index = i;
                 cell.setAttribute('role', 'button');
@@ -337,7 +344,7 @@
         }
 
         function makeMove(index, player) {
-            board[index] = player; renderBoard();
+            board[index] = player; lastMoveIndex = index; renderBoard();
             if (checkWin(player)) endGame(false, player); else if (board.every(c => c !== '')) endGame(true); else switchPlayer();
         }
 
