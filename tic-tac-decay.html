@@ -60,6 +60,10 @@
             }
         }
             #gameBoard > div:focus { outline: 3px solid #38bdf8; outline-offset: 2px; }
+        #gameBoard > div.last-move {
+            outline: 2px solid #fbbf24;
+            outline-offset: -2px;
+        }
 
         /* Reduced motion (accessibility) */
         @media (prefers-reduced-motion: reduce) {
@@ -100,12 +104,14 @@
             main .cell.o { color: #1d4ed8 !important; }
             main .bg-yellow-400 { background: #fef08a !important; background-color: #fef08a !important; border: 3px solid #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             main .bg-emerald-600 { background: #a7f3d0 !important; background-color: #a7f3d0 !important; border: 3px solid #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            main #gameBoard > div.last-move { outline: 2px solid #b45309 !important; }
         }
         @media (forced-colors: active) {
             .cell, button, a { forced-color-adjust: auto; }
             button:focus-visible, a:focus-visible, .cell:focus { outline: 3px solid Highlight !important; outline-offset: 2px; }
             .bg-yellow-400 { outline: 3px solid Highlight !important; outline-offset: -3px; }
             .bg-emerald-600 { outline: 3px solid Highlight !important; outline-offset: -3px; }
+            #gameBoard > div.last-move { outline: 3px solid Highlight !important; outline-offset: -2px; }
             h1 { background: none !important; -webkit-text-fill-color: CanvasText; color: CanvasText !important; }
         }
     </style>
@@ -222,6 +228,7 @@
         let currentPlayer = 'X'; // 'X' starts the game
         let gameActive = true; // Becomes false when game ends
         let gameMode = ''; // '2P' or 'PvC'
+        let lastMoveIndex = -1; // Cell of the most recent move (-1 = none yet)
         const MAX_PIECES_PER_PLAYER = 3; // The "twist" rule
         let playerPieces = {
             'X': [], // Stores { index: number, element: HTMLElement } for X's pieces
@@ -276,6 +283,9 @@
 
             // Place the current player's piece
             board[clickedCellIndex] = currentPlayer;
+            lastMoveIndex = clickedCellIndex;
+            Array.from(boardElement.children).forEach(cell => cell.classList.remove('last-move'));
+            clickedCell.classList.add('last-move');
             clickedCell.textContent = currentPlayer;
             clickedCell.setAttribute('aria-label', `Cell ${clickedCellIndex + 1}, marked as ${currentPlayer}`);
             clickedCell.classList.add(currentPlayer === 'X' ? 'text-red-500' : 'text-blue-500');
@@ -300,7 +310,8 @@
                     // Clear from DOM and reset styles
                     oldestPiece.element.textContent = '';
                     oldestPiece.element.setAttribute('aria-label', `Cell ${oldestPiece.index + 1}, currently empty`);
-                    oldestPiece.element.classList.remove('text-red-500', 'text-blue-500', 'fade-out');
+                    oldestPiece.element.classList.remove('text-red-500', 'text-blue-500', 'fade-out', 'last-move');
+                    if (oldestPiece.index === lastMoveIndex) lastMoveIndex = -1;
                     oldestPiece.element.classList.add('hover:bg-slate-700'); // Re-enable hover
                     oldestPiece.element.style.cursor = 'pointer'; // Reset cursor
                     oldestPiece.element.style.opacity = '1'; // Reset opacity for reuse
@@ -454,6 +465,9 @@
             const cellElement = boardElement.children[index];
 
             board[index] = 'O'; // AI is 'O'
+            lastMoveIndex = index;
+            Array.from(boardElement.children).forEach(cell => cell.classList.remove('last-move'));
+            cellElement.classList.add('last-move');
             cellElement.textContent = 'O';
             cellElement.setAttribute('aria-label', `Cell ${index + 1}, marked as O`);
             cellElement.classList.remove('hover:bg-slate-700');
@@ -470,7 +484,8 @@
                     board[oldestPiece.index] = '';
                     oldestPiece.element.textContent = '';
                     oldestPiece.element.setAttribute('aria-label', `Cell ${oldestPiece.index + 1}, currently empty`);
-                    oldestPiece.element.classList.remove('text-red-500', 'text-blue-500', 'fade-out'); // Ensure both player colors removed
+                    oldestPiece.element.classList.remove('text-red-500', 'text-blue-500', 'fade-out', 'last-move'); // Ensure both player colors removed
+                    if (oldestPiece.index === lastMoveIndex) lastMoveIndex = -1;
                     oldestPiece.element.classList.add('hover:bg-slate-700');
                     oldestPiece.element.style.cursor = 'pointer';
                     oldestPiece.element.style.opacity = '1';
@@ -544,6 +559,7 @@
             // Mode selection buttons already set X for PvC start.
 
             gameActive = true;
+            lastMoveIndex = -1;
             playerPieces = { 'X': [], 'O': [] };
 
             //This logic for PvC start is not strictly needed if X always starts PvC
@@ -560,7 +576,7 @@
             Array.from(boardElement.children).forEach(cell => {
                 cell.textContent = '';
                 cell.setAttribute('aria-label', `Cell ${parseInt(cell.dataset.index) + 1}, currently empty`);
-                cell.classList.remove('text-red-500', 'text-blue-500', 'bg-emerald-600', 'animate-pulse');
+                cell.classList.remove('text-red-500', 'text-blue-500', 'bg-emerald-600', 'animate-pulse', 'last-move');
                 cell.classList.add('bg-slate-800', 'hover:bg-slate-700');
                 cell.style.cursor = 'pointer';
                 // Reset opacity if it was changed for fade-out
