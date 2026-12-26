@@ -42,6 +42,7 @@
         .cell.x { color: #ef4444; }
         .cell.o { color: #3b82f6; }
         .cell.guarded { box-shadow: inset 0 0 0 3px #facc15; }
+        .cell.last-move { outline: 2px solid #fbbf24; outline-offset: -2px; }
         @media (max-width: 600px) {
             .cell { width: 72px; height: 72px; font-size: 1.75rem; }
             .status { font-size: 1.125rem; }
@@ -90,12 +91,14 @@
             main .cell.o { color: #1d4ed8 !important; }
             main .bg-yellow-400 { background: #fef08a !important; background-color: #fef08a !important; border: 3px solid #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             main .cell.guarded { box-shadow: inset 0 0 0 3px #a16207 !important; }
+            main .cell.last-move { outline: 2px solid #b45309 !important; }
         }
         @media (forced-colors: active) {
             .cell, button, a { forced-color-adjust: auto; }
             button:focus-visible, a:focus-visible, .cell:focus { outline: 3px solid Highlight !important; outline-offset: 2px; }
             .bg-yellow-400 { outline: 3px solid Highlight !important; outline-offset: -3px; }
             .cell.guarded { outline: 3px solid Highlight !important; outline-offset: -3px; }
+            .cell.last-move { outline: 3px solid Highlight !important; outline-offset: -2px; }
             h1 { background: none !important; -webkit-text-fill-color: CanvasText; color: CanvasText !important; }
         }
     </style>
@@ -207,6 +210,7 @@
         let found = { X: [], O: [] };
         let guarded = new Set();  // indices whose marks can never be blasted
         let history = [];         // indices in the order marks were placed
+        let lastMoveIndex = -1;   // Most recent move by either player, for the last-move marker
 
         function showModal(message) { document.getElementById('modalPlayAgainButton').style.display = gameActive ? 'none' : ''; modalMessageElement.textContent = message; messageModal.style.display = 'flex'; messageModal.removeAttribute('aria-hidden'); messageModal._returnFocus = document.activeElement; modalCloseButton.focus(); }
         function closeModal() { messageModal.style.display = 'none'; messageModal.setAttribute('aria-hidden', 'true'); if (messageModal._returnFocus && messageModal._returnFocus.isConnected) messageModal._returnFocus.focus(); messageModal._returnFocus = null; }
@@ -253,6 +257,7 @@
             found = { X: [], O: [] };
             guarded = new Set();
             history = [];
+            lastMoveIndex = -1;
             placeLoot();
             renderBoard();
             updateLootDisplay();
@@ -272,6 +277,7 @@
                 if (mark === 'X') cell.classList.add('x');
                 if (mark === 'O') cell.classList.add('o');
                 if (guarded.has(index)) cell.classList.add('guarded');
+                if (index === lastMoveIndex) cell.classList.add('last-move');
                 cell.dataset.index = index;
                 cell.setAttribute('aria-label', cellLabel(index));
                 cell.setAttribute('role', 'button');
@@ -290,6 +296,7 @@
                 cellElement.classList.toggle('x', mark === 'X');
                 cellElement.classList.toggle('o', mark === 'O');
                 cellElement.classList.toggle('guarded', guarded.has(index));
+                cellElement.classList.toggle('last-move', index === lastMoveIndex);
                 cellElement.setAttribute('aria-label', cellLabel(index));
             });
         }
@@ -313,6 +320,7 @@
             if (board[index] !== '' || !gameActive) return;
             board[index] = player;
             history.push(index);
+            lastMoveIndex = index;
             if (checkWin(player)) {
                 endGame(false, player);
                 updateDisplay();
