@@ -55,6 +55,10 @@
         .cell.o {
             color: #3b82f6; /* blue-500 */
         }
+        .cell.last-move {
+            outline: 2px solid #fbbf24; /* amber-400 */
+            outline-offset: -2px;
+        }
         /* Responsive adjustments */
         @media (max-width: 600px) {
             .cell {
@@ -147,11 +151,13 @@
             main .cell.x { color: #b91c1c !important; }
             main .cell.o { color: #1d4ed8 !important; }
             main .bg-yellow-400 { background: #fef08a !important; background-color: #fef08a !important; border: 3px solid #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            main .cell.last-move { outline: 2px solid #b45309 !important; }
         }
         @media (forced-colors: active) {
             .cell, button, a { forced-color-adjust: auto; }
             button:focus-visible, a:focus-visible, .cell:focus { outline: 3px solid Highlight !important; outline-offset: 2px; }
             .bg-yellow-400 { outline: 3px solid Highlight !important; outline-offset: -3px; }
+            .cell.last-move { outline: 3px solid Highlight !important; outline-offset: -2px; }
             h1 { background: none !important; -webkit-text-fill-color: CanvasText; color: CanvasText !important; }
         }
     </style>
@@ -261,6 +267,7 @@
         let gameActive = true;
         let gameMode = ''; // '2P' or 'PvC'
         let availableNumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+        let lastMoveIndex = -1;
         // let playerNumbers = { 'X': [], 'O': [] }; // Optional, not used in this version
 
         const winningConditions = [
@@ -300,6 +307,7 @@
         function initializeGame() {
             board = [null, null, null, null, null, null, null, null, null];
             availableNumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+            lastMoveIndex = -1;
             // playerNumbers = { 'X': [], 'O': [] }; // Reset if using
             gameActive = true;
 
@@ -342,6 +350,7 @@
             board.forEach((number, index) => {
                 const cell = document.createElement('div');
                 cell.classList.add('cell', 'rounded-md');
+                if (index === lastMoveIndex) cell.classList.add('last-move');
                 cell.textContent = number !== null ? number : '';
                 // Optional: Add classes for X or O if you want to color numbers by player
                 // if (playerNumbers.X.includes(number)) cell.classList.add('x');
@@ -417,6 +426,7 @@
         // Function to make a move
         function makeMove(index, number, player) {
             if (board[index] === null && availableNumbers.includes(number) && gameActive) {
+                lastMoveIndex = index;
                 board[index] = number;
 
                 // Remove number from availableNumbers
