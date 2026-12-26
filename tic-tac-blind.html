@@ -58,6 +58,7 @@
         .cell.hidden-mark { /* Style for when the mark is hidden but cell is taken */
             color: transparent !important; /* Make text transparent */
         }
+        .cell.last-move { outline: 2px solid #fbbf24; outline-offset: -2px; }
         .cell.revealed {
              /* Temporarily force color visible if needed, though direct class removal is better */
         }
@@ -153,11 +154,13 @@
             main .cell.x { color: #b91c1c !important; }
             main .cell.o { color: #1d4ed8 !important; }
             main .bg-yellow-400 { background: #fef08a !important; background-color: #fef08a !important; border: 3px solid #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            main .cell.last-move { outline: 2px solid #b45309 !important; }
         }
         @media (forced-colors: active) {
             .cell, button, a { forced-color-adjust: auto; }
             button:focus-visible, a:focus-visible, .cell:focus { outline: 3px solid Highlight !important; outline-offset: 2px; }
             .bg-yellow-400 { outline: 3px solid Highlight !important; outline-offset: -3px; }
+            .cell.last-move { outline: 3px solid Highlight !important; outline-offset: -2px; }
             h1 { background: none !important; -webkit-text-fill-color: CanvasText; color: CanvasText !important; }
         }
     </style>
@@ -264,6 +267,7 @@
         // Game State Variables
         let board = ['', '', '', '', '', '', '', '', ''];
         let currentPlayer = 'X';
+        let lastMoveIndex = -1;
         let gameActive = true;
         let gameMode = ''; // '2P' or 'PvC'
         const HIDE_DELAY = 1500; // ms to hide the mark
@@ -308,6 +312,7 @@
         // --- Game Logic Functions ---
         function initializeGame() {
             board = ['', '', '', '', '', '', '', '', ''];
+            lastMoveIndex = -1;
             gameActive = true;
             statusElement.textContent = `${gameMode === 'PvC' && currentPlayer === 'O' ? "Computer's (O)" : `Player ${currentPlayer}'s`} turn`;
 
@@ -337,6 +342,7 @@
 
                 if (mark === 'X') cell.classList.add('x');
                 if (mark === 'O') cell.classList.add('o');
+                if (index === lastMoveIndex) cell.classList.add('last-move');
 
                 // By default, if a mark exists and game is active, it should be hidden (unless explicitly revealed)
                 // This logic is now primarily handled by hideAllMarks and revealAllMarks
@@ -437,6 +443,7 @@
         function makeMove(index, player) {
             if (board[index] === '' && gameActive) {
                 board[index] = player;
+                lastMoveIndex = index;
                 renderBoard(); // Render board (new mark will be initially hidden by renderBoard if gameActive)
 
                 // Explicitly reveal the new mark and then the whole board briefly

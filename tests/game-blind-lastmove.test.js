@@ -1,0 +1,180 @@
+const { JSDOM } = require('jsdom');
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+
+const root = path.resolve(__dirname, '..');
+const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const gameFiles = [...new Set([...indexHtml.matchAll(/href="([^"]+\.html)"/g)].map((m) => m[1]))];
+const html = fs.readFileSync(path.join(root, 'tic-tac-blind.html'), 'utf8');
+
+// Tic Tac Blind now marks the most recent move, following the
+// pattern Tic Tac Siege established: a .cell.last-move 2px amber
+// outline in the base style, darkened to amber-700 in print, and
+// restated as a 3px system Highlight outline in forced-colors mode.
+// The game tracks lastMoveIndex in makeMove() — the one path every
+// played mark takes, human and computer alike — set before
+// renderBoard() so the recreated cell carries the class, and
+// initializeGame() clears it, so Reset and Play again start
+// unmarked. Blind-specific: the marker is an outline, not the mark
+// itself, so it stays visible after HIDE_DELAY adds .hidden-mark
+// (which only makes the mark text transparent) — the outline tells
+// you where the last move was even once its mark has hidden, and
+// hideAllMarks()/revealAllMarks() never touch it. A click on an
+// occupied cell returns before makeMove() and never moves the
+// marker. The winning move keeps the marker alongside the yellow
+// highlight.
+function forcedColorsBlock(file) {
+    const page = fs.readFileSync(path.join(root, file), 'utf8');
+    const start = page.indexOf('@media (forced-colors: active)');
+    assert.ok(start >= 0, file + ': @media (forced-colors: active) block missing');
+    const end = page.indexOf('\n        }', start);
+    assert.ok(end > start, file + ': forced-colors block not closed as expected');
+    return page.slice(start, end);
+}
+
+describe('Tic Tac Blind — last-move marker', function() {
+    this.timeout(15000);
+    let dom;
+    let window;
+    let document;
+
+    beforeEach(async function() {
+        dom = new JSDOM(html, {
+            runScripts: 'dangerously',
+            pretendToBeVisual: true
+        });
+        window = dom.window;
+        document = window.document;
+        window.scrollTo = () => {};
+        await new Promise(resolve => {
+            if (document.readyState === 'complete') resolve();
+            else window.addEventListener('load', resolve);
+        });
+    });
+
+    afterEach(function() {
+        dom.window.close();
+    });
+
+    async function start2P() {
+        document.getElementById('vsPlayer').click();
+        await new Promise(resolve => setTimeout(resolve, 50));
+    }
+
+    function marked() {
+        return [...document.querySelectorAll('.cell.last-move')]
+            .map(cell => Number(cell.dataset.index));
+    }
+
+    function cells() { return document.getElementById('gameBoard').children; }
+
+    async function play(index) {
+        cells()[index].click();
+        await new Promise(resolve => setTimeout(resolve, 20));
+    }
+
+    async function playMoves(moves) {
+        for (const move of moves) await play(move);
+    }
+
+    it('the catalog links 56 game pages', function() {
+        assert.strictEqual(gameFiles.length, 56, 'expected 56 game pages, got ' + gameFiles.length);
+    });
+
+    it('no cell is marked before the first move', async function() {
+        await start2P();
+        assert.deepStrictEqual(marked(), []);
+    });
+
+    it('the first mark is marked, and the marker moves with each move', async function() {
+        await start2P();
+        await play(0);
+        assert.deepStrictEqual(marked(), [0]);
+        await play(4);
+        assert.deepStrictEqual(marked(), [4]);
+        await play(1);
+        assert.deepStrictEqual(marked(), [1]);
+    });
+
+    it('clicking an occupied cell does not move the marker', async function() {
+        await start2P();
+        await play(0);
+        await play(4);
+        assert.deepStrictEqual(marked(), [4]);
+        await play(4);
+        assert.deepStrictEqual(marked(), [4]);
+    });
+
+    it('the marker stays on the last move after its mark hides', async function() {
+        await start2P();
+        await play(0);
+        assert.strictEqual(cells()[0].classList.contains('hidden-mark'), false);
+        await new Promise(resolve => setTimeout(resolve, 1700));
+        assert.strictEqual(cells()[0].classList.contains('hidden-mark'), true,
+            'mark text hides after HIDE_DELAY');
+        assert.deepStrictEqual(marked(), [0], 'outline still shows where the last move was');
+    });
+
+    it('the computer move takes the marker in vs Computer mode', async function() {
+        const originalRandom = window.Math.random;
+        window.Math.random = () => 0;
+        try {
+            document.getElementById('vsComputer').click();
+            await new Promise(resolve => setTimeout(resolve, 50));
+            await play(0); // X corner; computer replies after HIDE_DELAY + 200ms
+            assert.deepStrictEqual(marked(), [0]);
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            // No win/block available, so the AI takes the center.
+            assert.strictEqual(cells()[4].textContent, 'O');
+            assert.deepStrictEqual(marked(), [4]);
+        } finally {
+            window.Math.random = originalRandom;
+        }
+    });
+
+    it('the winning move keeps the marker alongside the winning highlight', async function() {
+        await start2P();
+        await playMoves([0, 3, 1, 4, 2]);
+        assert.ok(document.getElementById('status').textContent.includes('Player X wins!'));
+        assert.deepStrictEqual(marked(), [2]);
+        assert.ok(cells()[2].classList.contains('bg-yellow-400'),
+            'winning cell keeps its yellow highlight');
+        assert.strictEqual(cells()[2].classList.contains('hidden-mark'), false,
+            'marks are revealed at game end');
+    });
+
+    it('a tie keeps the marker on the final move', async function() {
+        await start2P();
+        await playMoves([0, 1, 2, 4, 3, 5, 7, 6, 8]);
+        assert.ok(document.getElementById('status').textContent.includes("It's a Tie!"));
+        assert.deepStrictEqual(marked(), [8]);
+    });
+
+    it('reset clears the marker', async function() {
+        await start2P();
+        await play(4);
+        assert.deepStrictEqual(marked(), [4]);
+        document.getElementById('resetButton').click();
+        await new Promise(resolve => setTimeout(resolve, 20));
+        assert.deepStrictEqual(marked(), []);
+    });
+
+    it('the marker styles exist: amber base outline, darkened print outline, Highlight in forced-colors', function() {
+        assert.ok(/\.cell\.last-move\s*\{\s*outline:\s*2px solid #fbbf24/.test(html),
+            'base .cell.last-move rule must be the 2px amber outline');
+        assert.ok(/main \.cell\.last-move\s*\{\s*outline:\s*2px solid #b45309\s*!important/.test(html),
+            'print rule must darken the last-move outline');
+        const block = forcedColorsBlock('tic-tac-blind.html');
+        assert.ok(/\.cell\.last-move\s*\{\s*outline:\s*3px solid Highlight\s*!important;\s*outline-offset:\s*-2px;/.test(block),
+            'forced-colors must give .cell.last-move a 3px Highlight outline at the normal -2px offset');
+    });
+
+    it('only Adjacent, Ban, Blind, Bomb, Classic, Core, Corners, Dice, Domino, Double, Five, Four, Gravity, Misere, Pass, Score, Siege and Two use the last-move state', function() {
+        for (const file of gameFiles) {
+            if (file === 'tic-tac-blind.html' || file === 'tic-tac-adjacent.html' || file === 'tic-tac-ban.html' || file === 'tic-tac-bomb.html' || file === 'tic-tac-classic.html' || file === 'tic-tac-core.html' || file === 'tic-tac-corners.html' || file === 'tic-tac-dice.html' || file === 'tic-tac-five.html' || file === 'tic-tac-four.html' || file === 'tic-tac-gravity.html' || file === 'misere-tic-tac-toe.html' || file === 'tic-tac-siege.html' || file === 'tic-tac-two.html' || file === 'tic-tac-domino.html' || file === 'tic-tac-double.html' || file === 'tic-tac-score.html' || file === 'tic-tac-pass.html') continue;
+            const page = fs.readFileSync(path.join(root, file), 'utf8');
+            assert.ok(!page.includes('last-move'), file + ': unexpected last-move state');
+        }
+    });
+});
