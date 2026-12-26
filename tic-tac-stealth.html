@@ -59,6 +59,10 @@
             color: #a78bfa; /* violet-400 */
             background-color: #2e1065; /* violet-950 */
         }
+        .cell.last-move {
+            outline: 2px solid #fbbf24; /* amber-400 */
+            outline-offset: -2px;
+        }
         /* Responsive adjustments */
         @media (max-width: 600px) {
             .cell {
@@ -152,12 +156,14 @@
             main .cell.o { color: #1d4ed8 !important; }
             main .bg-yellow-400 { background: #fef08a !important; background-color: #fef08a !important; border: 3px solid #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             main .cell.stealth { background: #ede9fe !important; background-color: #ede9fe !important; color: #6d28d9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            main .cell.last-move { outline: 2px solid #b45309 !important; }
         }
         @media (forced-colors: active) {
             .cell, button, a { forced-color-adjust: auto; }
             button:focus-visible, a:focus-visible, .cell:focus { outline: 3px solid Highlight !important; outline-offset: 2px; }
             .bg-yellow-400 { outline: 3px solid Highlight !important; outline-offset: -3px; }
             .cell.stealth { outline: 3px solid Highlight !important; outline-offset: -3px; }
+            .cell.last-move { outline: 3px solid Highlight !important; outline-offset: -2px; }
             h1 { background: none !important; -webkit-text-fill-color: CanvasText; color: CanvasText !important; }
         }
     </style>
@@ -267,6 +273,7 @@
         let gameActive = true;
         let gameMode = ''; // '2P' or 'PvC'
         let stealthIndex = -1; // Index of the most recent mark, hidden until the opponent moves
+        let lastMoveIndex = -1;
 
         const winningConditions = [
             [0, 1, 2], [3, 4, 5], [6, 7, 8], // Rows
@@ -305,6 +312,7 @@
         function initializeGame() {
             board = ['', '', '', '', '', '', '', '', ''];
             stealthIndex = -1;
+            lastMoveIndex = -1;
             // currentPlayer = 'X'; // Current player is set when mode is chosen or game is reset
             gameActive = true;
             statusElement.textContent = `${gameMode === 'PvC' && currentPlayer === 'O' ? "Computer's (O)" : `Player ${currentPlayer}'s`} turn`;
@@ -329,6 +337,7 @@
                 if (mark === 'X') cell.classList.add('x');
                 if (mark === 'O') cell.classList.add('o');
                 if (index === stealthIndex) cell.classList.add('stealth');
+                if (index === lastMoveIndex) cell.classList.add('last-move');
                 cell.textContent = index === stealthIndex ? '?' : mark;
                 cell.dataset.index = index;
                 cell.setAttribute('aria-label', `Cell ${index + 1}, currently ${index === stealthIndex ? 'hidden' : mark || 'empty'}`);
@@ -379,6 +388,7 @@
                 cellElement.classList.toggle('x', mark === 'X' && !hidden);
                 cellElement.classList.toggle('o', mark === 'O' && !hidden);
                 cellElement.classList.toggle('stealth', hidden);
+                cellElement.classList.toggle('last-move', index === lastMoveIndex);
                 cellElement.setAttribute('aria-label', `Cell ${index + 1}, currently ${hidden ? 'hidden' : mark || 'empty'}`);
             });
         }
@@ -386,6 +396,7 @@
         // Function to make a move
         function makeMove(index, player) {
             if (board[index] === '' && gameActive) {
+                lastMoveIndex = index;
                 board[index] = player;
                 if (checkWin(player)) {
                     stealthIndex = -1; // Reveal everything when the game ends
