@@ -58,6 +58,10 @@
             box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.45);
             filter: grayscale(0.3);
         }
+        .cell.last-move {
+            outline: 2px solid #fbbf24;
+            outline-offset: -2px;
+        }
         @media (max-width: 640px) {
             .cell {
                 width: 80px;
@@ -111,12 +115,14 @@
             main .cell.o { color: #1d4ed8 !important; }
             main .bg-yellow-400 { background: #fef08a !important; background-color: #fef08a !important; border: 3px solid #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             main .cell.shadowed { background: #e2e8f0 !important; background-color: #e2e8f0 !important; border: 1px dashed #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            main .cell.last-move { outline: 2px solid #b45309 !important; }
         }
         @media (forced-colors: active) {
             .cell, button, a { forced-color-adjust: auto; }
             button:focus-visible, a:focus-visible, .cell:focus { outline: 3px solid Highlight !important; outline-offset: 2px; }
             .bg-yellow-400 { outline: 3px solid Highlight !important; outline-offset: -3px; }
             .cell.shadowed { outline: 3px dashed Highlight !important; outline-offset: -3px; }
+            .cell.last-move { outline: 3px solid Highlight !important; outline-offset: -2px; }
             h1 { background: none !important; -webkit-text-fill-color: CanvasText; color: CanvasText !important; }
         }
     </style>
@@ -247,6 +253,7 @@
         let eclipseTriggered = false;
         let cornersShadowed = false;
         let pendingShadow = false;
+        let lastMoveIndex = -1;
 
         const winningLines = [
             [0, 1, 2], [3, 4, 5], [6, 7, 8],
@@ -278,6 +285,7 @@
             }
 
             board[index] = currentPlayer;
+            lastMoveIndex = index;
             if (index === 4 && !eclipseTriggered) {
                 pendingShadow = true;
                 eclipseTriggered = true;
@@ -332,6 +340,7 @@
                 cell.setAttribute('aria-label', `Cell ${index + 1}, currently ${board[index] || (shadowed ? 'shadowed' : 'empty')}`);
                 cell.classList.toggle('shadowed', shadowed);
                 cell.classList.toggle('cursor-not-allowed', shadowed);
+                cell.classList.toggle('last-move', index === lastMoveIndex);
             });
             updateBadge();
         }
@@ -374,6 +383,7 @@
             eclipseTriggered = false;
             cornersShadowed = false;
             pendingShadow = false;
+            lastMoveIndex = -1;
             statusElement.textContent = 'Player X begins under clear skies.';
             hintElement.textContent = 'Tip: the eclipse lasts exactly one opposing turn. Corners glow again after the shadowed player places their mark.';
             eclipseBadge.textContent = 'Corners open';
