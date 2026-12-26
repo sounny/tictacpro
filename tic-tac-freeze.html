@@ -55,6 +55,7 @@
         .cell.o {
             color: #3b82f6; /* blue-500 */
         }
+        .cell.last-move { outline: 2px solid #fbbf24; outline-offset: -2px; }
         .cell.frozen {
             color: #9ca3af; /* gray-400 */
             cursor: not-allowed;
@@ -153,12 +154,14 @@
             main .cell.o { color: #1d4ed8 !important; }
             main .bg-yellow-400 { background: #fef08a !important; background-color: #fef08a !important; border: 3px solid #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             main .cell.frozen { color: #475569 !important; }
+            main .cell.last-move { outline: 2px solid #b45309 !important; }
         }
         @media (forced-colors: active) {
             .cell, button, a { forced-color-adjust: auto; }
             button:focus-visible, a:focus-visible, .cell:focus { outline: 3px solid Highlight !important; outline-offset: 2px; }
             .bg-yellow-400 { outline: 3px solid Highlight !important; outline-offset: -3px; }
             .cell.frozen { outline: 3px solid Highlight !important; outline-offset: -3px; }
+            .cell.last-move { outline: 3px solid Highlight !important; outline-offset: -2px; }
             h1 { background: none !important; -webkit-text-fill-color: CanvasText; color: CanvasText !important; }
         }
     </style>
@@ -267,6 +270,7 @@
         let currentPlayer = 'X';
         let gameActive = true;
         let gameMode = ''; // '2P' or 'PvC'
+        let lastMoveIndex = -1;
 
         const winningConditions = [
             [0, 1, 2], [3, 4, 5], [6, 7, 8], // Rows
@@ -304,6 +308,7 @@
         // Function to initialize or reset the game
         function initializeGame() {
             board = ['', '', '', '', '', '', '', '', ''];
+            lastMoveIndex = -1;
             // currentPlayer = 'X'; // Current player is set when mode is chosen or game is reset
             gameActive = true;
             statusElement.textContent = `${gameMode === 'PvC' && currentPlayer === 'O' ? "Computer's (O)" : `Player ${currentPlayer}'s`} turn`;
@@ -328,6 +333,7 @@
                 if (mark === 'X') cell.classList.add('x');
                 if (mark === 'O') cell.classList.add('o');
                 if (mark === 'F') cell.classList.add('frozen');
+                if (index === lastMoveIndex) cell.classList.add('last-move');
                 cell.textContent = mark === 'F' ? '❄' : mark;
                 cell.dataset.index = index;
                 cell.setAttribute('aria-label', `Cell ${index + 1}, currently ${mark === 'F' ? 'frozen' : mark || 'empty'}`);
@@ -372,6 +378,9 @@
         function makeMove(index, player) {
             if (board[index] === '' && gameActive) {
                 board[index] = player;
+                lastMoveIndex = index;
+                Array.from(gameBoardElement.children).forEach(c => c.classList.remove('last-move'));
+                gameBoardElement.children[index].classList.add('last-move');
                 const cellElement = gameBoardElement.children[index];
                 cellElement.textContent = player;
                 if (player === 'X') cellElement.classList.add('x');
