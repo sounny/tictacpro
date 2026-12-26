@@ -41,6 +41,7 @@
         .cell:hover { background-color: #334155; }
         .cell.x { color: #ef4444; }
         .cell.o { color: #3b82f6; }
+        .cell.last-move { outline: 2px solid #fbbf24; outline-offset: -2px; }
         @media (max-width: 600px) {
             .cell { width: 64px; height: 64px; font-size: 1.75rem; }
             .status { font-size: 1.125rem; }
@@ -88,11 +89,13 @@
             main .cell.x { color: #b91c1c !important; }
             main .cell.o { color: #1d4ed8 !important; }
             main .bg-yellow-400 { background: #fef08a !important; background-color: #fef08a !important; border: 3px solid #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            main .cell.last-move { outline: 2px solid #b45309 !important; }
         }
         @media (forced-colors: active) {
             .cell, button, a { forced-color-adjust: auto; }
             button:focus-visible, a:focus-visible, .cell:focus { outline: 3px solid Highlight !important; outline-offset: 2px; }
             .bg-yellow-400 { outline: 3px solid Highlight !important; outline-offset: -3px; }
+            .cell.last-move { outline: 3px solid Highlight !important; outline-offset: -2px; }
             h1 { background: none !important; -webkit-text-fill-color: CanvasText; color: CanvasText !important; }
         }
     </style>
@@ -201,6 +204,7 @@
         let gameActive = true;
         let gameMode = '';
         let captures = { X: 0, O: 0 };
+        let lastMoveIndex = -1;
 
         function showModal(message) { document.getElementById('modalPlayAgainButton').style.display = gameActive ? 'none' : ''; modalMessageElement.textContent = message; messageModal.style.display = 'flex'; messageModal.removeAttribute('aria-hidden'); messageModal._returnFocus = document.activeElement; modalCloseButton.focus(); }
         function closeModal() { messageModal.style.display = 'none'; messageModal.setAttribute('aria-hidden', 'true'); if (messageModal._returnFocus && messageModal._returnFocus.isConnected) messageModal._returnFocus.focus(); messageModal._returnFocus = null; }
@@ -227,6 +231,7 @@
             currentPlayer = 'X';
             gameActive = true;
             captures = { X: 0, O: 0 };
+            lastMoveIndex = -1;
             renderBoard();
             updateCaptureDisplay();
             statusText();
@@ -244,6 +249,7 @@
                 cell.textContent = mark;
                 if (mark === 'X') cell.classList.add('x');
                 if (mark === 'O') cell.classList.add('o');
+                if (index === lastMoveIndex) cell.classList.add('last-move');
                 cell.dataset.index = index;
                 cell.setAttribute('aria-label', cellLabel(index));
                 cell.setAttribute('role', 'button');
@@ -261,6 +267,7 @@
                 cellElement.textContent = mark;
                 cellElement.classList.toggle('x', mark === 'X');
                 cellElement.classList.toggle('o', mark === 'O');
+                cellElement.classList.toggle('last-move', index === lastMoveIndex);
                 cellElement.setAttribute('aria-label', cellLabel(index));
             });
         }
@@ -304,6 +311,7 @@
         function makeMove(index, player) {
             if (board[index] !== '' || !gameActive) return;
             board[index] = player;
+            lastMoveIndex = index;
             const flips = capturesFor(board, index, player);
             flips.forEach(i => { board[i] = player; });
             captures[player] += flips.length;
