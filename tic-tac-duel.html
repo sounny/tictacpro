@@ -51,6 +51,10 @@
         }
         .cell.x { color: #ef4444; }
         .cell.o { color: #3b82f6; }
+        .cell.last-move {
+            outline: 2px solid #fbbf24;
+            outline-offset: -2px;
+        }
         @media (max-width: 600px) {
             .cell { width: 80px; height: 80px; font-size: 2.5rem; }
             .status { font-size: 1.125rem; }
@@ -115,11 +119,13 @@
             main .cell.x { color: #b91c1c !important; }
             main .cell.o { color: #1d4ed8 !important; }
             main .bg-yellow-400 { background: #fef08a !important; background-color: #fef08a !important; border: 3px solid #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            main .cell.last-move { outline: 2px solid #b45309 !important; }
         }
         @media (forced-colors: active) {
             .cell, button, a { forced-color-adjust: auto; }
             button:focus-visible, a:focus-visible, .cell:focus { outline: 3px solid Highlight !important; outline-offset: 2px; }
             .bg-yellow-400 { outline: 3px solid Highlight !important; outline-offset: -3px; }
+            .cell.last-move { outline: 3px solid Highlight !important; outline-offset: -2px; }
             h1 { background: none !important; -webkit-text-fill-color: CanvasText; color: CanvasText !important; }
         }
     </style>
@@ -220,6 +226,7 @@ let gameMode = '';
 let currentPlayer = 'P1';
 let selectionP1 = null;
 let selectionP2 = null;
+let lastMoveIndices = [];
 
 const winningConditions = [
     [0,1,2],[3,4,5],[6,7,8],
@@ -244,6 +251,7 @@ function initializeGame(){
     board = ['', '', '', '', '', '', '', '', ''];
     selectionP1 = null;
     selectionP2 = null;
+    lastMoveIndices = [];
     gameActive = true;
     currentPlayer = 'P1';
     renderBoard();
@@ -261,6 +269,7 @@ function renderBoard(){
         cell.classList.add('cell','rounded-md');
         if(mark === 'X') cell.classList.add('x');
         if(mark === 'O') cell.classList.add('o');
+        if(lastMoveIndices.includes(index)) cell.classList.add('last-move');
         cell.textContent = mark;
         cell.dataset.index = index;
         cell.setAttribute('aria-label', `Cell ${index+1}, ${mark || 'empty'}`);
@@ -309,6 +318,10 @@ function processRound(){
     } else {
         if(selectionP1 !== null) board[selectionP1] = 'X';
         if(selectionP2 !== null) board[selectionP2] = 'O';
+        // Both marks land simultaneously, so the last round is
+        // marked as a pair; a collision places nothing and leaves
+        // the previous round's markers untouched.
+        lastMoveIndices = [selectionP1, selectionP2].filter(v => v !== null);
     }
     renderBoard();
 
