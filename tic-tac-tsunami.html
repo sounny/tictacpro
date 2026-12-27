@@ -63,6 +63,11 @@
             color: #f472b6; /* pink-400 */
         }
 
+        .cell.last-move {
+            outline: 2px solid #fbbf24;
+            outline-offset: -2px;
+        }
+
         /* Responsive adjustments */
         @media (max-width: 600px) {
             .cell {
@@ -201,6 +206,7 @@
             main .cell, main [role="button"] { background: #ffffff !important; background-color: #ffffff !important; border: 1px solid #334155 !important; }
             main .cell.x { color: #b91c1c !important; }
             main .cell.o { color: #1d4ed8 !important; }
+            main .cell.last-move { outline: 2px solid #b45309 !important; }
             main .bg-yellow-400 { background: #fef08a !important; background-color: #fef08a !important; border: 3px solid #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             main #waveWarning { color: #0369a1 !important; }
         }
@@ -208,6 +214,7 @@
             .cell, button, a { forced-color-adjust: auto; }
             button:focus-visible, a:focus-visible, .cell:focus { outline: 3px solid Highlight !important; outline-offset: 2px; }
             .bg-yellow-400 { outline: 3px solid Highlight !important; outline-offset: -3px; }
+            .cell.last-move { outline: 3px solid Highlight !important; outline-offset: -2px; }
             h1 { background: none !important; -webkit-text-fill-color: CanvasText; color: CanvasText !important; }
         }
     </style>
@@ -364,6 +371,7 @@
         let moveCount = 0;
         let nextWaveDirection = '';
         let winningCells = [];
+        let lastMoveIndex = -1;
         let computerTimeout;
 
         const directions = ['North', 'South', 'East', 'West'];
@@ -388,6 +396,7 @@
         function initializeGame() {
             board = Array(16).fill('');
             winningCells = [];
+            lastMoveIndex = -1;
             gameActive = true;
             moveCount = 0;
             waveWarning.classList.remove('warning-active');
@@ -418,6 +427,7 @@
                 cell.setAttribute('role', 'button');
                 cell.setAttribute('tabindex', '0');
                 if (winningCells.includes(index)) cell.classList.add('bg-yellow-400', 'text-slate-800');
+                if (index === lastMoveIndex) cell.classList.add('last-move');
                 cell.onclick = () => handleCellClick(index);
                 gameBoardElement.appendChild(cell);
             });
@@ -430,6 +440,7 @@
 
         function makeMove(index) {
             board[index] = currentPlayer;
+            lastMoveIndex = index;
             moveCount++;
             renderBoard();
 
@@ -495,6 +506,18 @@
                 if (newRow >= 0 && newRow < 4 && newCol >= 0 && newCol < 4) {
                     newBoard[newRow * 4 + newCol] = board[i];
                 }
+            }
+            // The marker follows the last-played mark through the
+            // wave; a mark washed off the edge takes the marker with it.
+            if (lastMoveIndex >= 0) {
+                const row = Math.floor(lastMoveIndex / 4);
+                const col = lastMoveIndex % 4;
+                let newRow = row, newCol = col;
+                if (nextWaveDirection === 'North') newRow--;
+                else if (nextWaveDirection === 'South') newRow++;
+                else if (nextWaveDirection === 'East') newCol++;
+                else if (nextWaveDirection === 'West') newCol--;
+                lastMoveIndex = (newRow >= 0 && newRow < 4 && newCol >= 0 && newCol < 4) ? newRow * 4 + newCol : -1;
             }
             board = newBoard;
 
