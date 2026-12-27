@@ -59,6 +59,10 @@
         .cell.o {
             color: #3b82f6; /* blue-500 */
         }
+        .cell.last-move {
+            outline: 2px solid #fbbf24;
+            outline-offset: -2px;
+        }
         /* Responsive adjustments */
         @media (max-width: 600px) {
             .cell {
@@ -150,6 +154,7 @@
             main .cell, main [role="button"] { background: #ffffff !important; background-color: #ffffff !important; border: 1px solid #334155 !important; }
             main .cell.x { color: #b91c1c !important; }
             main .cell.o { color: #1d4ed8 !important; }
+            main .cell.last-move { outline: 2px solid #b45309 !important; }
             main .bg-yellow-400 { background: #fef08a !important; background-color: #fef08a !important; border: 3px solid #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             main .cell.selected-for-swap { outline: 3px solid #a16207 !important; }
         }
@@ -158,6 +163,7 @@
             button:focus-visible, a:focus-visible, .cell:focus { outline: 3px solid Highlight !important; outline-offset: 2px; }
             .bg-yellow-400 { outline: 3px solid Highlight !important; outline-offset: -3px; }
             .cell.selected-for-swap { outline: 3px solid Highlight !important; outline-offset: 2px; }
+            .cell.last-move { outline: 3px solid Highlight !important; outline-offset: -2px; }
             h1 { background: none !important; -webkit-text-fill-color: CanvasText; color: CanvasText !important; }
         }
     </style>
@@ -270,6 +276,7 @@
         let swapModeActive = false;
         let firstPieceToSwap = null;
         let playerSwapUsed = { 'X': false, 'O': false };
+        let lastMoveIndex = -1;
         const swapButton = document.getElementById('swapButton');
         let computerPlayerMark = ''; // Added for PvC fix
 
@@ -312,6 +319,7 @@
             gameActive = true;
             swapModeActive = false;
             firstPieceToSwap = null;
+            lastMoveIndex = -1;
             playerSwapUsed = { 'X': false, 'O': false };
 
             // Dynamic status message based on whether it's computer's turn
@@ -351,6 +359,8 @@
                 cell.setAttribute('role', 'button');
                 cell.setAttribute('tabindex', '0');
 
+                if (index === lastMoveIndex) cell.classList.add('last-move');
+
                 // Remove any previous swap selection highlight
                 cell.classList.remove('selected-for-swap');
 
@@ -386,6 +396,10 @@
                         return;
                     }
                     const secondPieceToSwap = clickedCellIndex;
+                    // The swap is this player's move: the marker lands
+                    // on the second cell, which receives the first
+                    // piece's mark when swapPieces re-renders.
+                    lastMoveIndex = secondPieceToSwap;
 
                     // Remove highlight from first piece
                     const firstCellElement = gameBoardElement.children[firstPieceToSwap];
@@ -470,6 +484,7 @@
         function makeMove(index, player) {
             if (board[index] === '' && gameActive && !swapModeActive) { // Ensure not in swap mode
                 board[index] = player;
+                lastMoveIndex = index;
                 // No need to update cellElement directly, renderBoard will do it if called.
                 // However, for immediate visual feedback before a full renderBoard, this is fine.
                 const cellElement = gameBoardElement.children[index];
@@ -478,6 +493,8 @@
                 if (player === 'X') cellElement.classList.add('x');
                 if (player === 'O') cellElement.classList.add('o');
                 cellElement.setAttribute('aria-label', `Cell ${index + 1}, marked as ${player}`);
+                gameBoardElement.querySelectorAll('.cell.last-move').forEach(c => c.classList.remove('last-move'));
+                cellElement.classList.add('last-move');
 
                 if (checkWin(player)) {
                     endGame(false, player);
