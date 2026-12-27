@@ -55,6 +55,7 @@
         .cell.o {
             color: #3b82f6; /* blue-500 */
         }
+        .cell.last-move { outline: 2px solid #fbbf24; outline-offset: -2px; }
         /* Responsive adjustments */
         @media (max-width: 600px) {
             .cell {
@@ -147,11 +148,13 @@
             main .cell.x { color: #b91c1c !important; }
             main .cell.o { color: #1d4ed8 !important; }
             main .bg-yellow-400 { background: #fef08a !important; background-color: #fef08a !important; border: 3px solid #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            main .cell.last-move { outline: 2px solid #b45309 !important; }
         }
         @media (forced-colors: active) {
             .cell, button, a { forced-color-adjust: auto; }
             button:focus-visible, a:focus-visible, .cell:focus { outline: 3px solid Highlight !important; outline-offset: 2px; }
             .bg-yellow-400 { outline: 3px solid Highlight !important; outline-offset: -3px; }
+            .cell.last-move { outline: 3px solid Highlight !important; outline-offset: -2px; }
             h1 { background: none !important; -webkit-text-fill-color: CanvasText; color: CanvasText !important; }
         }
     </style>
@@ -266,6 +269,7 @@
         let boardSymbols = ['', '', '', '', '', '', '', '', ''];
         let boardOwners = ['', '', '', '', '', '', '', '', '']; // 'P1' or 'P2'
         let currentPlayer = 'P1';
+        let lastMoveIndex = -1;
         let selectedSymbol = 'X';
         let gameActive = true;
         let gameMode = ''; // '2P' or 'PvC'
@@ -307,6 +311,7 @@
         function initializeGame() {
             boardSymbols = ['', '', '', '', '', '', '', '', ''];
             boardOwners = ['', '', '', '', '', '', '', '', ''];
+            lastMoveIndex = -1;
             selectedSymbol = 'X';
             gameActive = true;
             statusElement.textContent = `${gameMode === 'PvC' && currentPlayer === 'P2' ? "Computer" : `Player ${currentPlayer === 'P1' ? '1' : '2'}`} turn`;
@@ -328,6 +333,7 @@
             boardSymbols.forEach((mark, index) => {
                 const cell = document.createElement('div');
                 cell.classList.add('cell', 'rounded-md');
+                if (index === lastMoveIndex) cell.classList.add('last-move');
                 if (mark === 'X') cell.classList.add('x');
                 if (mark === 'O') cell.classList.add('o');
                 cell.textContent = mark;
@@ -375,7 +381,10 @@
             if (boardSymbols[index] === '' && gameActive) {
                 boardSymbols[index] = symbol;
                 boardOwners[index] = owner;
+                lastMoveIndex = index;
                 const cellElement = gameBoardElement.children[index];
+                [...gameBoardElement.children].forEach(c => c.classList.remove('last-move'));
+                cellElement.classList.add('last-move');
                 cellElement.textContent = symbol;
                 if (symbol === 'X') cellElement.classList.add('x');
                 if (symbol === 'O') cellElement.classList.add('o');
