@@ -32,6 +32,7 @@
         body{font-family:'Inter',sans-serif;touch-action:manipulation;}
         .cell{width:70px;height:70px;display:flex;align-items:center;justify-content:center;font-size:1.75rem;font-weight:bold;cursor:pointer;border:2px solid #374151;background-color:#1e293b;}
         .x{color:#ef4444;} .o{color:#3b82f6;} .t{color:#facc15;}
+        .cell.last-move { outline: 2px solid #fbbf24; outline-offset: -2px; }
         @media(max-width:600px){.cell{width:55px;height:55px;font-size:1.4rem;}}
             .cell:focus { outline: 3px solid #38bdf8; outline-offset: 2px; }
 
@@ -73,11 +74,13 @@
             main .cell.x { color: #b91c1c !important; }
             main .cell.o { color: #1d4ed8 !important; }
             main .bg-yellow-400 { background: #fef08a !important; background-color: #fef08a !important; border: 3px solid #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            main .cell.last-move { outline: 2px solid #b45309 !important; }
         }
         @media (forced-colors: active) {
             .cell, button, a { forced-color-adjust: auto; }
             button:focus-visible, a:focus-visible, .cell:focus { outline: 3px solid Highlight !important; outline-offset: 2px; }
             .bg-yellow-400 { outline: 3px solid Highlight !important; outline-offset: -3px; }
+            .cell.last-move { outline: 3px solid Highlight !important; outline-offset: -2px; }
         }
 
         /* Result modal: same dialog the other games use, replacing the
@@ -176,6 +179,7 @@
         let gameActive=false;
         let vsComputer=false;
         let winningLine=[];
+        let lastMoveIndex=-1;
         const winLines=[];
         for(let r=0;r<5;r++){
             for(let c=0;c<5;c++){
@@ -188,6 +192,7 @@
         function initializeGame(){
             board=Array(25).fill('');
             winningLine=[];
+            lastMoveIndex=-1;
             current=0;
             gameActive=true;
             render();
@@ -206,6 +211,7 @@
                 if(m==='O')cell.classList.add('o');
                 if(m==='△')cell.classList.add('t');
                 if(winningLine.includes(i))cell.classList.add('bg-yellow-400','text-slate-800');
+                if(i===lastMoveIndex)cell.classList.add('last-move');
                 cell.textContent=m;
                 cell.dataset.index=i;
                 cell.tabIndex=0;
@@ -229,6 +235,7 @@
         }
         function makeMove(idx,mark){
             board[idx]=mark;
+            lastMoveIndex=idx;
             render();
             if(checkWin(mark)){ winningLine=winLines.find(line=>line.every(i=>board[i]===mark)); render(); endGame(false,mark); return; }
             if(board.every(c=>c!=='')){ endGame(true); return; }
