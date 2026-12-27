@@ -240,7 +240,7 @@
         <header><h1 id="main-content" tabindex="-1"
             class="text-4xl md:text-5xl font-bold text-center mb-6 bg-clip-text text-transparent bg-gradient-to-r from-pink-500 via-red-500 to-yellow-500">
             Tic Tac Two</h1></header>
-        <p class="text-slate-300 text-sm sm:text-base my-4 text-center max-w-xs sm:max-w-sm mx-auto leading-relaxed">
+        <p id="gameDescription" class="text-slate-300 text-sm sm:text-base my-4 text-center max-w-xs sm:max-w-sm mx-auto leading-relaxed">
             Just like the classic game, but each player gets to make <strong>two moves</strong> every turn. Plan ahead
             and claim victory!
         </p>
@@ -257,7 +257,7 @@
         </div>
 
         <div id="gameArea" role="group" aria-label="Game area" class="hidden">
-            <div id="gameBoard" role="group" aria-label="Game board"
+            <div id="gameBoard" role="group" aria-label="Game board" aria-describedby="gameDescription"
                 class="grid grid-cols-3 gap-1.5 mx-auto bg-slate-500 rounded-lg overflow-hidden shadow-lg"
                 style="width: fit-content;">
             </div>

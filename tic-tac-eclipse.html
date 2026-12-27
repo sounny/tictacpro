@@ -179,7 +179,7 @@
         <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
                 <h1 id="main-content" tabindex="-1" class="text-4xl sm:text-5xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500">Tic Tac Eclipse</h1>
-                <p class="text-slate-200 max-w-2xl mt-2 leading-relaxed">
+                <p id="gameDescription" class="text-slate-200 max-w-2xl mt-2 leading-relaxed">
                     Claim the center to cast a brief eclipse: all four corners darken and are sealed for your opponent's next turn. When the shadow lifts, normal play resumes—plan your timing to bend the light in your favor.
                 </p>
             </div>
@@ -198,7 +198,7 @@
                     <span class="px-3 py-1 rounded-full bg-slate-700 border border-slate-600">2 players</span>
                 </div>
                 <div class="grid grid-cols-3 gap-2 bg-slate-700 p-2 rounded-xl shadow-inner w-fit">
-                    <div id="board" role="group" aria-label="Game board" class="grid grid-cols-3 gap-2"></div>
+                    <div id="board" role="group" aria-label="Game board" aria-describedby="gameDescription" class="grid grid-cols-3 gap-2"></div>
                 </div>
                 <p id="hint" class="text-slate-300 text-sm leading-relaxed">
                     Tip: the eclipse lasts exactly one opposing turn. Corners glow again after the shadowed player places their mark.
