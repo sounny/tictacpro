@@ -191,6 +191,9 @@
 
     <main class="bg-slate-800 p-6 md:p-8 rounded-xl shadow-2xl w-full max-w-md">
         <header><h1 id="main-content" tabindex="-1" class="text-4xl md:text-5xl font-bold text-center mb-2 bg-clip-text text-transparent bg-gradient-to-r from-orange-500 to-red-600">Tic Tac Siege</h1></header>
+        <p id="gameDescription" class="text-slate-300 text-sm sm:text-base my-4 text-center max-w-xs sm:max-w-sm mx-auto leading-relaxed">
+            A 5x5 strategic battle where you can place walls to block your opponent. On your turn, place your piece or spend one of your 3 walls to block a cell permanently. First to get 4 in a row wins the siege!
+        </p>
         <div class="text-center mb-6">
             <button type="button" id="showRules" class="text-slate-400 hover:text-white text-sm underline">How to Play</button>
         </div>
@@ -219,7 +222,7 @@
                 <div id="playerOStatus" class="text-blue-400">Player O Walls: 3</div>
             </div>
 
-            <div id="gameBoard" role="group" aria-label="Game board" class="grid grid-cols-5 gap-1.5 mx-auto bg-slate-500 rounded-lg overflow-hidden shadow-lg" style="width: fit-content;"></div>
+            <div id="gameBoard" role="group" aria-label="Game board" aria-describedby="gameDescription" class="grid grid-cols-5 gap-1.5 mx-auto bg-slate-500 rounded-lg overflow-hidden shadow-lg" style="width: fit-content;"></div>
 
             <p id="status" class="text-xl text-center mt-6 mb-4 h-8 text-slate-300" role="status" aria-live="polite"></p>
 

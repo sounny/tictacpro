@@ -5,19 +5,18 @@ const assert = require('assert');
 const root = path.resolve(__dirname, '..');
 
 // Every game page shows a short rules description under its heading, but
-// until this run nothing linked it to the board programmatically: a
+// originally nothing linked it to the board programmatically: a
 // screen-reader user tabbing into the board heard only "Game board" and
 // had to hunt back up the page for how this variant differs. Now the
 // description paragraph carries id="gameDescription" and every board
 // group (all three layer boards on 3D) points at it with
 // aria-describedby, so the variant's rules are announced with the board.
 //
-// Siege and Tsunami are the only exceptions: they have no description
-// paragraph — their rules live in a "How to Play" modal dialog — so
-// their boards carry no describedby (pointing at hidden modal content
-// would be worse). The last test pins that exception shut.
-const EXCEPTIONS = ['tic-tac-siege.html', 'tic-tac-tsunami.html'];
-
+// Siege and Tsunami were the last two exceptions: they had no visible
+// description paragraph at all — their rules lived only in a "How to
+// Play" modal dialog. They now carry the same visible paragraph as
+// every other game (built from their own rules), so all 58 boards are
+// described, and their rules modals remain as the fuller reference.
 const gameFiles = fs.readdirSync(root)
     .filter(name => name.endsWith('.html') && name !== 'index.html' && name !== '404.html')
     .sort();
@@ -31,14 +30,12 @@ function boardTags(html) {
 }
 
 describe('Game board aria-describedby — variant rules linked to the board', function() {
-    it('the collection still has 58 variants, with exactly the two documented exceptions', function() {
+    it('the collection still has 58 variants, with no exceptions', function() {
         assert.strictEqual(gameFiles.length, 58);
-        for (const file of EXCEPTIONS) assert.ok(gameFiles.includes(file), file + ' must exist');
     });
 
-    it('every non-exception game page has exactly one #gameDescription paragraph with real rules text', function() {
+    it('every game page has exactly one #gameDescription paragraph with real rules text', function() {
         for (const file of gameFiles) {
-            if (EXCEPTIONS.includes(file)) continue;
             const html = read(file);
             const tags = html.match(/<p\b[^>]*\bid="gameDescription"[^>]*>/g) || [];
             assert.strictEqual(tags.length, 1, file + ': expected exactly one #gameDescription paragraph');
@@ -52,10 +49,9 @@ describe('Game board aria-describedby — variant rules linked to the board', fu
         }
     });
 
-    it('every board group on those pages carries aria-describedby="gameDescription"', function() {
+    it('every board group carries aria-describedby="gameDescription"', function() {
         let boards = 0;
         for (const file of gameFiles) {
-            if (EXCEPTIONS.includes(file)) continue;
             const tags = boardTags(read(file));
             assert.ok(tags.length >= 1, file + ': no board group found');
             for (const tag of tags) {
@@ -65,8 +61,8 @@ describe('Game board aria-describedby — variant rules linked to the board', fu
                     file + ': board group must be described by #gameDescription: ' + tag.slice(0, 80));
             }
         }
-        // 55 single-board pages plus 3D's three layer boards.
-        assert.strictEqual(boards, 58);
+        // 57 single-board pages plus 3D's three layer boards.
+        assert.strictEqual(boards, 60);
     });
 
     it('no page references a #gameDescription it does not define, and no id is duplicated', function() {
@@ -79,17 +75,22 @@ describe('Game board aria-describedby — variant rules linked to the board', fu
         }
     });
 
-    it('Siege and Tsunami stay exceptions: no description paragraph, rules in a labelled modal instead', function() {
-        for (const file of EXCEPTIONS) {
+    it('Siege and Tsunami descriptions match their own rules and keep their labelled rules modal', function() {
+        const expected = {
+            'tic-tac-siege.html': ['5x5', '3 walls', '4 in a row'],
+            'tic-tac-tsunami.html': ['4x4', 'Every 3 moves', '3 in a row'],
+        };
+        for (const [file, phrases] of Object.entries(expected)) {
             const html = read(file);
-            assert.ok(!html.includes('id="gameDescription"'), file + ': must not gain a #gameDescription');
-            assert.ok(!html.includes('aria-describedby="gameDescription"'), file + ': board must not point at a missing description');
+            for (const phrase of phrases) {
+                assert.ok(html.includes(phrase), file + ': description must mention "' + phrase + '"');
+            }
             assert.ok(html.includes('id="rulesModal"'), file + ': rules modal missing');
             assert.ok(html.includes('aria-labelledby="rulesTitle"'), file + ': rules modal must stay labelled');
             assert.ok(html.includes('id="showRules"'), file + ': How to Play button missing');
             const tags = boardTags(html);
             assert.strictEqual(tags.length, 1, file + ': expected its single board group');
-            assert.ok(/role="group"/.test(tags[0]), file + ': board must keep role="group"');
+            assert.ok(tags[0].includes('aria-describedby="gameDescription"'), file + ': board must be described');
         }
     });
 });

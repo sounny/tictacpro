@@ -272,6 +272,9 @@
         <header><h1 id="main-content" tabindex="-1" class="text-4xl md:text-5xl font-bold text-center mb-2 bg-clip-text text-transparent bg-gradient-to-r from-cyan-500 to-blue-600">
             Tic Tac Tsunami
         </h1></header>
+        <p id="gameDescription" class="text-slate-300 text-sm sm:text-base my-4 text-center max-w-xs sm:max-w-sm mx-auto leading-relaxed">
+            Ride the wave in this 4x4 variant! Every 3 moves, a tsunami pushes all pieces one cell in a random direction, and pieces pushed off the edge are destroyed. First to get 3 in a row wins.
+        </p>
 
         <div id="waveWarning" aria-live="polite" aria-hidden="true">
             <span>Incoming Tsunami!</span>
@@ -306,7 +309,7 @@
 
         <div id="gameArea" role="group" aria-label="Game area" class="hidden relative overflow-hidden">
             <div id="tsunamiOverlay" class="tsunami-wave"></div>
-            <div id="gameBoard" role="group" aria-label="Game board"
+            <div id="gameBoard" role="group" aria-label="Game board" aria-describedby="gameDescription"
                 class="grid grid-cols-4 gap-1.5 mx-auto bg-slate-700 rounded-lg overflow-hidden shadow-lg"
                 style="width: fit-content;">
             </div>
