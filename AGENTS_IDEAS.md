@@ -70,3 +70,4 @@ Agents: Maintain this list. When you complete a variant, move it to the "Existin
 *   Tic Tac Stack
 *   Tic Tac Domino
 *   Tic Tac Echo
+*   Tic Tac Chain
