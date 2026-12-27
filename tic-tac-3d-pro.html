@@ -172,6 +172,7 @@ import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.152.2/exampl
 let scene, camera, renderer, controls, raycaster, mouse;
 const board = Array(27).fill('');
 let currentPlayer = 'X';
+let lastMoveIndex = -1; // Index of the most recent move, for the last-move marker
 let gameActive = false;
 let initialized = false;
 const cubes = [];
@@ -303,8 +304,25 @@ function flashCube(cube, highlight) {
 }
 
 
+// The WebGL counterpart of the other variants' .cell.last-move
+// amber outline: the most recently played cube glows amber through
+// its material emissive (0xfbbf24, the same amber as the CSS
+// outline), and every other cube's emissive is black. flashCube()
+// only touches material.color, so the glow survives the flash; the
+// winning move keeps it alongside the yellow winning-line colour,
+// exactly as a DOM cell keeps .last-move alongside bg-yellow-400.
+function applyLastMoveMarker() {
+    cubes.forEach((cube, i) => {
+        if (!cube.material || !cube.material.emissive) return;
+        cube.material.emissive.set(i === lastMoveIndex ? 0xfbbf24 : 0x000000);
+        cube.material.emissiveIntensity = i === lastMoveIndex ? 0.45 : 1;
+    });
+}
+
 function makeMove(index, cube) {
     board[index] = currentPlayer;
+    lastMoveIndex = index;
+    applyLastMoveMarker();
     const color = currentPlayer === 'X' ? 'rgba(248,113,113,0.8)' : 'rgba(96,165,250,0.8)';
     const sprite = createTextSprite(currentPlayer, color);
     cube.add(sprite);
@@ -371,7 +389,8 @@ resetBtn.addEventListener('click', () => {
         initialized = true;
     }
     board.fill('');
-    cubes.forEach(c => { c.material.color.set(0x4b5563); while(c.children.length) c.remove(c.children[0]); });
+    lastMoveIndex = -1;
+    cubes.forEach(c => { c.material.color.set(0x4b5563); if (c.material.emissive) c.material.emissive.set(0x000000); while(c.children.length) c.remove(c.children[0]); });
     currentPlayer = 'X';
     document.getElementById('status').textContent = `Player ${currentPlayer}'s turn`;
     gameActive = true;
