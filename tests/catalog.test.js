@@ -399,6 +399,25 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.strictEqual(indexData.mainEntity.itemListElement.length, 58, 'index JSON-LD ItemList must list all 58 variants');
     });
 
+    it('every page JSON-LD declares inLanguage en and author Sounny', function() {
+        // The structured data named neither the content language nor
+        // the author, though both are declared everywhere else: every
+        // page is lang="en" with a Sounny author meta, the manifest
+        // lang is en, and humans.txt credits Creator: Sounny.
+        for (const file of allFiles) {
+            const html = read(file);
+            const scripts = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+            assert.strictEqual(scripts.length, 1, `${file}: exactly one JSON-LD script required`);
+            const data = JSON.parse(scripts[0][1]);
+            assert.strictEqual(data.inLanguage, 'en', `${file}: JSON-LD inLanguage must be en`);
+            assert.deepStrictEqual(data.author, { '@type': 'Person', name: 'Sounny' },
+                `${file}: JSON-LD author must be the Person Sounny`);
+            assert.ok(html.includes('<html lang="en"'), `${file}: page lang must back the JSON-LD inLanguage`);
+            assert.ok(html.includes('<meta name="author" content="Sounny">'),
+                `${file}: author meta must back the JSON-LD author`);
+        }
+    });
+
     it('every page carries the shared identity, indexing and social metas', function() {
         const shared = [
             '<meta name="referrer" content="strict-origin-when-cross-origin">',
