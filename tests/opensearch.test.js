@@ -26,6 +26,10 @@ const SEARCH_LINK = `<link rel="search" type="application/opensearchdescription+
 // person who built the catalog search. It also declares AdultContent
 // false: every variant is an all-ages tic tac toe game, so engines
 // can safely surface the catalog search without an adult filter.
+// It also declares SyndicationRight open: the collection is openly
+// licensed (ISC, LICENSE in the repo root, linked from every page
+// with rel="license") and robots.txt allows all crawling, so search
+// providers may syndicate the catalog search results freely.
 function read(file) {
     return fs.readFileSync(path.join(root, file), 'utf8');
 }
@@ -45,7 +49,7 @@ describe('OpenSearch — the catalog search declared for browsers', function() {
         assert.ok(xml.includes('<ShortName>Tic Tac Pro</ShortName>'));
         assert.ok(xml.includes('<InputEncoding>UTF-8</InputEncoding>'));
         // Balanced tags for every element used.
-        for (const tag of ['OpenSearchDescription', 'ShortName', 'LongName', 'Description', 'Tags', 'InputEncoding', 'OutputEncoding', 'Language', 'Developer', 'AdultContent', 'Image', 'Url']) {
+        for (const tag of ['OpenSearchDescription', 'ShortName', 'LongName', 'Description', 'Tags', 'InputEncoding', 'OutputEncoding', 'Language', 'Developer', 'AdultContent', 'SyndicationRight', 'Image', 'Url']) {
             const open = (xml.match(new RegExp(`<${tag}[ >]`, 'g')) || []).length;
             const close = (xml.match(new RegExp(`</${tag}>`, 'g')) || []).length;
             const selfClosed = (xml.match(new RegExp(`<${tag}[^>]*/>`, 'g')) || []).length;
@@ -145,6 +149,24 @@ describe('OpenSearch — the catalog search declared for browsers', function() {
             assert.ok(!/rating[^>]*adult/i.test(read(file)),
                 file + ': no page may carry an adult rating while AdultContent is false');
         }
+    });
+
+    it('the SyndicationRight is open, since the collection is openly licensed and crawlable', function() {
+        const m = xml.match(/<SyndicationRight>([^<]+)<\/SyndicationRight>/g);
+        assert.ok(m, 'opensearch.xml must carry a SyndicationRight element');
+        assert.strictEqual(m.length, 1, 'opensearch.xml must carry exactly one SyndicationRight element');
+        assert.strictEqual(m[0], '<SyndicationRight>open</SyndicationRight>');
+        // The collection really is open: the repo ships an ISC LICENSE
+        // that every page links with rel="license", and robots.txt
+        // allows all agents to crawl everything.
+        const license = read('LICENSE');
+        assert.ok(license.startsWith('ISC License'), 'LICENSE must be the ISC license');
+        for (const file of htmlFiles) {
+            assert.ok(read(file).includes('<link rel="license" href="LICENSE">'),
+                file + ': page license link must back the open syndication right');
+        }
+        assert.ok(read('robots.txt').includes('Allow: /'),
+            'robots.txt must allow crawling while SyndicationRight is open');
     });
 
     it('the search template targets the catalog root with ?q={searchTerms}', function() {
