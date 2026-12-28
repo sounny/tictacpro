@@ -460,6 +460,23 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
     });
 
+    it('every page JSON-LD declares the ISC license URL', function() {
+        // The structured data never named a license, though every page
+        // links rel="license" to the repo's LICENSE file (ISC License,
+        // Copyright (c) 2025-2026 Sounny) and package.json declares ISC.
+        const licenseText = read('LICENSE');
+        assert.ok(licenseText.startsWith('ISC License'),
+            'LICENSE must be the ISC License');
+        for (const file of allFiles) {
+            const html = read(file);
+            assert.ok(html.includes('<link rel="license" href="LICENSE">'),
+                `${file}: license link to LICENSE required`);
+            const data = JSON.parse([...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+            assert.strictEqual(data.license, SITE + 'LICENSE',
+                `${file}: JSON-LD license must be the canonical LICENSE URL`);
+        }
+    });
+
     it('every page carries the shared identity, indexing and social metas', function() {
         const shared = [
             '<meta name="referrer" content="strict-origin-when-cross-origin">',
