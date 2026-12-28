@@ -14,7 +14,10 @@ const SEARCH_LINK = `<link rel="search" type="application/opensearchdescription+
 // <link rel="search"> pointing at the canonical absolute URL. The
 // description also carries the optional LongName (the descriptive
 // form of ShortName, capped at 48 characters by the spec) and Tags,
-// both tied to the live variant count / subject below.
+// both tied to the live variant count / subject below. It also
+// declares the search's Language (en), matching every page's
+// lang="en", the manifest's lang and humans.txt's Language line,
+// so engines do not have to guess the results' language.
 function read(file) {
     return fs.readFileSync(path.join(root, file), 'utf8');
 }
@@ -34,7 +37,7 @@ describe('OpenSearch — the catalog search declared for browsers', function() {
         assert.ok(xml.includes('<ShortName>Tic Tac Pro</ShortName>'));
         assert.ok(xml.includes('<InputEncoding>UTF-8</InputEncoding>'));
         // Balanced tags for every element used.
-        for (const tag of ['OpenSearchDescription', 'ShortName', 'LongName', 'Description', 'Tags', 'InputEncoding', 'Image', 'Url']) {
+        for (const tag of ['OpenSearchDescription', 'ShortName', 'LongName', 'Description', 'Tags', 'InputEncoding', 'Language', 'Image', 'Url']) {
             const open = (xml.match(new RegExp(`<${tag}[ >]`, 'g')) || []).length;
             const close = (xml.match(new RegExp(`</${tag}>`, 'g')) || []).length;
             const selfClosed = (xml.match(new RegExp(`<${tag}[^>]*/>`, 'g')) || []).length;
@@ -73,6 +76,24 @@ describe('OpenSearch — the catalog search declared for browsers', function() {
         }
         assert.ok(tags.includes('toe') && tags.includes('variants'),
             'Tags must name the game and the variant collection');
+    });
+
+    it('the Language is en, matching every page, the manifest and humans.txt', function() {
+        const m = xml.match(/<Language>([^<]+)<\/Language>/g);
+        assert.ok(m, 'opensearch.xml must carry a Language element');
+        assert.strictEqual(m.length, 1, 'opensearch.xml must carry exactly one Language element');
+        assert.strictEqual(m[0], '<Language>en</Language>');
+        // The declared language must be the site's language everywhere else.
+        for (const file of htmlFiles) {
+            assert.ok(read(file).includes('<html lang="en"'),
+                file + ': page language must match the OpenSearch Language');
+        }
+        const manifest = JSON.parse(read('manifest.webmanifest'));
+        assert.strictEqual(manifest.lang, 'en', 'manifest lang must match the OpenSearch Language');
+        assert.ok(read('humans.txt').includes('Language: English'),
+            'humans.txt Language must match the OpenSearch Language');
+        assert.ok(read('security.txt').includes('Preferred-Languages: en'),
+            'security.txt Preferred-Languages must match the OpenSearch Language');
     });
 
     it('the search template targets the catalog root with ?q={searchTerms}', function() {
