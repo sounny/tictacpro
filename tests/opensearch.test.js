@@ -41,6 +41,9 @@ const SEARCH_LINK = `<link rel="search" type="application/opensearchdescription+
 // application/opensearchdescription+xml) pointing at its own
 // canonical URL, so engines that fetched the description from a
 // mirror or an old address can find and refresh the current one.
+// It also carries an example Query (role="example",
+// searchTerms="classic"), so engines can show a sample search that
+// is guaranteed to match a real game in the catalog.
 function read(file) {
     return fs.readFileSync(path.join(root, file), 'utf8');
 }
@@ -60,7 +63,7 @@ describe('OpenSearch — the catalog search declared for browsers', function() {
         assert.ok(xml.includes('<ShortName>Tic Tac Pro</ShortName>'));
         assert.ok(xml.includes('<InputEncoding>UTF-8</InputEncoding>'));
         // Balanced tags for every element used.
-        for (const tag of ['OpenSearchDescription', 'ShortName', 'LongName', 'Description', 'Tags', 'InputEncoding', 'OutputEncoding', 'Language', 'Developer', 'AdultContent', 'SyndicationRight', 'Attribution', 'Image', 'Url']) {
+        for (const tag of ['OpenSearchDescription', 'ShortName', 'LongName', 'Description', 'Tags', 'InputEncoding', 'OutputEncoding', 'Language', 'Developer', 'AdultContent', 'SyndicationRight', 'Attribution', 'Image', 'Url', 'Query']) {
             const open = (xml.match(new RegExp(`<${tag}[ >]`, 'g')) || []).length;
             const close = (xml.match(new RegExp(`</${tag}>`, 'g')) || []).length;
             const selfClosed = (xml.match(new RegExp(`<${tag}[^>]*/>`, 'g')) || []).length;
@@ -265,6 +268,20 @@ describe('OpenSearch — the catalog search declared for browsers', function() {
         // The results Url stays first and distinct from the self Url.
         assert.ok(xml.indexOf('type="text/html"') < xml.indexOf('rel="self"'),
             'the text/html results Url must precede the self Url');
+    });
+
+    it('the description carries exactly one example Query that matches a real game', function() {
+        const queries = [...xml.matchAll(/<Query\b[^>]*\/>/g)].map(m => m[0]);
+        assert.strictEqual(queries.length, 1, 'opensearch.xml must carry exactly one Query element');
+        assert.strictEqual(queries[0], '<Query role="example" searchTerms="classic"/>');
+        // The example term must actually find a game through the catalog
+        // search: a card heading on index.html contains it (case-insensitive).
+        const index = read('index.html').toLowerCase();
+        assert.ok(index.includes('tic tac classic'),
+            'the example search term must match the Tic Tac Classic card');
+        // The example Query follows both Url elements.
+        assert.ok(xml.indexOf('<Query') > xml.indexOf('rel="self"'),
+            'the example Query must follow the Url elements');
     });
 
     it('every page carries exactly one rel="search" link with the exact markup', function() {
