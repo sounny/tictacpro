@@ -26,6 +26,11 @@ const BASE = 'https://sounny.github.io/tictacpro/';
 // index.html is the catalog listing all 58 variants, i.e. the
 // contents page for every variant document. Index is that contents
 // page itself and 404 is outside the collection; neither carries it.
+// The document index is declared too: every game page carries
+// <link rel="index"> pointing at the same collection root —
+// index.html is the index of the collection each variant belongs
+// to. Index is that index itself and 404 is outside the
+// collection; neither carries it.
 const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const order = [...new Set([...indexHtml.matchAll(/href="([^"]+\.html)"/g)].map(m => m[1]))];
 
@@ -148,6 +153,25 @@ describe('Game head prev/next links — the catalog ring declared in <head>', fu
         for (const file of ['index.html', '404.html']) {
             const html = read(file);
             assert.strictEqual(headLinks(html, 'contents').length, 0, file + ': must not declare contents');
+        }
+    });
+
+    it('every game page declares exactly one head index link, pointing at the collection root', function() {
+        for (const file of order) {
+            const html = read(file);
+            assert.strictEqual(headLinks(html, 'index').length, 1, file + ': exactly one <link rel="index"> required');
+            assert.ok(headLinks(html, 'index')[0].includes(`href="${BASE}"`),
+                file + ': head index must be the collection root ' + BASE);
+        }
+        // The index target is index.html, whose canonical is the root URL.
+        assert.ok(read('index.html').includes(`<link rel="canonical" href="${BASE}">`),
+            'index canonical must be the collection root the index links point at');
+    });
+
+    it('index.html and 404.html carry no head index link', function() {
+        for (const file of ['index.html', '404.html']) {
+            const html = read(file);
+            assert.strictEqual(headLinks(html, 'index').length, 0, file + ': must not declare index');
         }
     });
 });
