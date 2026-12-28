@@ -31,6 +31,11 @@ const BASE = 'https://sounny.github.io/tictacpro/';
 // index.html is the index of the collection each variant belongs
 // to. Index is that index itself and 404 is outside the
 // collection; neither carries it.
+// The home page is declared too: every game page carries
+// <link rel="home"> pointing at the same collection root —
+// index.html is the home page of the site each variant belongs
+// to. Index is that home page itself and 404 is outside the
+// collection; neither carries it.
 const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const order = [...new Set([...indexHtml.matchAll(/href="([^"]+\.html)"/g)].map(m => m[1]))];
 
@@ -172,6 +177,27 @@ describe('Game head prev/next links — the catalog ring declared in <head>', fu
         for (const file of ['index.html', '404.html']) {
             const html = read(file);
             assert.strictEqual(headLinks(html, 'index').length, 0, file + ': must not declare index');
+        }
+    });
+
+    it('every game page declares exactly one head home link, pointing at the collection root', function() {
+        for (const file of order) {
+            const html = read(file);
+            assert.strictEqual(headLinks(html, 'home').length, 1, file + ': exactly one <link rel="home"> required');
+            assert.ok(headLinks(html, 'home')[0].includes(`href="${BASE}"`),
+                file + ': head home must be the collection root ' + BASE);
+            // Home must agree with the page's visible Return to Menu link.
+            assert.ok(html.includes('<a href="index.html"'), file + ': return-to-menu anchor must exist alongside head home');
+        }
+        // The home target is index.html, whose canonical is the root URL.
+        assert.ok(read('index.html').includes(`<link rel="canonical" href="${BASE}">`),
+            'index canonical must be the collection root the home links point at');
+    });
+
+    it('index.html and 404.html carry no head home link', function() {
+        for (const file of ['index.html', '404.html']) {
+            const html = read(file);
+            assert.strictEqual(headLinks(html, 'home').length, 0, file + ': must not declare home');
         }
     });
 });
