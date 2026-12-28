@@ -20,7 +20,10 @@ const SEARCH_LINK = `<link rel="search" type="application/opensearchdescription+
 // so engines do not have to guess the results' language. It also
 // declares the search's OutputEncoding (UTF-8), matching its
 // InputEncoding and every page's charset meta, so engines know
-// the encoding of the results they receive back.
+// the encoding of the results they receive back. It also declares
+// the search's Developer (Sounny), matching every page's author
+// meta and humans.txt's Creator line, so engines can credit the
+// person who built the catalog search.
 function read(file) {
     return fs.readFileSync(path.join(root, file), 'utf8');
 }
@@ -40,7 +43,7 @@ describe('OpenSearch — the catalog search declared for browsers', function() {
         assert.ok(xml.includes('<ShortName>Tic Tac Pro</ShortName>'));
         assert.ok(xml.includes('<InputEncoding>UTF-8</InputEncoding>'));
         // Balanced tags for every element used.
-        for (const tag of ['OpenSearchDescription', 'ShortName', 'LongName', 'Description', 'Tags', 'InputEncoding', 'OutputEncoding', 'Language', 'Image', 'Url']) {
+        for (const tag of ['OpenSearchDescription', 'ShortName', 'LongName', 'Description', 'Tags', 'InputEncoding', 'OutputEncoding', 'Language', 'Developer', 'Image', 'Url']) {
             const open = (xml.match(new RegExp(`<${tag}[ >]`, 'g')) || []).length;
             const close = (xml.match(new RegExp(`</${tag}>`, 'g')) || []).length;
             const selfClosed = (xml.match(new RegExp(`<${tag}[^>]*/>`, 'g')) || []).length;
@@ -110,6 +113,20 @@ describe('OpenSearch — the catalog search declared for browsers', function() {
             assert.ok(read(file).includes('<meta charset="UTF-8">'),
                 file + ': page charset must match the OpenSearch OutputEncoding');
         }
+    });
+
+    it('the Developer is Sounny, matching every page author meta and humans.txt', function() {
+        const m = xml.match(/<Developer>([^<]+)<\/Developer>/g);
+        assert.ok(m, 'opensearch.xml must carry a Developer element');
+        assert.strictEqual(m.length, 1, 'opensearch.xml must carry exactly one Developer element');
+        assert.strictEqual(m[0], '<Developer>Sounny</Developer>');
+        // The declared developer must be the author credited everywhere else.
+        for (const file of htmlFiles) {
+            assert.ok(read(file).includes('<meta name="author" content="Sounny">'),
+                file + ': page author must match the OpenSearch Developer');
+        }
+        assert.ok(read('humans.txt').includes('Creator: Sounny'),
+            'humans.txt Creator must match the OpenSearch Developer');
     });
 
     it('the search template targets the catalog root with ?q={searchTerms}', function() {
