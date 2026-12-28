@@ -36,6 +36,13 @@ const BASE = 'https://sounny.github.io/tictacpro/';
 // index.html is the home page of the site each variant belongs
 // to. Index is that home page itself and 404 is outside the
 // collection; neither carries it.
+// Help is declared too, and unlike the ring links it is
+// site-wide: every page (index + 58 games + 404) carries exactly
+// one <link rel="help"> pointing at the repo's GitHub Issues
+// page — the contact both humans.txt and security.txt declare
+// for this site, i.e. where a visitor goes for help or to
+// report a problem with any page, the catalog and the 404
+// page included.
 const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const order = [...new Set([...indexHtml.matchAll(/href="([^"]+\.html)"/g)].map(m => m[1]))];
 
@@ -198,6 +205,35 @@ describe('Game head prev/next links — the catalog ring declared in <head>', fu
         for (const file of ['index.html', '404.html']) {
             const html = read(file);
             assert.strictEqual(headLinks(html, 'home').length, 0, file + ': must not declare home');
+        }
+    });
+
+    it('every page declares exactly one head help link, pointing at the repo issues page', function() {
+        const HELP = 'https://github.com/sounny/tictacpro/issues';
+        const allFiles = ['index.html', ...order, '404.html'];
+        assert.strictEqual(allFiles.length, 60);
+        for (const file of allFiles) {
+            const html = read(file);
+            assert.strictEqual(headLinks(html, 'help').length, 1, file + ': exactly one <link rel="help"> required');
+            assert.ok(headLinks(html, 'help')[0].includes(`href="${HELP}"`),
+                file + ': head help must be the repo issues page ' + HELP);
+        }
+        // The help target must be the contact the site already declares.
+        assert.ok(read('humans.txt').includes('Contact: ' + HELP),
+            'humans.txt Contact must be the help target');
+        assert.ok(read('security.txt').includes('Contact: ' + HELP),
+            'security.txt Contact must be the help target');
+    });
+
+    it('the head help link sits in the head, after the license link', function() {
+        const allFiles = ['index.html', ...order, '404.html'];
+        for (const file of allFiles) {
+            const html = read(file);
+            const licenseAt = html.indexOf('rel="license"');
+            const helpAt = html.indexOf('rel="help"');
+            const headEnd = html.indexOf('</head>');
+            assert.ok(licenseAt !== -1 && helpAt > licenseAt && helpAt < headEnd,
+                file + ': help link must follow the license link inside <head>');
         }
     });
 });
