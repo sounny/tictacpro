@@ -16,6 +16,11 @@ const BASE = 'https://sounny.github.io/tictacpro/';
 // <link rel="first"> (the first catalog game, Classic) and
 // <link rel="last"> (the last catalog game, Chain), so a reader or
 // crawler arriving mid-ring can jump straight to either end.
+// The hierarchy is declared too: every game page carries
+// <link rel="up"> pointing at the collection root (index.html's
+// canonical URL), so a reader or crawler arriving on any variant
+// can jump straight up to the catalog that contains it. Index is
+// the top of that hierarchy and 404 is outside it; neither carries up.
 const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const order = [...new Set([...indexHtml.matchAll(/href="([^"]+\.html)"/g)].map(m => m[1]))];
 
@@ -101,6 +106,27 @@ describe('Game head prev/next links — the catalog ring declared in <head>', fu
             const html = read(file);
             assert.strictEqual(headLinks(html, 'first').length, 0, file + ': must not declare first');
             assert.strictEqual(headLinks(html, 'last').length, 0, file + ': must not declare last');
+        }
+    });
+
+    it('every game page declares exactly one head up link, pointing at the collection root', function() {
+        for (const file of order) {
+            const html = read(file);
+            assert.strictEqual(headLinks(html, 'up').length, 1, file + ': exactly one <link rel="up"> required');
+            assert.ok(headLinks(html, 'up')[0].includes(`href="${BASE}"`),
+                file + ': head up must be the collection root ' + BASE);
+            // Up must agree with the page's visible Return to Menu link.
+            assert.ok(html.includes('<a href="index.html"'), file + ': return-to-menu anchor must exist alongside head up');
+        }
+        // The up target is index.html, whose canonical is the root URL.
+        assert.ok(read('index.html').includes(`<link rel="canonical" href="${BASE}">`),
+            'index canonical must be the collection root the up links point at');
+    });
+
+    it('index.html and 404.html carry no head up link', function() {
+        for (const file of ['index.html', '404.html']) {
+            const html = read(file);
+            assert.strictEqual(headLinks(html, 'up').length, 0, file + ': must not declare up');
         }
     });
 });
