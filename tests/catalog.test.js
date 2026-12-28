@@ -22,7 +22,7 @@ const indexHtml = read('index.html');
 const indexLinks = [...indexHtml.matchAll(/href="([^"]+\.html)"/g)].map(m => m[1]);
 
 describe('Catalog integrity (index, README, sitemap)', function() {
-    it('collects exactly 54 game variants', function() {
+    it('collects exactly 58 game variants', function() {
         assert.strictEqual(gameFiles.length, 58);
     });
 

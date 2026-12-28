@@ -12,6 +12,10 @@ const BASE = 'https://sounny.github.io/tictacpro/';
 // carries <link rel="prev"> and <link rel="next"> pointing at the
 // canonical absolute URLs of the same neighbours its footer nav names.
 // Index and 404 are not part of the ring and carry neither link.
+// The ring's ends are declared too: every game page also carries
+// <link rel="first"> (the first catalog game, Classic) and
+// <link rel="last"> (the last catalog game, Chain), so a reader or
+// crawler arriving mid-ring can jump straight to either end.
 const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const order = [...new Set([...indexHtml.matchAll(/href="([^"]+\.html)"/g)].map(m => m[1]))];
 
@@ -67,6 +71,36 @@ describe('Game head prev/next links — the catalog ring declared in <head>', fu
             const html = read(file);
             assert.strictEqual(headLinks(html, 'prev').length, 0, file + ': must not declare prev');
             assert.strictEqual(headLinks(html, 'next').length, 0, file + ': must not declare next');
+        }
+    });
+
+    it('every game page declares exactly one head first and one head last link, at the catalog ends', function() {
+        const firstFile = order[0];
+        const lastFile = order[order.length - 1];
+        assert.strictEqual(firstFile, 'tic-tac-classic.html', 'first catalog game must be Classic');
+        assert.strictEqual(lastFile, 'tic-tac-chain.html', 'last catalog game must be Chain');
+        for (const file of order) {
+            const html = read(file);
+            assert.strictEqual(headLinks(html, 'first').length, 1, file + ': exactly one <link rel="first"> required');
+            assert.strictEqual(headLinks(html, 'last').length, 1, file + ': exactly one <link rel="last"> required');
+            assert.ok(headLinks(html, 'first')[0].includes(`href="${BASE}${firstFile}"`),
+                file + ': head first must be ' + firstFile);
+            assert.ok(headLinks(html, 'last')[0].includes(`href="${BASE}${lastFile}"`),
+                file + ': head last must be ' + lastFile);
+        }
+        // The ends agree with the ring: Classic's prev is the last game
+        // and Chain's next is the first game.
+        assert.ok(headLinks(read(firstFile), 'prev')[0].includes(`href="${BASE}${lastFile}"`),
+            'Classic head prev must wrap to Chain, the last game');
+        assert.ok(headLinks(read(lastFile), 'next')[0].includes(`href="${BASE}${firstFile}"`),
+            'Chain head next must wrap to Classic, the first game');
+    });
+
+    it('index.html and 404.html carry no head first/last links', function() {
+        for (const file of ['index.html', '404.html']) {
+            const html = read(file);
+            assert.strictEqual(headLinks(html, 'first').length, 0, file + ': must not declare first');
+            assert.strictEqual(headLinks(html, 'last').length, 0, file + ': must not declare last');
         }
     });
 });
