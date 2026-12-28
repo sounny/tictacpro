@@ -57,6 +57,30 @@ describe('OpenSearch — the catalog search declared for browsers', function() {
         assert.ok(fs.existsSync(path.join(root, 'favicon.ico')), 'favicon.ico must exist');
     });
 
+    it('the description declares both icon sizes embedded in favicon.ico (16 and 32)', function() {
+        // favicon.ico embeds two PNG entries (16x16 and 32x32, verified
+        // from its directory below); the description previously declared
+        // only the 16x16 size, so browsers could not pick the sharper
+        // 32x32 entry for high-density displays.
+        assert.ok(xml.includes(`<Image width="32" height="32" type="image/x-icon">${BASE}favicon.ico</Image>`),
+            'opensearch.xml must declare the 32x32 icon size too');
+        const ico = fs.readFileSync(path.join(root, 'favicon.ico'));
+        assert.strictEqual(ico.readUInt16LE(2), 1, 'favicon.ico must be an ICO file');
+        const count = ico.readUInt16LE(4);
+        const sizes = [];
+        for (let i = 0; i < count; i++) {
+            const entry = 6 + i * 16;
+            sizes.push([ico[entry] || 256, ico[entry + 1] || 256]);
+        }
+        assert.deepStrictEqual(sizes, [[16, 16], [32, 32]],
+            'favicon.ico must embed exactly the 16x16 and 32x32 entries the description declares');
+        // Every declared Image size must be one of the embedded entries.
+        for (const m of xml.matchAll(/<Image width="(\d+)" height="(\d+)"/g)) {
+            assert.ok(sizes.some(([w, h]) => w === Number(m[1]) && h === Number(m[2])),
+                `declared icon size ${m[1]}x${m[2]} must be embedded in favicon.ico`);
+        }
+    });
+
     it('every page carries exactly one rel="search" link with the exact markup', function() {
         for (const file of htmlFiles) {
             const html = read(file);
