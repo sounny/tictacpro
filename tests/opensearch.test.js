@@ -17,7 +17,10 @@ const SEARCH_LINK = `<link rel="search" type="application/opensearchdescription+
 // both tied to the live variant count / subject below. It also
 // declares the search's Language (en), matching every page's
 // lang="en", the manifest's lang and humans.txt's Language line,
-// so engines do not have to guess the results' language.
+// so engines do not have to guess the results' language. It also
+// declares the search's OutputEncoding (UTF-8), matching its
+// InputEncoding and every page's charset meta, so engines know
+// the encoding of the results they receive back.
 function read(file) {
     return fs.readFileSync(path.join(root, file), 'utf8');
 }
@@ -37,7 +40,7 @@ describe('OpenSearch — the catalog search declared for browsers', function() {
         assert.ok(xml.includes('<ShortName>Tic Tac Pro</ShortName>'));
         assert.ok(xml.includes('<InputEncoding>UTF-8</InputEncoding>'));
         // Balanced tags for every element used.
-        for (const tag of ['OpenSearchDescription', 'ShortName', 'LongName', 'Description', 'Tags', 'InputEncoding', 'Language', 'Image', 'Url']) {
+        for (const tag of ['OpenSearchDescription', 'ShortName', 'LongName', 'Description', 'Tags', 'InputEncoding', 'OutputEncoding', 'Language', 'Image', 'Url']) {
             const open = (xml.match(new RegExp(`<${tag}[ >]`, 'g')) || []).length;
             const close = (xml.match(new RegExp(`</${tag}>`, 'g')) || []).length;
             const selfClosed = (xml.match(new RegExp(`<${tag}[^>]*/>`, 'g')) || []).length;
@@ -94,6 +97,19 @@ describe('OpenSearch — the catalog search declared for browsers', function() {
             'humans.txt Language must match the OpenSearch Language');
         assert.ok(read('security.txt').includes('Preferred-Languages: en'),
             'security.txt Preferred-Languages must match the OpenSearch Language');
+    });
+
+    it('the OutputEncoding is UTF-8, matching the InputEncoding and every page charset', function() {
+        const m = xml.match(/<OutputEncoding>([^<]+)<\/OutputEncoding>/g);
+        assert.ok(m, 'opensearch.xml must carry an OutputEncoding element');
+        assert.strictEqual(m.length, 1, 'opensearch.xml must carry exactly one OutputEncoding element');
+        assert.strictEqual(m[0], '<OutputEncoding>UTF-8</OutputEncoding>');
+        assert.ok(xml.includes('<InputEncoding>UTF-8</InputEncoding>'),
+            'OutputEncoding must match the declared InputEncoding');
+        for (const file of htmlFiles) {
+            assert.ok(read(file).includes('<meta charset="UTF-8">'),
+                file + ': page charset must match the OpenSearch OutputEncoding');
+        }
     });
 
     it('the search template targets the catalog root with ?q={searchTerms}', function() {
