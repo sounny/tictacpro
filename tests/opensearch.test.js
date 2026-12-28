@@ -11,7 +11,10 @@ const SEARCH_LINK = `<link rel="search" type="application/opensearchdescription+
 // collection as a searchable site. opensearch.xml now describes that
 // search (template = the catalog root with ?q={searchTerms}), and
 // every page (index + 58 games + 404) discovers it with exactly one
-// <link rel="search"> pointing at the canonical absolute URL.
+// <link rel="search"> pointing at the canonical absolute URL. The
+// description also carries the optional LongName (the descriptive
+// form of ShortName, capped at 48 characters by the spec) and Tags,
+// both tied to the live variant count / subject below.
 function read(file) {
     return fs.readFileSync(path.join(root, file), 'utf8');
 }
@@ -31,7 +34,7 @@ describe('OpenSearch — the catalog search declared for browsers', function() {
         assert.ok(xml.includes('<ShortName>Tic Tac Pro</ShortName>'));
         assert.ok(xml.includes('<InputEncoding>UTF-8</InputEncoding>'));
         // Balanced tags for every element used.
-        for (const tag of ['OpenSearchDescription', 'ShortName', 'Description', 'InputEncoding', 'Image', 'Url']) {
+        for (const tag of ['OpenSearchDescription', 'ShortName', 'LongName', 'Description', 'Tags', 'InputEncoding', 'Image', 'Url']) {
             const open = (xml.match(new RegExp(`<${tag}[ >]`, 'g')) || []).length;
             const close = (xml.match(new RegExp(`</${tag}>`, 'g')) || []).length;
             const selfClosed = (xml.match(new RegExp(`<${tag}[^>]*/>`, 'g')) || []).length;
@@ -43,6 +46,33 @@ describe('OpenSearch — the catalog search declared for browsers', function() {
         const count = htmlFiles.length - 2; // minus index and 404
         assert.ok(xml.includes(`collection of ${count} tic tac toe variants`),
             'opensearch description must state the current variant count');
+    });
+
+    it('the LongName expands the ShortName, stays within 48 characters and names the live variant count', function() {
+        // OpenSearch LongName is the descriptive form of ShortName shown
+        // where space allows; the spec caps it at 48 characters. It was
+        // missing, so engines only ever had the 11-character ShortName.
+        const m = xml.match(/<LongName>([^<]+)<\/LongName>/);
+        assert.ok(m, 'opensearch.xml must carry a LongName');
+        assert.ok(m[1].startsWith('Tic Tac Pro'), 'LongName must expand the ShortName');
+        assert.ok(m[1].length > 'Tic Tac Pro'.length, 'LongName must say more than the ShortName');
+        assert.ok(m[1].length <= 48, 'LongName must fit the 48-character OpenSearch limit');
+        const count = htmlFiles.length - 2; // minus index and 404
+        assert.ok(m[1].includes(`${count} Tic Tac Toe Variants`),
+            'LongName must state the current variant count');
+    });
+
+    it('the Tags are unique space-separated single words naming the game', function() {
+        const m = xml.match(/<Tags>([^<]+)<\/Tags>/);
+        assert.ok(m, 'opensearch.xml must carry Tags');
+        const tags = m[1].split(' ');
+        assert.ok(tags.length >= 3, 'Tags must carry at least three words');
+        assert.deepStrictEqual([...new Set(tags)], tags, 'Tags must not repeat a word');
+        for (const tag of tags) {
+            assert.ok(/^[a-z]+$/.test(tag), `tag "${tag}" must be one lowercase word`);
+        }
+        assert.ok(tags.includes('toe') && tags.includes('variants'),
+            'Tags must name the game and the variant collection');
     });
 
     it('the search template targets the catalog root with ?q={searchTerms}', function() {

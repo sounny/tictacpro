@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">
   <ShortName>Tic Tac Pro</ShortName>
+  <LongName>Tic Tac Pro - 58 Tic Tac Toe Variants</LongName>
   <Description>Search the Tic Tac Pro collection of 58 tic tac toe variants.</Description>
+  <Tags>tic tac toe games variants browser</Tags>
   <InputEncoding>UTF-8</InputEncoding>
   <Image width="16" height="16" type="image/x-icon">https://sounny.github.io/tictacpro/favicon.ico</Image>
   <Image width="32" height="32" type="image/x-icon">https://sounny.github.io/tictacpro/favicon.ico</Image>
