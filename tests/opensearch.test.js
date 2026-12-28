@@ -30,6 +30,9 @@ const SEARCH_LINK = `<link rel="search" type="application/opensearchdescription+
 // licensed (ISC, LICENSE in the repo root, linked from every page
 // with rel="license") and robots.txt allows all crawling, so search
 // providers may syndicate the catalog search results freely.
+// It also declares an Attribution crediting the copyright holder
+// named in that same LICENSE, so engines that display the results
+// can credit Tic Tac Pro and Sounny as the spec intends.
 function read(file) {
     return fs.readFileSync(path.join(root, file), 'utf8');
 }
@@ -49,7 +52,7 @@ describe('OpenSearch — the catalog search declared for browsers', function() {
         assert.ok(xml.includes('<ShortName>Tic Tac Pro</ShortName>'));
         assert.ok(xml.includes('<InputEncoding>UTF-8</InputEncoding>'));
         // Balanced tags for every element used.
-        for (const tag of ['OpenSearchDescription', 'ShortName', 'LongName', 'Description', 'Tags', 'InputEncoding', 'OutputEncoding', 'Language', 'Developer', 'AdultContent', 'SyndicationRight', 'Image', 'Url']) {
+        for (const tag of ['OpenSearchDescription', 'ShortName', 'LongName', 'Description', 'Tags', 'InputEncoding', 'OutputEncoding', 'Language', 'Developer', 'AdultContent', 'SyndicationRight', 'Attribution', 'Image', 'Url']) {
             const open = (xml.match(new RegExp(`<${tag}[ >]`, 'g')) || []).length;
             const close = (xml.match(new RegExp(`</${tag}>`, 'g')) || []).length;
             const selfClosed = (xml.match(new RegExp(`<${tag}[^>]*/>`, 'g')) || []).length;
@@ -167,6 +170,20 @@ describe('OpenSearch — the catalog search declared for browsers', function() {
         }
         assert.ok(read('robots.txt').includes('Allow: /'),
             'robots.txt must allow crawling while SyndicationRight is open');
+    });
+
+    it('the Attribution credits Sounny under the ISC License named in LICENSE', function() {
+        const m = xml.match(/<Attribution>([^<]+)<\/Attribution>/g);
+        assert.ok(m, 'opensearch.xml must carry an Attribution element');
+        assert.strictEqual(m.length, 1, 'opensearch.xml must carry exactly one Attribution element');
+        assert.strictEqual(m[0], '<Attribution>Search results from Tic Tac Pro, © 2025-2026 Sounny, ISC License</Attribution>');
+        // The credit must match the copyright holder and license in
+        // the repo's own LICENSE file.
+        const license = read('LICENSE');
+        assert.ok(license.includes('Copyright (c) 2025-2026 Sounny'),
+            'LICENSE copyright line must back the OpenSearch Attribution');
+        assert.ok(license.startsWith('ISC License'),
+            'LICENSE must be the ISC license the Attribution names');
     });
 
     it('the search template targets the catalog root with ?q={searchTerms}', function() {
