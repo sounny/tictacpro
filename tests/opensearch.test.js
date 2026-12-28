@@ -23,7 +23,9 @@ const SEARCH_LINK = `<link rel="search" type="application/opensearchdescription+
 // the encoding of the results they receive back. It also declares
 // the search's Developer (Sounny), matching every page's author
 // meta and humans.txt's Creator line, so engines can credit the
-// person who built the catalog search.
+// person who built the catalog search. It also declares AdultContent
+// false: every variant is an all-ages tic tac toe game, so engines
+// can safely surface the catalog search without an adult filter.
 function read(file) {
     return fs.readFileSync(path.join(root, file), 'utf8');
 }
@@ -43,7 +45,7 @@ describe('OpenSearch — the catalog search declared for browsers', function() {
         assert.ok(xml.includes('<ShortName>Tic Tac Pro</ShortName>'));
         assert.ok(xml.includes('<InputEncoding>UTF-8</InputEncoding>'));
         // Balanced tags for every element used.
-        for (const tag of ['OpenSearchDescription', 'ShortName', 'LongName', 'Description', 'Tags', 'InputEncoding', 'OutputEncoding', 'Language', 'Developer', 'Image', 'Url']) {
+        for (const tag of ['OpenSearchDescription', 'ShortName', 'LongName', 'Description', 'Tags', 'InputEncoding', 'OutputEncoding', 'Language', 'Developer', 'AdultContent', 'Image', 'Url']) {
             const open = (xml.match(new RegExp(`<${tag}[ >]`, 'g')) || []).length;
             const close = (xml.match(new RegExp(`</${tag}>`, 'g')) || []).length;
             const selfClosed = (xml.match(new RegExp(`<${tag}[^>]*/>`, 'g')) || []).length;
@@ -127,6 +129,22 @@ describe('OpenSearch — the catalog search declared for browsers', function() {
         }
         assert.ok(read('humans.txt').includes('Creator: Sounny'),
             'humans.txt Creator must match the OpenSearch Developer');
+    });
+
+    it('the AdultContent is false, since every variant is an all-ages game', function() {
+        const m = xml.match(/<AdultContent>([^<]+)<\/AdultContent>/g);
+        assert.ok(m, 'opensearch.xml must carry an AdultContent element');
+        assert.strictEqual(m.length, 1, 'opensearch.xml must carry exactly one AdultContent element');
+        assert.strictEqual(m[0], '<AdultContent>false</AdultContent>');
+        // The collection really is all-ages: the manifest files it
+        // under games/entertainment and no page carries an adult rating.
+        const manifest = JSON.parse(read('manifest.webmanifest'));
+        assert.deepStrictEqual(manifest.categories, ['games', 'entertainment'],
+            'manifest categories must stay all-ages games/entertainment');
+        for (const file of htmlFiles) {
+            assert.ok(!/rating[^>]*adult/i.test(read(file)),
+                file + ': no page may carry an adult rating while AdultContent is false');
+        }
     });
 
     it('the search template targets the catalog root with ?q={searchTerms}', function() {
