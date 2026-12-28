@@ -1,0 +1,72 @@
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+
+const root = path.resolve(__dirname, '..');
+const BASE = 'https://sounny.github.io/tictacpro/';
+
+// Every game page already carried Previous / Next anchors in its footer
+// nav, following the index catalog order as a ring (first wraps to last).
+// Nothing declared that relationship in the <head>, where crawlers,
+// reader modes and link-preload tools look for it. Each game page now
+// carries <link rel="prev"> and <link rel="next"> pointing at the
+// canonical absolute URLs of the same neighbours its footer nav names.
+// Index and 404 are not part of the ring and carry neither link.
+const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const order = [...new Set([...indexHtml.matchAll(/href="([^"]+\.html)"/g)].map(m => m[1]))];
+
+function read(file) {
+    return fs.readFileSync(path.join(root, file), 'utf8');
+}
+
+function headLinks(html, rel) {
+    return [...html.matchAll(new RegExp(`<link\\b[^>]*\\brel="${rel}"[^>]*>`, 'g'))].map(m => m[0]);
+}
+
+describe('Game head prev/next links — the catalog ring declared in <head>', function() {
+    it('the collection still has 58 variants in catalog order', function() {
+        assert.strictEqual(order.length, 58);
+    });
+
+    it('every game page declares exactly one head prev and one head next link', function() {
+        for (const file of order) {
+            const html = read(file);
+            assert.strictEqual(headLinks(html, 'prev').length, 1, file + ': exactly one <link rel="prev"> required');
+            assert.strictEqual(headLinks(html, 'next').length, 1, file + ': exactly one <link rel="next"> required');
+        }
+    });
+
+    it('head prev/next point at the canonical URLs of the footer-nav neighbours, wrapping at both ends', function() {
+        order.forEach((file, i) => {
+            const html = read(file);
+            const prevFile = order[(i - 1 + order.length) % order.length];
+            const nextFile = order[(i + 1) % order.length];
+            assert.ok(headLinks(html, 'prev')[0].includes(`href="${BASE}${prevFile}"`),
+                file + ': head prev must be ' + prevFile);
+            assert.ok(headLinks(html, 'next')[0].includes(`href="${BASE}${nextFile}"`),
+                file + ': head next must be ' + nextFile);
+            // The head links must agree with the visible footer anchors.
+            assert.ok(html.includes(`<a rel="prev" href="${prevFile}"`), file + ': footer prev anchor must match head prev');
+            assert.ok(html.includes(`<a rel="next" href="${nextFile}"`), file + ': footer next anchor must match head next');
+        });
+    });
+
+    it('the ring is symmetric: each page is the next of its prev and the prev of its next', function() {
+        order.forEach((file, i) => {
+            const prevFile = order[(i - 1 + order.length) % order.length];
+            const nextFile = order[(i + 1) % order.length];
+            assert.ok(headLinks(read(prevFile), 'next')[0].includes(`href="${BASE}${file}"`),
+                prevFile + ': its head next must point back to ' + file);
+            assert.ok(headLinks(read(nextFile), 'prev')[0].includes(`href="${BASE}${file}"`),
+                nextFile + ': its head prev must point back to ' + file);
+        });
+    });
+
+    it('index.html and 404.html carry no head prev/next links', function() {
+        for (const file of ['index.html', '404.html']) {
+            const html = read(file);
+            assert.strictEqual(headLinks(html, 'prev').length, 0, file + ': must not declare prev');
+            assert.strictEqual(headLinks(html, 'next').length, 0, file + ': must not declare next');
+        }
+    });
+});
