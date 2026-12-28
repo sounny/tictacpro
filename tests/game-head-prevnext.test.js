@@ -21,6 +21,11 @@ const BASE = 'https://sounny.github.io/tictacpro/';
 // canonical URL), so a reader or crawler arriving on any variant
 // can jump straight up to the catalog that contains it. Index is
 // the top of that hierarchy and 404 is outside it; neither carries up.
+// The table of contents is declared too: every game page carries
+// <link rel="contents"> pointing at the same collection root —
+// index.html is the catalog listing all 58 variants, i.e. the
+// contents page for every variant document. Index is that contents
+// page itself and 404 is outside the collection; neither carries it.
 const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const order = [...new Set([...indexHtml.matchAll(/href="([^"]+\.html)"/g)].map(m => m[1]))];
 
@@ -127,6 +132,22 @@ describe('Game head prev/next links — the catalog ring declared in <head>', fu
         for (const file of ['index.html', '404.html']) {
             const html = read(file);
             assert.strictEqual(headLinks(html, 'up').length, 0, file + ': must not declare up');
+        }
+    });
+
+    it('every game page declares exactly one head contents link, pointing at the collection root', function() {
+        for (const file of order) {
+            const html = read(file);
+            assert.strictEqual(headLinks(html, 'contents').length, 1, file + ': exactly one <link rel="contents"> required');
+            assert.ok(headLinks(html, 'contents')[0].includes(`href="${BASE}"`),
+                file + ': head contents must be the collection root ' + BASE);
+        }
+    });
+
+    it('index.html and 404.html carry no head contents link', function() {
+        for (const file of ['index.html', '404.html']) {
+            const html = read(file);
+            assert.strictEqual(headLinks(html, 'contents').length, 0, file + ': must not declare contents');
         }
     });
 });
