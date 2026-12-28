@@ -418,6 +418,32 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
     });
 
+    it('every page JSON-LD dateModified matches its sitemap lastmod and every game isPartOf the collection', function() {
+        // Structured data carried no modification date and no link back
+        // to the collection it belongs to, though sitemap.xml already
+        // records a lastmod per page and index.html is that collection.
+        const sitemap = read('sitemap.xml');
+        const lastmodOf = {};
+        for (const [, loc, lastmod] of sitemap.matchAll(/<url><loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)) {
+            lastmodOf[loc] = lastmod;
+        }
+        const indexData = JSON.parse([...indexHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+        for (const file of allFiles) {
+            const html = read(file);
+            const data = JSON.parse([...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+            assert.strictEqual(data.dateModified, lastmodOf[data.url],
+                `${file}: JSON-LD dateModified must equal its sitemap lastmod`);
+        }
+        assert.ok(!('isPartOf' in indexData), 'index: the collection itself must not declare isPartOf');
+        for (const file of gameFiles) {
+            const html = read(file);
+            const data = JSON.parse([...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+            assert.deepStrictEqual(data.isPartOf,
+                { '@type': 'CollectionPage', name: indexData.name, url: SITE },
+                `${file}: JSON-LD isPartOf must be the index CollectionPage`);
+        }
+    });
+
     it('every page carries the shared identity, indexing and social metas', function() {
         const shared = [
             '<meta name="referrer" content="strict-origin-when-cross-origin">',
