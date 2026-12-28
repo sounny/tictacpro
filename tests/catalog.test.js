@@ -444,6 +444,22 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
     });
 
+    it('every page JSON-LD declares isAccessibleForFree true', function() {
+        // The structured data never said the games are free, though
+        // every game page's own description ends "Play free in Tic Tac
+        // Pro." and the index description says "free in your browser" —
+        // there is no paywall, account or purchase anywhere in the repo.
+        for (const file of allFiles) {
+            const html = read(file);
+            const data = JSON.parse([...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+            assert.strictEqual(data.isAccessibleForFree, true,
+                `${file}: JSON-LD isAccessibleForFree must be true`);
+            const desc = html.match(/<meta name="description" content="([^"]*)">/);
+            assert.ok(desc && /free/i.test(desc[1]),
+                `${file}: meta description must back the free claim`);
+        }
+    });
+
     it('every page carries the shared identity, indexing and social metas', function() {
         const shared = [
             '<meta name="referrer" content="strict-origin-when-cross-origin">',
