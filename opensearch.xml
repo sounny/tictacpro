@@ -16,4 +16,5 @@
   <Image width="16" height="16" type="image/png">https://sounny.github.io/tictacpro/icon-16.png</Image>
   <Image width="32" height="32" type="image/png">https://sounny.github.io/tictacpro/icon-32.png</Image>
   <Url type="text/html" template="https://sounny.github.io/tictacpro/?q={searchTerms}"/>
+  <Url type="application/opensearchdescription+xml" rel="self" template="https://sounny.github.io/tictacpro/opensearch.xml"/>
 </OpenSearchDescription>

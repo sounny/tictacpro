@@ -36,7 +36,11 @@ const SEARCH_LINK = `<link rel="search" type="application/opensearchdescription+
 // entries also come in PNG form: the repo ships dedicated
 // icon-16.png / icon-32.png files (the same PNG icons every page
 // links), so engines that prefer PNG over ICO get a real PNG at
-// each declared size instead of only the ICO container.
+// each declared size instead of only the ICO container. It also
+// carries a self-referencing Url (rel="self", type
+// application/opensearchdescription+xml) pointing at its own
+// canonical URL, so engines that fetched the description from a
+// mirror or an old address can find and refresh the current one.
 function read(file) {
     return fs.readFileSync(path.join(root, file), 'utf8');
 }
@@ -246,6 +250,21 @@ describe('OpenSearch — the catalog search declared for browsers', function() {
             assert.ok(html.includes('href="icon-16.png"'), file + ': page must link icon-16.png');
             assert.ok(html.includes('href="icon-32.png"'), file + ': page must link icon-32.png');
         }
+    });
+
+    it('the description carries a self-referencing Url at its own canonical URL', function() {
+        const self = `<Url type="application/opensearchdescription+xml" rel="self" template="${BASE}opensearch.xml"/>`;
+        assert.ok(xml.includes(self), 'opensearch.xml must carry the rel="self" Url');
+        assert.strictEqual((xml.match(/rel="self"/g) || []).length, 1,
+            'opensearch.xml must carry exactly one rel="self" Url');
+        // The self template is the same URL every page's rel="search"
+        // link points at, and the file it names really exists.
+        assert.ok(SEARCH_LINK.includes(`href="${BASE}opensearch.xml"`),
+            'page search links must point at the self Url template');
+        assert.ok(fs.existsSync(path.join(root, 'opensearch.xml')), 'opensearch.xml must exist');
+        // The results Url stays first and distinct from the self Url.
+        assert.ok(xml.indexOf('type="text/html"') < xml.indexOf('rel="self"'),
+            'the text/html results Url must precede the self Url');
     });
 
     it('every page carries exactly one rel="search" link with the exact markup', function() {
