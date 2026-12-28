@@ -32,7 +32,11 @@ const SEARCH_LINK = `<link rel="search" type="application/opensearchdescription+
 // providers may syndicate the catalog search results freely.
 // It also declares an Attribution crediting the copyright holder
 // named in that same LICENSE, so engines that display the results
-// can credit Tic Tac Pro and Sounny as the spec intends.
+// can credit Tic Tac Pro and Sounny as the spec intends. Its Image
+// entries also come in PNG form: the repo ships dedicated
+// icon-16.png / icon-32.png files (the same PNG icons every page
+// links), so engines that prefer PNG over ICO get a real PNG at
+// each declared size instead of only the ICO container.
 function read(file) {
     return fs.readFileSync(path.join(root, file), 'utf8');
 }
@@ -219,6 +223,28 @@ describe('OpenSearch — the catalog search declared for browsers', function() {
         for (const m of xml.matchAll(/<Image width="(\d+)" height="(\d+)"/g)) {
             assert.ok(sizes.some(([w, h]) => w === Number(m[1]) && h === Number(m[2])),
                 `declared icon size ${m[1]}x${m[2]} must be embedded in favicon.ico`);
+        }
+    });
+
+    it('the description also offers PNG icons at both sizes, backed by real PNG files', function() {
+        assert.ok(xml.includes(`<Image width="16" height="16" type="image/png">${BASE}icon-16.png</Image>`),
+            'opensearch.xml must declare the 16x16 PNG icon');
+        assert.ok(xml.includes(`<Image width="32" height="32" type="image/png">${BASE}icon-32.png</Image>`),
+            'opensearch.xml must declare the 32x32 PNG icon');
+        // Each declared PNG must exist and really be a PNG of that size
+        // (signature + IHDR width/height, big-endian at bytes 16/20).
+        for (const [file, size] of [['icon-16.png', 16], ['icon-32.png', 32]]) {
+            const png = fs.readFileSync(path.join(root, file));
+            assert.deepStrictEqual([...png.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10],
+                file + ' must carry the PNG signature');
+            assert.strictEqual(png.readUInt32BE(16), size, file + ' IHDR width must match its declared size');
+            assert.strictEqual(png.readUInt32BE(20), size, file + ' IHDR height must match its declared size');
+        }
+        // The declared PNGs are the same icons every page links.
+        for (const file of htmlFiles) {
+            const html = read(file);
+            assert.ok(html.includes('href="icon-16.png"'), file + ': page must link icon-16.png');
+            assert.ok(html.includes('href="icon-32.png"'), file + ': page must link icon-32.png');
         }
     });
 
