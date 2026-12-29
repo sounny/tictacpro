@@ -502,6 +502,25 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             'index.html: the CollectionPage JSON-LD must not declare browserRequirements');
     });
 
+    it('every game JSON-LD declares operatingSystem Any', function() {
+        // The structured data described each game's platform as a web
+        // browser but never said which operating systems it runs on,
+        // though a browser game runs on any OS with a modern browser.
+        // The index CollectionPage is a catalog, not a game, so it
+        // carries no operatingSystem.
+        for (const file of gameFiles) {
+            const html = read(file);
+            const data = JSON.parse([...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+            assert.strictEqual(data.operatingSystem, 'Any',
+                `${file}: JSON-LD operatingSystem must be "Any"`);
+            assert.strictEqual(data.gamePlatform, 'Web browser',
+                `${file}: JSON-LD gamePlatform must be "Web browser"`);
+        }
+        const indexData = JSON.parse([...indexHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+        assert.strictEqual(indexData.operatingSystem, undefined,
+            'index.html: the CollectionPage JSON-LD must not declare operatingSystem');
+    });
+
     it('every page JSON-LD declares image matching its og:image', function() {
         // The structured data named no image, though every page already
         // carries the shared 1200x630 og-image.png as its og:image and
