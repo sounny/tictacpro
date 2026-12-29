@@ -451,6 +451,22 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
     });
 
+    it('every page JSON-LD declares copyrightYear 2025', function() {
+        // The structured data named the copyright holder but never the
+        // year copyright was first asserted, though the repo's LICENSE
+        // file states "Copyright (c) 2025-2026 Sounny" — 2025 is the
+        // first year of that range.
+        const licenseText = read('LICENSE');
+        assert.ok(licenseText.includes('Copyright (c) 2025-2026 Sounny'),
+            'LICENSE must carry the 2025-2026 copyright range');
+        for (const file of allFiles) {
+            const html = read(file);
+            const data = JSON.parse([...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+            assert.strictEqual(data.copyrightYear, 2025,
+                `${file}: JSON-LD copyrightYear must be 2025, the first year in the LICENSE copyright range`);
+        }
+    });
+
     it('every page JSON-LD declares image matching its og:image', function() {
         // The structured data named no image, though every page already
         // carries the shared 1200x630 og-image.png as its og:image and
