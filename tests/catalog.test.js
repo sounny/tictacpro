@@ -551,6 +551,26 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             'index.html: the CollectionPage JSON-LD must not declare numberOfPlayers');
     });
 
+    it('every game JSON-LD declares isFamilyFriendly true', function() {
+        // The structured data never said the games are family friendly,
+        // though every variant is an all-ages tic tac toe game:
+        // opensearch.xml declares AdultContent false and the manifest
+        // categories are games/entertainment. The index CollectionPage
+        // is a catalog, not a game, so it carries no isFamilyFriendly.
+        const opensearch = read('opensearch.xml');
+        assert.ok(opensearch.includes('<AdultContent>false</AdultContent>'),
+            'opensearch.xml: AdultContent false must back isFamilyFriendly');
+        for (const file of gameFiles) {
+            const html = read(file);
+            const data = JSON.parse([...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+            assert.strictEqual(data.isFamilyFriendly, true,
+                `${file}: JSON-LD isFamilyFriendly must be true`);
+        }
+        const indexData = JSON.parse([...indexHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+        assert.strictEqual(indexData.isFamilyFriendly, undefined,
+            'index.html: the CollectionPage JSON-LD must not declare isFamilyFriendly');
+    });
+
     it('every page JSON-LD declares image matching its og:image', function() {
         // The structured data named no image, though every page already
         // carries the shared 1200x630 og-image.png as its og:image and
