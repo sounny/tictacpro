@@ -1030,7 +1030,17 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             assert.strictEqual(data.applicationCategory, 'Game', `${file}: JSON-LD applicationCategory must be Game`);
             assert.strictEqual(data.genre, 'Tic Tac Toe', `${file}: JSON-LD genre must be Tic Tac Toe`);
             assert.strictEqual(data.gamePlatform, 'Web browser', `${file}: JSON-LD gamePlatform must be Web browser`);
-            assert.deepStrictEqual(data.playMode, ['SinglePlayer', 'MultiPlayer'], `${file}: JSON-LD playMode must list SinglePlayer and MultiPlayer`);
+            // Eclipse, Trivia and 3D Pro have no mode selection and no
+            // computer opponent (the numberOfPlayers guard above already
+            // treats them as hotseat-only 2-2), so they are MultiPlayer
+            // only; every other game offers vs Computer + 2 Players.
+            const hotseatOnly = ['tic-tac-eclipse.html', 'tic-tac-trivia.html', 'tic-tac-3d-pro.html'];
+            if (hotseatOnly.includes(file)) {
+                assert.deepStrictEqual(data.playMode, ['MultiPlayer'], `${file}: hotseat-only JSON-LD playMode must list MultiPlayer only`);
+                assert.ok(!html.includes('id="modeSelection"'), `${file}: hotseat-only game must have no mode selection`);
+            } else {
+                assert.deepStrictEqual(data.playMode, ['SinglePlayer', 'MultiPlayer'], `${file}: JSON-LD playMode must list SinglePlayer and MultiPlayer`);
+            }
         }
         const indexData = JSON.parse([...indexHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
         assert.strictEqual(indexData['@context'], 'https://schema.org', 'index: JSON-LD @context required');
