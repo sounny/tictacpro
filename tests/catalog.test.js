@@ -433,6 +433,23 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
     });
 
+    it('every page JSON-LD declares image matching its og:image', function() {
+        // The structured data named no image, though every page already
+        // carries the shared 1200x630 og-image.png as its og:image and
+        // twitter:image, and that file exists at the site root.
+        for (const file of allFiles) {
+            const html = read(file);
+            const data = JSON.parse([...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+            const ogImage = html.match(/<meta property="og:image" content="([^"]+)">/);
+            assert.ok(ogImage, `${file}: og:image meta required`);
+            assert.strictEqual(data.image, ogImage[1],
+                `${file}: JSON-LD image must equal its og:image`);
+            assert.strictEqual(data.image, 'https://sounny.github.io/tictacpro/og-image.png',
+                `${file}: JSON-LD image must be the shared og-image.png`);
+        }
+        assert.ok(fs.existsSync(path.join(root, 'og-image.png')), 'og-image.png must exist');
+    });
+
     it('every page JSON-LD dateModified matches its sitemap lastmod and every game isPartOf the collection', function() {
         // Structured data carried no modification date and no link back
         // to the collection it belongs to, though sitemap.xml already
