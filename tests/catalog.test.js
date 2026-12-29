@@ -784,11 +784,27 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             const html = read(file);
             const data = JSON.parse([...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
             assert.deepStrictEqual(data.offers,
-                { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+                { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock' },
                 `${file}: JSON-LD offers must be the free Offer`);
             const desc = html.match(/<meta name="description" content="([^"]*)">/);
             assert.ok(desc && /free/i.test(desc[1]),
                 `${file}: meta description must back the free Offer`);
+        }
+    });
+
+    it('every game JSON-LD Offer declares availability InStock and the index declares none', function() {
+        // The free Offer said nothing about availability, though every
+        // game is live and playable at its own canonical URL — there is
+        // no waitlist, preorder or stock limit anywhere in the repo.
+        const indexData = JSON.parse([...indexHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+        assert.ok(!('offers' in indexData), 'index: the collection itself must not declare offers');
+        for (const file of gameFiles) {
+            const html = read(file);
+            const data = JSON.parse([...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+            assert.strictEqual(data.offers.availability, 'https://schema.org/InStock',
+                `${file}: JSON-LD Offer availability must be InStock`);
+            assert.strictEqual(data.offers.price, '0',
+                `${file}: an InStock Offer for a live game must stay free`);
         }
     });
 
