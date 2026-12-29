@@ -433,6 +433,24 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
     });
 
+    it('every page JSON-LD declares copyrightHolder Sounny', function() {
+        // The structured data named the author and publisher but never
+        // the copyright holder, though the repo's LICENSE file states
+        // "Copyright (c) 2025-2026 Sounny" and the OpenSearch
+        // Attribution already credits the same person.
+        const licenseText = read('LICENSE');
+        assert.ok(licenseText.includes('Copyright (c) 2025-2026 Sounny'),
+            'LICENSE must name Sounny as the copyright holder');
+        for (const file of allFiles) {
+            const html = read(file);
+            const data = JSON.parse([...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+            assert.deepStrictEqual(data.copyrightHolder, { '@type': 'Person', name: 'Sounny' },
+                `${file}: JSON-LD copyrightHolder must be the Person Sounny`);
+            assert.deepStrictEqual(data.copyrightHolder, data.author,
+                `${file}: JSON-LD copyrightHolder must match the author`);
+        }
+    });
+
     it('every page JSON-LD declares image matching its og:image', function() {
         // The structured data named no image, though every page already
         // carries the shared 1200x630 og-image.png as its og:image and
