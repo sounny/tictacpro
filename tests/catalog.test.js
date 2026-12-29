@@ -451,6 +451,26 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
     });
 
+    it('every page JSON-LD declares creator Sounny', function() {
+        // The structured data named the author, publisher and copyright
+        // holder but never the creator, though all three are the same
+        // person and the repo's LICENSE file states
+        // "Copyright (c) 2025-2026 Sounny".
+        const licenseText = read('LICENSE');
+        assert.ok(licenseText.includes('Copyright (c) 2025-2026 Sounny'),
+            'LICENSE must name Sounny as the creator');
+        for (const file of allFiles) {
+            const html = read(file);
+            const data = JSON.parse([...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+            assert.deepStrictEqual(data.creator, { '@type': 'Person', name: 'Sounny' },
+                `${file}: JSON-LD creator must be the Person Sounny`);
+            assert.deepStrictEqual(data.creator, data.author,
+                `${file}: JSON-LD creator must match the author`);
+        }
+        assert.ok(!read('404.html').includes('"creator"'),
+            '404.html must not declare creator (it carries no JSON-LD by design)');
+    });
+
     it('every page JSON-LD declares copyrightYear 2025', function() {
         // The structured data named the copyright holder but never the
         // year copyright was first asserted, though the repo's LICENSE
