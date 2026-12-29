@@ -483,6 +483,25 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             'index.html: the CollectionPage JSON-LD must not declare a PlayAction');
     });
 
+    it('every game JSON-LD declares browserRequirements Requires JavaScript', function() {
+        // The structured data described each game's platform as a web
+        // browser but never said JavaScript is required, though every
+        // game page's own <noscript> notice says the game needs
+        // JavaScript enabled to play. The index CollectionPage is a
+        // catalog, not a game, so it carries no browserRequirements.
+        for (const file of gameFiles) {
+            const html = read(file);
+            assert.ok(html.includes('needs JavaScript enabled to play'),
+                `${file}: noscript notice must state JavaScript is needed`);
+            const data = JSON.parse([...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+            assert.strictEqual(data.browserRequirements, 'Requires JavaScript',
+                `${file}: JSON-LD browserRequirements must be "Requires JavaScript"`);
+        }
+        const indexData = JSON.parse([...indexHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+        assert.strictEqual(indexData.browserRequirements, undefined,
+            'index.html: the CollectionPage JSON-LD must not declare browserRequirements');
+    });
+
     it('every page JSON-LD declares image matching its og:image', function() {
         // The structured data named no image, though every page already
         // carries the shared 1200x630 og-image.png as its og:image and
