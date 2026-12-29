@@ -23,7 +23,7 @@ const BASE = 'https://sounny.github.io/tictacpro/';
 // the top of that hierarchy and 404 is outside it; neither carries up.
 // The table of contents is declared too: every game page carries
 // <link rel="contents"> pointing at the same collection root —
-// index.html is the catalog listing all 58 variants, i.e. the
+// index.html is the catalog listing all 59 variants, i.e. the
 // contents page for every variant document. Index is that contents
 // page itself and 404 is outside the collection; neither carries it.
 // The document index is declared too: every game page carries
@@ -37,7 +37,7 @@ const BASE = 'https://sounny.github.io/tictacpro/';
 // to. Index is that home page itself and 404 is outside the
 // collection; neither carries it.
 // Help is declared too, and unlike the ring links it is
-// site-wide: every page (index + 58 games + 404) carries exactly
+// site-wide: every page (index + 59 games + 404) carries exactly
 // one <link rel="help"> pointing at the repo's GitHub Issues
 // page — the contact both humans.txt and security.txt declare
 // for this site, i.e. where a visitor goes for help or to
@@ -55,8 +55,8 @@ function headLinks(html, rel) {
 }
 
 describe('Game head prev/next links — the catalog ring declared in <head>', function() {
-    it('the collection still has 58 variants in catalog order', function() {
-        assert.strictEqual(order.length, 58);
+    it('the collection still has 59 variants in catalog order', function() {
+        assert.strictEqual(order.length, 59);
     });
 
     it('every game page declares exactly one head prev and one head next link', function() {
@@ -105,7 +105,7 @@ describe('Game head prev/next links — the catalog ring declared in <head>', fu
         const firstFile = order[0];
         const lastFile = order[order.length - 1];
         assert.strictEqual(firstFile, 'tic-tac-classic.html', 'first catalog game must be Classic');
-        assert.strictEqual(lastFile, 'tic-tac-chain.html', 'last catalog game must be Chain');
+        assert.strictEqual(lastFile, 'tic-tac-rook.html', 'last catalog game must be Rook');
         for (const file of order) {
             const html = read(file);
             assert.strictEqual(headLinks(html, 'first').length, 1, file + ': exactly one <link rel="first"> required');
@@ -211,7 +211,7 @@ describe('Game head prev/next links — the catalog ring declared in <head>', fu
     it('every page declares exactly one head help link, pointing at the repo issues page', function() {
         const HELP = 'https://github.com/sounny/tictacpro/issues';
         const allFiles = ['index.html', ...order, '404.html'];
-        assert.strictEqual(allFiles.length, 60);
+        assert.strictEqual(allFiles.length, 61);
         for (const file of allFiles) {
             const html = read(file);
             assert.strictEqual(headLinks(html, 'help').length, 1, file + ': exactly one <link rel="help"> required');

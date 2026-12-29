@@ -44,7 +44,7 @@ describe('Index catalog I keyboard shortcut for the play first button', function
     it('i does not hide or show any game by itself', function() {
         load();
         press('i');
-        assert.strictEqual(document.querySelectorAll('.game-card:not([hidden])').length, 58);
+        assert.strictEqual(document.querySelectorAll('.game-card:not([hidden])').length, 59);
     });
 
     it('i still jumps to the play first button while a filter is active', function() {

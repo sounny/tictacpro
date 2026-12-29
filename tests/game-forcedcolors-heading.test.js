@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '..');
 const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const gameFiles = [...new Set([...indexHtml.matchAll(/href="([^"]+\.html)"/g)].map((m) => m[1]))];
 
-// 52 of the 58 game pages render their <h1> as gradient-clipped text
+// 52 of the 59 game pages render their <h1> as gradient-clipped text
 // (Tailwind's bg-clip-text + text-transparent + bg-gradient-to-r): the glyphs
 // are filled by a background gradient showing through transparent text. In
 // forced-colors mode (Windows High Contrast) background images/gradients are
@@ -36,12 +36,12 @@ const plainPages = gameFiles.filter((f) => !h1Class(f).includes('bg-clip-text'))
 const headingRule = /h1\s*\{\s*background:\s*none\s*!important;\s*-webkit-text-fill-color:\s*CanvasText;\s*color:\s*CanvasText\s*!important;\s*\}/;
 
 describe('Game page forced-colors stylesheet — gradient headings', function() {
-    it('the catalog links 58 game pages', function() {
-        assert.strictEqual(gameFiles.length, 58, 'expected 58 game pages, got ' + gameFiles.length);
+    it('the catalog links 59 game pages', function() {
+        assert.strictEqual(gameFiles.length, 59, 'expected 59 game pages, got ' + gameFiles.length);
     });
 
-    it('52 game pages use a gradient-clipped heading and 6 use a plain one', function() {
-        assert.strictEqual(gradientPages.length, 52, 'expected 52 gradient headings, got ' + gradientPages.length);
+    it('53 game pages use a gradient-clipped heading and 6 use a plain one', function() {
+        assert.strictEqual(gradientPages.length, 53, 'expected 53 gradient headings, got ' + gradientPages.length);
         assert.strictEqual(plainPages.length, 6, 'expected 6 plain headings, got ' + plainPages.length);
         for (const file of gradientPages) {
             assert.ok(h1Class(file).includes('text-transparent'),

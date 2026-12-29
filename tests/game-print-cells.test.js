@@ -22,8 +22,8 @@ function printBlock(file) {
 }
 
 describe('Game page print stylesheet — board cells', function() {
-    it('the catalog links 58 game pages', function() {
-        assert.strictEqual(gameFiles.length, 58, 'expected 58 game pages, got ' + gameFiles.length);
+    it('the catalog links 59 game pages', function() {
+        assert.strictEqual(gameFiles.length, 59, 'expected 59 game pages, got ' + gameFiles.length);
     });
 
     it('print gives board cells a white fill and a dark border on every game page', function() {
@@ -42,7 +42,7 @@ describe('Game page print stylesheet — board cells', function() {
             const html = fs.readFileSync(path.join(root, file), 'utf8');
             if (html.includes('role="button"') || html.includes("role', 'button'") || html.includes('class="cell"')) cellPages += 1;
         }
-        // 53 of 58 variants render DOM cells; only 3D Pro (WebGL) does not.
+        // 53 of 59 variants render DOM cells; only 3D Pro (WebGL) does not.
         assert.ok(cellPages >= 53, 'expected at least 53 pages with DOM board cells, got ' + cellPages);
     });
 
