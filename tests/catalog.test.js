@@ -521,6 +521,36 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             'index.html: the CollectionPage JSON-LD must not declare operatingSystem');
     });
 
+    it('every game JSON-LD declares numberOfPlayers matching its modes', function() {
+        // The structured data said SinglePlayer/MultiPlayer in playMode
+        // but never how many players each game takes. Most games offer
+        // vs Computer (1 human) and 2 Players, so 1-2. Trio adds a
+        // three-player mode (the computer fills the third seat in
+        // vs Computer), so 1-3. Eclipse, Trivia and 3D Pro have no
+        // mode selection at all and are two-player hotseat only, so 2-2.
+        const hotseatOnly = ['tic-tac-eclipse.html', 'tic-tac-trivia.html', 'tic-tac-3d-pro.html'];
+        for (const file of gameFiles) {
+            const html = read(file);
+            const data = JSON.parse([...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+            const nop = data.numberOfPlayers;
+            assert.ok(nop && nop['@type'] === 'QuantitativeValue',
+                `${file}: JSON-LD numberOfPlayers must be a QuantitativeValue`);
+            if (hotseatOnly.includes(file)) {
+                assert.deepStrictEqual([nop.minValue, nop.maxValue], [2, 2],
+                    `${file}: hotseat-only game must declare 2-2 players`);
+            } else if (file === 'tic-tac-trio.html') {
+                assert.deepStrictEqual([nop.minValue, nop.maxValue], [1, 3],
+                    'tic-tac-trio.html: three-player game must declare 1-3 players');
+            } else {
+                assert.deepStrictEqual([nop.minValue, nop.maxValue], [1, 2],
+                    `${file}: JSON-LD numberOfPlayers must declare 1-2 players`);
+            }
+        }
+        const indexData = JSON.parse([...indexHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+        assert.strictEqual(indexData.numberOfPlayers, undefined,
+            'index.html: the CollectionPage JSON-LD must not declare numberOfPlayers');
+    });
+
     it('every page JSON-LD declares image matching its og:image', function() {
         // The structured data named no image, though every page already
         // carries the shared 1200x630 og-image.png as its og:image and
