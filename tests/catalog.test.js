@@ -471,6 +471,22 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             '404.html must not declare creator (it carries no JSON-LD by design)');
     });
 
+    it('every page JSON-LD declares keywords matching its meta keywords', function() {
+        // Every page carried a meta keywords tag, but its JSON-LD
+        // structured data carried no keywords at all, so search engines
+        // reading only the structured data missed the per-variant terms.
+        for (const file of allFiles) {
+            const html = read(file);
+            const meta = html.match(/<meta name="keywords" content="([^"]+)">/);
+            assert.ok(meta, `${file}: meta keywords required`);
+            const data = JSON.parse([...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+            assert.strictEqual(data.keywords, meta[1],
+                `${file}: JSON-LD keywords must match its meta keywords`);
+        }
+        assert.ok(!read('404.html').includes('application/ld+json'),
+            '404.html must carry no JSON-LD by design');
+    });
+
     it('every page JSON-LD declares copyrightYear 2025', function() {
         // The structured data named the copyright holder but never the
         // year copyright was first asserted, though the repo's LICENSE
