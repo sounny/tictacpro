@@ -515,8 +515,35 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
                 `${file}: JSON-LD potentialAction must be a PlayAction targeting the game's own URL`);
         }
         const indexData = JSON.parse([...indexHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
-        assert.strictEqual(indexData.potentialAction, undefined,
+        assert.notStrictEqual(indexData.potentialAction && indexData.potentialAction['@type'], 'PlayAction',
             'index.html: the CollectionPage JSON-LD must not declare a PlayAction');
+    });
+
+    it('index JSON-LD declares a SearchAction matching the catalog ?q= search', function() {
+        // The catalog search really is addressable: index.html reads the
+        // q parameter on load (restoreFromUrl) and writes it back as the
+        // user types (syncUrl), so ?q=<term> opens the catalog already
+        // filtered. The CollectionPage structured data never said so.
+        assert.ok(indexHtml.includes("params.get('q')"),
+            'index.html: the catalog must read the q URL parameter for the SearchAction to be true');
+        assert.ok(indexHtml.includes("params.set('q', query)"),
+            'index.html: the catalog must write the q URL parameter for the SearchAction to be true');
+        const indexData = JSON.parse([...indexHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+        assert.deepStrictEqual(indexData.potentialAction, {
+            '@type': 'SearchAction',
+            target: {
+                '@type': 'EntryPoint',
+                urlTemplate: 'https://sounny.github.io/tictacpro/?q={search_term_string}'
+            },
+            'query-input': 'required name=search_term_string'
+        }, 'index.html: JSON-LD potentialAction must be the SearchAction for the ?q= catalog search');
+        // No game page is a catalog: none may declare a SearchAction.
+        for (const file of gameFiles) {
+            const html = read(file);
+            const data = JSON.parse([...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+            assert.notStrictEqual(data.potentialAction && data.potentialAction['@type'], 'SearchAction',
+                `${file}: a game page must not declare a SearchAction`);
+        }
     });
 
     it('every game JSON-LD declares browserRequirements Requires JavaScript', function() {
