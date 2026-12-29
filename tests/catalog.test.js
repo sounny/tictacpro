@@ -611,6 +611,27 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.ok(fs.existsSync(path.join(root, 'og-image.png')), 'og-image.png must exist');
     });
 
+    it('every page JSON-LD declares thumbnailUrl matching its og:image', function() {
+        // The structured data named an image but no thumbnail, though
+        // every page already carries the shared 1200x630 og-image.png
+        // as its og:image, twitter:image and JSON-LD image, and that
+        // file exists at the site root. 404.html is not part of
+        // allFiles and carries no JSON-LD by design.
+        for (const file of allFiles) {
+            const html = read(file);
+            const data = JSON.parse([...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+            const ogImage = html.match(/<meta property="og:image" content="([^"]+)">/);
+            assert.ok(ogImage, `${file}: og:image meta required`);
+            assert.strictEqual(data.thumbnailUrl, ogImage[1],
+                `${file}: JSON-LD thumbnailUrl must equal its og:image`);
+            assert.strictEqual(data.thumbnailUrl, data.image,
+                `${file}: JSON-LD thumbnailUrl must equal its JSON-LD image`);
+            assert.strictEqual(data.thumbnailUrl, 'https://sounny.github.io/tictacpro/og-image.png',
+                `${file}: JSON-LD thumbnailUrl must be the shared og-image.png`);
+        }
+        assert.ok(fs.existsSync(path.join(root, 'og-image.png')), 'og-image.png must exist');
+    });
+
     it('every page JSON-LD dateModified matches its sitemap lastmod and every game isPartOf the collection', function() {
         // Structured data carried no modification date and no link back
         // to the collection it belongs to, though sitemap.xml already
