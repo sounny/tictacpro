@@ -477,6 +477,27 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
     });
 
+    it('every game JSON-LD declares a free (price 0) Offer and the index declares none', function() {
+        // The structured data said the games are free (isAccessibleForFree)
+        // but carried no Offer, though every game page's own description
+        // ends "Play free in Tic Tac Pro." and there is no paywall,
+        // account or purchase anywhere in the repo. The Offer belongs on
+        // the VideoGame pages only — the index is a CollectionPage, not
+        // a product being offered.
+        const indexData = JSON.parse([...indexHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+        assert.ok(!('offers' in indexData), 'index: the collection itself must not declare offers');
+        for (const file of gameFiles) {
+            const html = read(file);
+            const data = JSON.parse([...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+            assert.deepStrictEqual(data.offers,
+                { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+                `${file}: JSON-LD offers must be the free Offer`);
+            const desc = html.match(/<meta name="description" content="([^"]*)">/);
+            assert.ok(desc && /free/i.test(desc[1]),
+                `${file}: meta description must back the free Offer`);
+        }
+    });
+
     it('every page carries the shared identity, indexing and social metas', function() {
         const shared = [
             '<meta name="referrer" content="strict-origin-when-cross-origin">',
