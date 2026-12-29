@@ -546,6 +546,25 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
     });
 
+    it('every page JSON-LD declares mainEntityOfPage as a WebPage at its own canonical URL', function() {
+        // The structured data gave each page a url (its canonical) but
+        // never named the page itself as the main entity's page, though
+        // schema.org mainEntityOfPage is exactly that link: a WebPage
+        // whose @id is the page's own canonical URL. It applies to the
+        // index CollectionPage as well as every VideoGame page.
+        // 404.html carries no JSON-LD by design.
+        for (const file of allFiles) {
+            const html = read(file);
+            const data = JSON.parse([...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+            assert.deepStrictEqual(data.mainEntityOfPage, { '@type': 'WebPage', '@id': data.url },
+                `${file}: JSON-LD mainEntityOfPage must be a WebPage at its own url`);
+            assert.strictEqual(data.mainEntityOfPage['@id'], canonicalOf(html),
+                `${file}: JSON-LD mainEntityOfPage @id must equal its canonical`);
+        }
+        assert.ok(!read('404.html').includes('"mainEntityOfPage"'),
+            '404.html must not declare mainEntityOfPage (it carries no JSON-LD by design)');
+    });
+
     it('every game JSON-LD declares browserRequirements Requires JavaScript', function() {
         // The structured data described each game's platform as a web
         // browser but never said JavaScript is required, though every
