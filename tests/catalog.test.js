@@ -467,6 +467,22 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
     });
 
+    it('every game JSON-LD declares a PlayAction targeting its own URL', function() {
+        // The structured data described each game but never said how to
+        // play it, though every game is played at its own canonical URL.
+        // The index CollectionPage is a catalog, not a game, so it
+        // carries no PlayAction.
+        for (const file of gameFiles) {
+            const html = read(file);
+            const data = JSON.parse([...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+            assert.deepStrictEqual(data.potentialAction, { '@type': 'PlayAction', target: data.url },
+                `${file}: JSON-LD potentialAction must be a PlayAction targeting the game's own URL`);
+        }
+        const indexData = JSON.parse([...indexHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+        assert.strictEqual(indexData.potentialAction, undefined,
+            'index.html: the CollectionPage JSON-LD must not declare a PlayAction');
+    });
+
     it('every page JSON-LD declares image matching its og:image', function() {
         // The structured data named no image, though every page already
         // carries the shared 1200x630 og-image.png as its og:image and
