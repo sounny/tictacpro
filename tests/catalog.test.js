@@ -571,6 +571,29 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             'index.html: the CollectionPage JSON-LD must not declare isFamilyFriendly');
     });
 
+    it('every game JSON-LD declares contentRating Everyone', function() {
+        // The structured data carried no content rating, though every
+        // variant is an all-ages tic tac toe game: isFamilyFriendly is
+        // true, opensearch.xml declares AdultContent false, and every
+        // page carries <meta name="rating" content="general">. The
+        // index CollectionPage is a catalog, not a game, so it carries
+        // no contentRating.
+        const opensearch = read('opensearch.xml');
+        assert.ok(opensearch.includes('<AdultContent>false</AdultContent>'),
+            'opensearch.xml: AdultContent false must back contentRating');
+        for (const file of gameFiles) {
+            const html = read(file);
+            assert.ok(html.includes('<meta name="rating" content="general">'),
+                `${file}: rating meta general must back contentRating`);
+            const data = JSON.parse([...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+            assert.strictEqual(data.contentRating, 'Everyone',
+                `${file}: JSON-LD contentRating must be Everyone`);
+        }
+        const indexData = JSON.parse([...indexHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+        assert.strictEqual(indexData.contentRating, undefined,
+            'index.html: the CollectionPage JSON-LD must not declare contentRating');
+    });
+
     it('every page JSON-LD declares image matching its og:image', function() {
         // The structured data named no image, though every page already
         // carries the shared 1200x630 og-image.png as its og:image and
