@@ -658,6 +658,50 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
     });
 
+    it('every page JSON-LD declares datePublished matching its first git commit date', function() {
+        this.timeout(15000);
+        // The structured data carried a dateModified but no
+        // datePublished, though git history records when each page
+        // first appeared. datePublished is that first-commit date,
+        // so it can never be later than dateModified. 404.html
+        // carries no JSON-LD by design.
+        const { execFileSync } = require('child_process');
+        const publishedOf = {};
+        for (const file of allFiles) {
+            const html = read(file);
+            const data = JSON.parse([...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+            assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(data.datePublished),
+                `${file}: JSON-LD datePublished must be YYYY-MM-DD, got ${data.datePublished}`);
+            assert.ok(!Number.isNaN(Date.parse(data.datePublished)),
+                `${file}: JSON-LD datePublished must be a real date`);
+            assert.ok(data.datePublished <= data.dateModified,
+                `${file}: JSON-LD datePublished ${data.datePublished} must not be after dateModified ${data.dateModified}`);
+            publishedOf[file] = data.datePublished;
+        }
+        assert.ok(!read('404.html').includes('"datePublished"'),
+            '404.html must not declare datePublished (it carries no JSON-LD by design)');
+        // One git log pass over all history: the last date a file
+        // appears under (iterating newest first) is its first commit date.
+        let log;
+        try {
+            log = execFileSync('git', ['log', '--format=%cs', '--name-only', '--', 'index.html', ...gameFiles], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+        } catch (err) {
+            return; // No git history available (e.g. a source tarball): the format/order checks above still apply.
+        }
+        const firstCommit = {};
+        let currentDate = null;
+        for (const line of log.split('\n')) {
+            if (/^\d{4}-\d{2}-\d{2}$/.test(line)) { currentDate = line; continue; }
+            if (line && currentDate) firstCommit[line] = currentDate;
+        }
+        for (const file of allFiles) {
+            const committed = firstCommit[file];
+            if (!committed) continue; // File not tracked by git: nothing to compare against.
+            assert.strictEqual(publishedOf[file], committed,
+                `${file}: JSON-LD datePublished ${publishedOf[file]} must equal its first git commit date ${committed}`);
+        }
+    });
+
     it('every page JSON-LD declares isAccessibleForFree true', function() {
         // The structured data never said the games are free, though
         // every game page's own description ends "Play free in Tic Tac
