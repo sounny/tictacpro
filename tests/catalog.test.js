@@ -418,6 +418,21 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
     });
 
+    it('every page JSON-LD declares publisher Sounny', function() {
+        // The structured data named the author but never the publisher,
+        // though the site is published by the same person: humans.txt
+        // credits Creator: Sounny, opensearch.xml names Developer
+        // Sounny, and every page carries the Sounny author meta.
+        for (const file of allFiles) {
+            const html = read(file);
+            const data = JSON.parse([...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+            assert.deepStrictEqual(data.publisher, { '@type': 'Person', name: 'Sounny' },
+                `${file}: JSON-LD publisher must be the Person Sounny`);
+            assert.deepStrictEqual(data.publisher, data.author,
+                `${file}: JSON-LD publisher must match the author`);
+        }
+    });
+
     it('every page JSON-LD dateModified matches its sitemap lastmod and every game isPartOf the collection', function() {
         // Structured data carried no modification date and no link back
         // to the collection it belongs to, though sitemap.xml already
