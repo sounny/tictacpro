@@ -830,7 +830,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             const html = read(file);
             const data = JSON.parse([...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
             assert.deepStrictEqual(data.offers,
-                { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: data.url, seller: { '@type': 'Person', name: 'Sounny' }, category: 'Game', itemOffered: { '@type': 'VideoGame', name: data.name, url: data.url } },
+                { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: data.url, seller: { '@type': 'Person', name: 'Sounny' }, category: 'Game', itemOffered: { '@type': 'VideoGame', name: data.name, url: data.url }, businessFunction: 'https://purl.org/goodrelations/v1#Sell' },
                 `${file}: JSON-LD offers must be the free Offer`);
             const desc = html.match(/<meta name="description" content="([^"]*)">/);
             assert.ok(desc && /free/i.test(desc[1]),
@@ -931,6 +931,26 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
         assert.ok(!read('404.html').includes('"itemOffered"'),
             '404.html must not declare itemOffered (it carries no JSON-LD by design)');
+    });
+
+    it('every game JSON-LD Offer declares its businessFunction as Sell and the index declares none', function() {
+        // The free Offer named no business function, though schema.org
+        // Offer.businessFunction states what the offer does — here Sell
+        // (the GoodRelations term for offering the item, at price 0),
+        // matching the free price already declared. The index
+        // CollectionPage is not an offer, so it carries none.
+        const indexData = JSON.parse([...indexHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+        assert.ok(!('offers' in indexData), 'index: the collection itself must not declare offers');
+        for (const file of gameFiles) {
+            const html = read(file);
+            const data = JSON.parse([...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+            assert.strictEqual(data.offers.businessFunction, 'https://purl.org/goodrelations/v1#Sell',
+                `${file}: JSON-LD Offer businessFunction must be Sell`);
+            assert.strictEqual(data.offers.price, '0',
+                `${file}: a Sell Offer for a live game must stay free`);
+        }
+        assert.ok(!read('404.html').includes('"businessFunction"'),
+            '404.html must not declare businessFunction (it carries no JSON-LD by design)');
     });
 
     it('every page carries the shared identity, indexing and social metas', function() {
