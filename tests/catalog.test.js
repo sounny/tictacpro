@@ -1156,6 +1156,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const manifest = JSON.parse(read('manifest.webmanifest'));
         assert.deepStrictEqual(manifest.display_override, ['standalone', 'minimal-ui']);
         assert.strictEqual(manifest.display, 'standalone');
+        assert.deepStrictEqual(manifest.launch_handler, { client_mode: 'navigate-existing' }, 'manifest must declare launch_handler client_mode navigate-existing so launching the installed app reuses its existing window instead of opening a duplicate');
         assert.strictEqual(manifest.orientation, 'any');
         assert.strictEqual(manifest.prefer_related_applications, false);
         assert.deepStrictEqual(manifest.related_applications, [], 'manifest must declare an empty related_applications list (no native app exists; prefer_related_applications is false)');
