@@ -368,12 +368,12 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
     it('every game page style block carries reduced-motion, print, forced-colors, selection and focus-visible rules', function() {
         for (const file of gameFiles) {
             const html = read(file);
-            for (const needle of ['prefers-reduced-motion', '@media print', 'forced-colors', '::selection', ':focus-visible']) {
+            for (const needle of ['prefers-reduced-motion', '@media print', 'forced-colors', '::selection', ':focus-visible', ':root { color-scheme: dark; }']) {
                 assert.ok(html.includes(needle), `${file}: style must include ${needle}`);
             }
         }
         const css = read('style.css');
-        for (const needle of ['prefers-reduced-motion', '@media print', 'forced-colors', '::selection', ':focus-visible']) {
+        for (const needle of ['prefers-reduced-motion', '@media print', 'forced-colors', '::selection', ':focus-visible', 'color-scheme: dark']) {
             assert.ok(css.includes(needle), `style.css (index.html): must include ${needle}`);
         }
     });

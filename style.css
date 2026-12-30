@@ -553,6 +553,11 @@ footer p a:focus-visible {
     color: #0f172a; /* slate-900 */
 }
 
+/* Dark colour scheme for browser UI (scrollbars, form controls) */
+:root {
+    color-scheme: dark;
+}
+
 /* Print: light page, no interactive chrome */
 @media print {
     body { background: #ffffff; color: #0f172a; }
