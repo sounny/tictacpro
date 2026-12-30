@@ -20,6 +20,12 @@
     --transition-smooth: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
+html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -28,6 +34,7 @@
 
 body {
     font-family: 'Inter', sans-serif;
+    touch-action: manipulation;
     background-color: var(--bg-color);
     color: var(--text-primary);
     line-height: 1.6;

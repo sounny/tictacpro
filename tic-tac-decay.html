@@ -32,6 +32,7 @@
         /* Applying the Inter font globally */
         body {
             font-family: 'Inter', sans-serif;
+            touch-action: manipulation;
         }
         /* Custom class for player X symbol if needed, Tailwind handles colors well */
         .player-x {
@@ -120,6 +121,11 @@
             button:focus-visible, a:focus-visible, .cell:focus, [role="button"]:focus { outline: 3px solid currentColor !important; outline-offset: 2px; }
             .bg-yellow-400 { outline: 3px solid currentColor !important; outline-offset: -3px; }
             .cell.last-move { outline-color: currentColor !important; }
+        }
+        html {
+            -webkit-tap-highlight-color: transparent;
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
         }
     </style>
     <meta name="theme-color" content="#0f172a">
