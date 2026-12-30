@@ -205,6 +205,8 @@ describe('Catalog integrity (index, README, sitemap)', function() {
             '<meta property="og:type" content="website">',
             '<meta name="twitter:card" content="summary_large_image">',
             '<meta name="twitter:domain" content="sounny.github.io">',
+            '<meta name="twitter:site" content="@sounny">',
+            '<meta name="twitter:creator" content="@sounny">',
             '<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,',
             '<link rel="shortcut icon" href="favicon.ico">',
             '<link rel="icon" type="image/png" sizes="16x16" href="icon-16.png">',
@@ -1000,6 +1002,8 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             '<meta property="og:type" content="website">',
             '<meta name="twitter:card" content="summary_large_image">',
             '<meta name="twitter:domain" content="sounny.github.io">',
+            '<meta name="twitter:site" content="@sounny">',
+            '<meta name="twitter:creator" content="@sounny">',
         ];
         for (const file of allFiles) {
             const html = read(file);
