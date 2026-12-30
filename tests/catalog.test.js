@@ -1054,6 +1054,17 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.ok(read('og-image.svg').includes(`${gameFiles.length} tic tac toe variants in your browser`), 'og-image.svg tagline count must match the live variant count (the PNG is rendered from it and the og:image:alt text copies it)');
     });
 
+    it('every page declares og:updated_time matching its JSON-LD dateModified', function() {
+        for (const file of allFiles) {
+            const html = read(file);
+            const data = JSON.parse([...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+            assert.ok(data.dateModified, `${file}: JSON-LD dateModified required`);
+            const needle = `<meta property="og:updated_time" content="${data.dateModified}">`;
+            assert.strictEqual(html.split(needle).length - 1, 1, `${file}: exactly one og:updated_time matching its JSON-LD dateModified required`);
+        }
+        assert.ok(!read('404.html').includes('og:updated_time'), '404.html carries no JSON-LD dateModified, so it must not declare og:updated_time');
+    });
+
     it('mask-icon.svg exists, is a single-colour silhouette and has no background', function() {
         const svgPath = path.join(root, 'mask-icon.svg');
         assert.ok(fs.existsSync(svgPath), 'mask-icon.svg must exist');
