@@ -830,7 +830,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             const html = read(file);
             const data = JSON.parse([...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
             assert.deepStrictEqual(data.offers,
-                { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: data.url, seller: { '@type': 'Person', name: 'Sounny' }, category: 'Game' },
+                { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: data.url, seller: { '@type': 'Person', name: 'Sounny' }, category: 'Game', itemOffered: { '@type': 'VideoGame', name: data.name, url: data.url } },
                 `${file}: JSON-LD offers must be the free Offer`);
             const desc = html.match(/<meta name="description" content="([^"]*)">/);
             assert.ok(desc && /free/i.test(desc[1]),
@@ -911,6 +911,26 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         }
         assert.ok(!read('404.html').includes('"category"'),
             '404.html must not declare a category (it carries no JSON-LD by design)');
+    });
+
+    it('every game JSON-LD Offer declares its itemOffered as the game itself and the index declares none', function() {
+        // The free Offer named no item offered, though schema.org
+        // Offer.itemOffered is the item the offer is for — here the
+        // game on that very page, identified by its own JSON-LD name
+        // and url. The index CollectionPage is not an offer, so it
+        // carries none.
+        const indexData = JSON.parse([...indexHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+        assert.ok(!('offers' in indexData), 'index: the collection itself must not declare offers');
+        for (const file of gameFiles) {
+            const html = read(file);
+            const data = JSON.parse([...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+            assert.deepStrictEqual(data.offers.itemOffered, { '@type': 'VideoGame', name: data.name, url: data.url },
+                `${file}: JSON-LD Offer itemOffered must be the game itself`);
+            assert.strictEqual(data.offers.itemOffered.url, canonicalOf(html),
+                `${file}: JSON-LD Offer itemOffered url must equal its canonical`);
+        }
+        assert.ok(!read('404.html').includes('"itemOffered"'),
+            '404.html must not declare itemOffered (it carries no JSON-LD by design)');
     });
 
     it('every page carries the shared identity, indexing and social metas', function() {
