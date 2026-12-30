@@ -1190,6 +1190,23 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.strictEqual(png.readUInt32BE(20), 150, 'tile logo height must be 150');
     });
 
+    it('browserconfig.xml names 310x310 and wide 310x150 tile logos that exist at their declared sizes', function() {
+        const xml = read('browserconfig.xml');
+        const expected = [
+            ['square310x310logo', 310, 310],
+            ['wide310x150logo', 310, 150],
+        ];
+        for (const [tag, width, height] of expected) {
+            const logo = xml.match(new RegExp(`<${tag} src="([^"]+)"/>`));
+            assert.ok(logo, `browserconfig must declare a ${tag}`);
+            const logoPath = path.join(root, logo[1]);
+            assert.ok(fs.existsSync(logoPath), `tile logo ${logo[1]} must exist`);
+            const png = fs.readFileSync(logoPath);
+            assert.strictEqual(png.readUInt32BE(16), width, `${tag} width must be ${width}`);
+            assert.strictEqual(png.readUInt32BE(20), height, `${tag} height must be ${height}`);
+        }
+    });
+
     it('security.txt is a valid RFC 9116 file with a future Expires and the repo contact', function() {
         const text = read('security.txt');
         const field = name => {
