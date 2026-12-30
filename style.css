@@ -26,6 +26,8 @@ html {
     text-size-adjust: 100%;
     overscroll-behavior: none;
     -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 * {
