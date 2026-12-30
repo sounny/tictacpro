@@ -16,6 +16,9 @@
     "client_mode": "navigate-existing"
   },
   "handle_links": "preferred",
+  "edge_side_panel": {
+    "preferred_width": 400
+  },
   "protocol_handlers": [
     {
       "protocol": "web+ttt",
