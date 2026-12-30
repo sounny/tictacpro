@@ -1192,9 +1192,10 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.strictEqual(png.readUInt32BE(20), 150, 'tile logo height must be 150');
     });
 
-    it('browserconfig.xml names 310x310 and wide 310x150 tile logos that exist at their declared sizes', function() {
+    it('browserconfig.xml names 70x70, 310x310 and wide 310x150 tile logos that exist at their declared sizes', function() {
         const xml = read('browserconfig.xml');
         const expected = [
+            ['square70x70logo', 70, 70],
             ['square310x310logo', 310, 310],
             ['wide310x150logo', 310, 150],
         ];
