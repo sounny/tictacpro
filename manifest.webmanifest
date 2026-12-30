@@ -16,6 +16,12 @@
     "client_mode": "navigate-existing"
   },
   "handle_links": "preferred",
+  "protocol_handlers": [
+    {
+      "protocol": "web+ttt",
+      "url": "https://sounny.github.io/tictacpro/?q=%s"
+    }
+  ],
   "share_target": {
     "action": "https://sounny.github.io/tictacpro/",
     "method": "GET",
