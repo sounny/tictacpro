@@ -1158,6 +1158,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.strictEqual(manifest.display, 'standalone');
         assert.strictEqual(manifest.orientation, 'any');
         assert.strictEqual(manifest.prefer_related_applications, false);
+        assert.deepStrictEqual(manifest.related_applications, [], 'manifest must declare an empty related_applications list (no native app exists; prefer_related_applications is false)');
         assert.ok(Array.isArray(manifest.screenshots) && manifest.screenshots.length >= 2, 'manifest must declare screenshots');
         const factors = manifest.screenshots.map(s => s.form_factor).sort();
         assert.deepStrictEqual(factors, ['narrow', 'wide']);
