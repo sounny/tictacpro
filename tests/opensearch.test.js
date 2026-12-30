@@ -10,7 +10,7 @@ const SEARCH_LINK = `<link rel="search" type="application/opensearchdescription+
 // OpenSearch description existed, so browsers could not offer the
 // collection as a searchable site. opensearch.xml now describes that
 // search (template = the catalog root with ?q={searchTerms}), and
-// every page (index + 59 games + 404) discovers it with exactly one
+// every page (index + 60 games + 404) discovers it with exactly one
 // <link rel="search"> pointing at the canonical absolute URL. The
 // description also carries the optional LongName (the descriptive
 // form of ShortName, capped at 48 characters by the spec) and Tags,
@@ -52,8 +52,8 @@ const htmlFiles = fs.readdirSync(root).filter(f => f.endsWith('.html')).sort();
 const xml = read('opensearch.xml');
 
 describe('OpenSearch — the catalog search declared for browsers', function() {
-    it('covers index, all 59 game pages and 404.html', function() {
-        assert.strictEqual(htmlFiles.length, 61);
+    it('covers index, all 60 game pages and 404.html', function() {
+        assert.strictEqual(htmlFiles.length, 62);
     });
 
     it('opensearch.xml is well-formed XML with the required elements', function() {

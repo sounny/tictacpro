@@ -23,8 +23,8 @@ function printBlock(file) {
 }
 
 describe('Game page print stylesheet — winning-cell highlight', function() {
-    it('the catalog links 59 game pages', function() {
-        assert.strictEqual(gameFiles.length, 59, 'expected 59 game pages, got ' + gameFiles.length);
+    it('the catalog links 60 game pages', function() {
+        assert.strictEqual(gameFiles.length, 60, 'expected 60 game pages, got ' + gameFiles.length);
     });
 
     it('print keeps the winning-cell highlight visible on every game page', function() {
@@ -55,7 +55,7 @@ describe('Game page print stylesheet — winning-cell highlight', function() {
             const html = fs.readFileSync(path.join(root, file), 'utf8');
             if (/classList\.add\('bg-yellow-400',\s*'text-slate-800'\)/.test(html)) highlightPages += 1;
         }
-        assert.strictEqual(highlightPages, 57,
-            'expected 57 pages highlighting winning cells with bg-yellow-400, got ' + highlightPages);
+        assert.strictEqual(highlightPages, 58,
+            'expected 58 pages highlighting winning cells with bg-yellow-400, got ' + highlightPages);
     });
 });

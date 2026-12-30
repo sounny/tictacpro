@@ -14,7 +14,7 @@ const BASE = 'https://sounny.github.io/tictacpro/';
 // Index and 404 are not part of the ring and carry neither link.
 // The ring's ends are declared too: every game page also carries
 // <link rel="first"> (the first catalog game, Classic) and
-// <link rel="last"> (the last catalog game, Chain), so a reader or
+// <link rel="last"> (the last catalog game, Bridge), so a reader or
 // crawler arriving mid-ring can jump straight to either end.
 // The hierarchy is declared too: every game page carries
 // <link rel="up"> pointing at the collection root (index.html's
@@ -23,7 +23,7 @@ const BASE = 'https://sounny.github.io/tictacpro/';
 // the top of that hierarchy and 404 is outside it; neither carries up.
 // The table of contents is declared too: every game page carries
 // <link rel="contents"> pointing at the same collection root —
-// index.html is the catalog listing all 59 variants, i.e. the
+// index.html is the catalog listing all 60 variants, i.e. the
 // contents page for every variant document. Index is that contents
 // page itself and 404 is outside the collection; neither carries it.
 // The document index is declared too: every game page carries
@@ -37,7 +37,7 @@ const BASE = 'https://sounny.github.io/tictacpro/';
 // to. Index is that home page itself and 404 is outside the
 // collection; neither carries it.
 // Help is declared too, and unlike the ring links it is
-// site-wide: every page (index + 59 games + 404) carries exactly
+// site-wide: every page (index + 60 games + 404) carries exactly
 // one <link rel="help"> pointing at the repo's GitHub Issues
 // page — the contact both humans.txt and security.txt declare
 // for this site, i.e. where a visitor goes for help or to
@@ -55,8 +55,8 @@ function headLinks(html, rel) {
 }
 
 describe('Game head prev/next links — the catalog ring declared in <head>', function() {
-    it('the collection still has 59 variants in catalog order', function() {
-        assert.strictEqual(order.length, 59);
+    it('the collection still has 60 variants in catalog order', function() {
+        assert.strictEqual(order.length, 60);
     });
 
     it('every game page declares exactly one head prev and one head next link', function() {
@@ -105,7 +105,7 @@ describe('Game head prev/next links — the catalog ring declared in <head>', fu
         const firstFile = order[0];
         const lastFile = order[order.length - 1];
         assert.strictEqual(firstFile, 'tic-tac-classic.html', 'first catalog game must be Classic');
-        assert.strictEqual(lastFile, 'tic-tac-rook.html', 'last catalog game must be Rook');
+        assert.strictEqual(lastFile, 'tic-tac-bridge.html', 'last catalog game must be Bridge');
         for (const file of order) {
             const html = read(file);
             assert.strictEqual(headLinks(html, 'first').length, 1, file + ': exactly one <link rel="first"> required');
@@ -118,7 +118,7 @@ describe('Game head prev/next links — the catalog ring declared in <head>', fu
         // The ends agree with the ring: Classic's prev is the last game
         // and Chain's next is the first game.
         assert.ok(headLinks(read(firstFile), 'prev')[0].includes(`href="${BASE}${lastFile}"`),
-            'Classic head prev must wrap to Chain, the last game');
+            'Classic head prev must wrap to Bridge, the last game');
         assert.ok(headLinks(read(lastFile), 'next')[0].includes(`href="${BASE}${firstFile}"`),
             'Chain head next must wrap to Classic, the first game');
     });
@@ -211,7 +211,7 @@ describe('Game head prev/next links — the catalog ring declared in <head>', fu
     it('every page declares exactly one head help link, pointing at the repo issues page', function() {
         const HELP = 'https://github.com/sounny/tictacpro/issues';
         const allFiles = ['index.html', ...order, '404.html'];
-        assert.strictEqual(allFiles.length, 61);
+        assert.strictEqual(allFiles.length, 62);
         for (const file of allFiles) {
             const html = read(file);
             assert.strictEqual(headLinks(html, 'help').length, 1, file + ': exactly one <link rel="help"> required');

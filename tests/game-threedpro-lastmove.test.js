@@ -106,8 +106,8 @@ describe('Tic Tac Toe 3D Pro — last-move marker', function() {
     });
 
     describe('DOM shell', function() {
-        it('the catalog links 59 game pages', function() {
-            assert.strictEqual(gameFiles.length, 59, 'expected 59 game pages, got ' + gameFiles.length);
+        it('the catalog links 60 game pages', function() {
+            assert.strictEqual(gameFiles.length, 60, 'expected 60 game pages, got ' + gameFiles.length);
         });
 
         it('should show the title and an empty board container before Start', function() {
@@ -231,7 +231,7 @@ describe('Tic Tac Toe 3D Pro — last-move marker', function() {
         });
     });
 
-    it('every one of the 59 games now uses the last-move state', function() {
+    it('every one of the 60 games now uses the last-move state', function() {
         for (const file of gameFiles) {
             const page = fs.readFileSync(path.join(root, file), 'utf8');
             assert.ok(page.includes('last-move'), file + ': missing last-move state');

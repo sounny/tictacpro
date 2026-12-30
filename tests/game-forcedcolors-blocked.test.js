@@ -76,8 +76,8 @@ function forcedColorsBlock(file) {
 }
 
 describe('Game page forced-colors stylesheet — background-carried cell states', function() {
-    it('the catalog links 59 game pages', function() {
-        assert.strictEqual(gameFiles.length, 59, 'expected 59 game pages, got ' + gameFiles.length);
+    it('the catalog links 60 game pages', function() {
+        assert.strictEqual(gameFiles.length, 60, 'expected 60 game pages, got ' + gameFiles.length);
     });
 
     it('forced-colors keeps each background-carried state visible with a Highlight outline', function() {
