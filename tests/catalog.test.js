@@ -953,6 +953,32 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             '404.html must not declare businessFunction (it carries no JSON-LD by design)');
     });
 
+    it('every game JSON-LD declares a breadcrumb from the collection root to itself and the index declares none', function() {
+        // Each game is reached from the catalog, and its head already
+        // declares rel="up"/rel="contents" to the collection root, but
+        // its JSON-LD named no breadcrumb trail. The trail is the
+        // collection root (named as the index JSON-LD names it) then
+        // the game itself, by its own name and canonical URL. The
+        // index is the root of the trail, so it carries none.
+        const indexData = JSON.parse([...indexHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+        assert.ok(!('breadcrumb' in indexData), 'index: the collection root must not declare a breadcrumb');
+        for (const file of gameFiles) {
+            const html = read(file);
+            const data = JSON.parse([...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
+            assert.deepStrictEqual(data.breadcrumb, {
+                '@type': 'BreadcrumbList',
+                itemListElement: [
+                    { '@type': 'ListItem', position: 1, name: 'Tic Tac Pro', item: 'https://sounny.github.io/tictacpro/' },
+                    { '@type': 'ListItem', position: 2, name: data.name, item: data.url }
+                ]
+            }, `${file}: JSON-LD breadcrumb must run from the collection root to the game itself`);
+            assert.strictEqual(data.breadcrumb.itemListElement[1].item, canonicalOf(html),
+                `${file}: JSON-LD breadcrumb final item must equal its canonical`);
+        }
+        assert.ok(!read('404.html').includes('"breadcrumb"'),
+            '404.html must not declare breadcrumb (it carries no JSON-LD by design)');
+    });
+
     it('every page carries the shared identity, indexing and social metas', function() {
         const shared = [
             '<meta name="referrer" content="strict-origin-when-cross-origin">',
