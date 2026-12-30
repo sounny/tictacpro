@@ -1158,6 +1158,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.strictEqual(manifest.display, 'standalone');
         assert.deepStrictEqual(manifest.launch_handler, { client_mode: 'navigate-existing' }, 'manifest must declare launch_handler client_mode navigate-existing so launching the installed app reuses its existing window instead of opening a duplicate');
         assert.strictEqual(manifest.handle_links, 'preferred', 'manifest must declare handle_links preferred so links into the app scope open in the installed app instead of a browser tab');
+        assert.deepStrictEqual(manifest.share_target, { action: 'https://sounny.github.io/tictacpro/', method: 'GET', enctype: 'application/x-www-form-urlencoded', params: { title: 'shared_title', text: 'q', url: 'shared_url' } }, 'manifest must declare a GET share_target on the catalog root mapping shared text to the ?q= search the catalog already reads, so sharing a game name to the installed app searches the catalog for it');
         assert.strictEqual(manifest.orientation, 'any');
         assert.strictEqual(manifest.prefer_related_applications, false);
         assert.deepStrictEqual(manifest.related_applications, [], 'manifest must declare an empty related_applications list (no native app exists; prefer_related_applications is false)');

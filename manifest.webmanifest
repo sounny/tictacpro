@@ -16,6 +16,16 @@
     "client_mode": "navigate-existing"
   },
   "handle_links": "preferred",
+  "share_target": {
+    "action": "https://sounny.github.io/tictacpro/",
+    "method": "GET",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": {
+      "title": "shared_title",
+      "text": "q",
+      "url": "shared_url"
+    }
+  },
   "orientation": "any",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
