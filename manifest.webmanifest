@@ -15,6 +15,7 @@
   "launch_handler": {
     "client_mode": "navigate-existing"
   },
+  "handle_links": "preferred",
   "orientation": "any",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
