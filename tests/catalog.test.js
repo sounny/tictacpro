@@ -1154,7 +1154,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
 
     it('manifest declares display fallback, orientation, no related apps and screenshots that exist', function() {
         const manifest = JSON.parse(read('manifest.webmanifest'));
-        assert.deepStrictEqual(manifest.display_override, ['standalone', 'minimal-ui']);
+        assert.deepStrictEqual(manifest.display_override, ['window-controls-overlay', 'standalone', 'minimal-ui'], 'manifest display_override must try window-controls-overlay first (installed app title bar overlays the page header area on supporting desktops), then fall back to standalone and minimal-ui');
         assert.strictEqual(manifest.display, 'standalone');
         assert.deepStrictEqual(manifest.launch_handler, { client_mode: 'navigate-existing' }, 'manifest must declare launch_handler client_mode navigate-existing so launching the installed app reuses its existing window instead of opening a duplicate');
         assert.strictEqual(manifest.handle_links, 'preferred', 'manifest must declare handle_links preferred so links into the app scope open in the installed app instead of a browser tab');

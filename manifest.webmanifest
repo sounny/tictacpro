@@ -9,6 +9,7 @@
   "scope": "https://sounny.github.io/tictacpro/",
   "display": "standalone",
   "display_override": [
+    "window-controls-overlay",
     "standalone",
     "minimal-ui"
   ],
