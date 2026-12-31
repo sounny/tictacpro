@@ -44,6 +44,7 @@ html {
     hyphens: auto;
     text-wrap: pretty;
     font-variant-ligatures: common-ligatures;
+    text-decoration-skip-ink: auto;
 }
 
 * {
