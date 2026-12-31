@@ -45,6 +45,7 @@ html {
     text-wrap: pretty;
     font-variant-ligatures: common-ligatures;
     text-decoration-skip-ink: auto;
+    text-underline-offset: 3px;
 }
 
 * {
