@@ -25,8 +25,8 @@ const LIGHT_CLASSES = ['text-white', 'text-slate-100', 'text-slate-200', 'text-s
     'text-slate-400', 'text-gray-200', 'text-gray-400', 'text-amber-100', 'text-amber-200'];
 
 describe('Game page print stylesheet — auxiliary text', function() {
-    it('the catalog links 60 game pages', function() {
-        assert.strictEqual(gameFiles.length, 60, 'expected 60 game pages, got ' + gameFiles.length);
+    it('the catalog links 61 game pages', function() {
+        assert.strictEqual(gameFiles.length, 61, 'expected 61 game pages, got ' + gameFiles.length);
     });
 
     it('print darkens subheadings on every game page', function() {

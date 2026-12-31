@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '..');
 const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const gameFiles = [...new Set([...indexHtml.matchAll(/href="([^"]+\.html)"/g)].map((m) => m[1]))];
 
-// No page set accent-color (0/60 game pages, 0 in style.css), so any
+// No page set accent-color (0/61 game pages, 0 in style.css), so any
 // native form control (checkbox, radio, range, progress) rendered in
 // the browser's default accent colour instead of the site's sky-400
 // brand colour (#38bdf8, the same colour used for ::selection and the
@@ -17,8 +17,8 @@ const gameFiles = [...new Set([...indexHtml.matchAll(/href="([^"]+\.html)"/g)].m
 // font-optical-sizing / font-variant-numeric declarations, and
 // style.css carries the same declaration for index.html/404.html.
 describe('Game page accent-color stylesheet', function() {
-    it('the catalog links 60 game pages', function() {
-        assert.strictEqual(gameFiles.length, 60, 'expected 60 game pages, got ' + gameFiles.length);
+    it('the catalog links 61 game pages', function() {
+        assert.strictEqual(gameFiles.length, 61, 'expected 61 game pages, got ' + gameFiles.length);
     });
 
     it('every game page carries exactly one accent-color rule', function() {

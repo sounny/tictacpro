@@ -12,7 +12,7 @@ Every cell-based game can be played from the keyboard: Tab to the board, move ar
 
 ## Game Variations
 
-Here are the 60 Tic Tac Toe variations currently available, in the same order as the live catalog (`index.html`):
+Here are the 61 Tic Tac Toe variations currently available, in the same order as the live catalog (`index.html`):
 
 *   **Tic Tac Classic (`tic-tac-classic.html`)**
     *   The timeless game of X's and O's. Simple, strategic, and fun for all ages.
@@ -192,6 +192,9 @@ Here are the 60 Tic Tac Toe variations currently available, in the same order as
 
 *   **Tic Tac Bridge (`tic-tac-bridge.html`)**
     *   No lines here: on the 4x4 board, X wins by building one connected chain of X marks from the left edge to the right edge, and O wins by connecting the top edge to the bottom edge. Marks connect up, down, left and right, never diagonally, so every mark either extends your bridge or blocks theirs. A full board with no bridge is a tie.
+
+*   **Tic Tac Bishop (`tic-tac-bishop.html`)**
+    *   Move like a bishop: your first mark lands anywhere on the 4x4 board, but every mark after that must sit on a diagonal through your own previous mark. First to claim three in a row wins, so every move chooses which diagonals you can reach next. If your bishop is completely boxed in, you may play anywhere.
 
 ## How to Play
 

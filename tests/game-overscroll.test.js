@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '..');
 const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const gameFiles = [...new Set([...indexHtml.matchAll(/href="([^"]+\.html)"/g)].map((m) => m[1]))];
 
-// No page set overscroll-behavior (0/60 game pages, 0 in style.css), so
+// No page set overscroll-behavior (0/61 game pages, 0 in style.css), so
 // a scroll or swipe past the end of a game page chained to the parent
 // scroll and, on mobile Chrome, could trigger pull-to-refresh mid-game,
 // losing the board. Every game page now carries overscroll-behavior:
@@ -14,8 +14,8 @@ const gameFiles = [...new Set([...indexHtml.matchAll(/href="([^"]+\.html)"/g)].m
 // viewport), alongside the tap-highlight / text-size-adjust rules, and
 // style.css carries the same declaration for index.html/404.html.
 describe('Game page overscroll stylesheet', function() {
-    it('the catalog links 60 game pages', function() {
-        assert.strictEqual(gameFiles.length, 60, 'expected 60 game pages, got ' + gameFiles.length);
+    it('the catalog links 61 game pages', function() {
+        assert.strictEqual(gameFiles.length, 61, 'expected 61 game pages, got ' + gameFiles.length);
     });
 
     it('every game page carries exactly one overscroll-behavior rule', function() {

@@ -57,8 +57,8 @@ describe('Tic Tac Tsunami — wave warning live region', function() {
         return document.querySelectorAll('.cell');
     }
 
-    it('the catalog links 60 game pages', function() {
-        assert.strictEqual(gameFiles.length, 60, 'expected 60 game pages, got ' + gameFiles.length);
+    it('the catalog links 61 game pages', function() {
+        assert.strictEqual(gameFiles.length, 61, 'expected 61 game pages, got ' + gameFiles.length);
     });
 
     it('the warning is a polite live region', function() {

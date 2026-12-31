@@ -10,7 +10,7 @@ const gameFiles = [...new Set([...indexHtml.matchAll(/href="([^"]+\.html)"/g)].m
 // for: a grey tap-highlight flash on every cell press in mobile WebKit,
 // and automatic text inflation (text-size-adjust) that can rescale the
 // board labels when a phone rotates. No page set either property
-// (0/60 game pages, 0 in style.css). Every game page now carries an
+// (0/61 game pages, 0 in style.css). Every game page now carries an
 // html rule that turns the tap highlight off and pins text sizing at
 // 100% (both the -webkit- prefixed and the standard property), and
 // style.css carries the same rule for index.html/404.html. The same
@@ -18,8 +18,8 @@ const gameFiles = [...new Set([...indexHtml.matchAll(/href="([^"]+\.html)"/g)].m
 // lacked touch-action: manipulation (the double-tap-zoom guard every
 // other game has); it has it now, and style.css's body has it too.
 describe('Game page mobile tap stylesheet', function() {
-    it('the catalog links 60 game pages', function() {
-        assert.strictEqual(gameFiles.length, 60, 'expected 60 game pages, got ' + gameFiles.length);
+    it('the catalog links 61 game pages', function() {
+        assert.strictEqual(gameFiles.length, 61, 'expected 61 game pages, got ' + gameFiles.length);
     });
 
     it('every game page carries exactly one tap-highlight rule', function() {

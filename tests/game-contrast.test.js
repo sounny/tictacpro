@@ -26,8 +26,8 @@ function contrastBlock(file) {
 }
 
 describe('Game page prefers-contrast stylesheet', function() {
-    it('the catalog links 60 game pages', function() {
-        assert.strictEqual(gameFiles.length, 60, 'expected 60 game pages, got ' + gameFiles.length);
+    it('the catalog links 61 game pages', function() {
+        assert.strictEqual(gameFiles.length, 61, 'expected 61 game pages, got ' + gameFiles.length);
     });
 
     it('every game page carries exactly one prefers-contrast block', function() {

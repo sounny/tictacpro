@@ -27,8 +27,8 @@ function mediaBlock(html, marker, file) {
 }
 
 describe('Tic Tac Decay — winning-cell highlight in print and forced-colors', function() {
-    it('the catalog links 60 game pages', function() {
-        assert.strictEqual(gameFiles.length, 60, 'expected 60 game pages, got ' + gameFiles.length);
+    it('the catalog links 61 game pages', function() {
+        assert.strictEqual(gameFiles.length, 61, 'expected 61 game pages, got ' + gameFiles.length);
     });
 
     it('Decay marks its winning cells with bg-emerald-600, not bg-yellow-400', function() {

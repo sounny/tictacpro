@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '..');
 const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const gameFiles = [...new Set([...indexHtml.matchAll(/href="([^"]+\.html)"/g)].map((m) => m[1]))];
 
-// No page set font smoothing (0/60 game pages, 0 in style.css), so the
+// No page set font smoothing (0/61 game pages, 0 in style.css), so the
 // Inter text on the dark slate theme rendered with the browser's default
 // subpixel smoothing, which looks heavier and less crisp on macOS/WebKit.
 // Every game page now carries -webkit-font-smoothing: antialiased and
@@ -15,8 +15,8 @@ const gameFiles = [...new Set([...indexHtml.matchAll(/href="([^"]+\.html)"/g)].m
 // user-select declarations, and style.css carries the same declarations
 // for index.html/404.html.
 describe('Game page font-smoothing stylesheet', function() {
-    it('the catalog links 60 game pages', function() {
-        assert.strictEqual(gameFiles.length, 60, 'expected 60 game pages, got ' + gameFiles.length);
+    it('the catalog links 61 game pages', function() {
+        assert.strictEqual(gameFiles.length, 61, 'expected 61 game pages, got ' + gameFiles.length);
     });
 
     it('every game page carries exactly one font-smoothing pair', function() {

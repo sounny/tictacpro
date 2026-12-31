@@ -6,15 +6,15 @@ const root = path.resolve(__dirname, '..');
 const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const gameFiles = [...new Set([...indexHtml.matchAll(/href="([^"]+\.html)"/g)].map((m) => m[1]))];
 
-// No page set -webkit-touch-callout (0/60 game pages, 0 in style.css), so
+// No page set -webkit-touch-callout (0/61 game pages, 0 in style.css), so
 // on iOS Safari a long-press on a board cell or card opened the system
 // callout (Copy / Look Up) mid-game, interrupting play. Every game page
 // now carries -webkit-touch-callout: none on its html rule, alongside the
 // tap-highlight / text-size-adjust / overscroll declarations, and
 // style.css carries the same declaration for index.html/404.html.
 describe('Game page touch-callout stylesheet', function() {
-    it('the catalog links 60 game pages', function() {
-        assert.strictEqual(gameFiles.length, 60, 'expected 60 game pages, got ' + gameFiles.length);
+    it('the catalog links 61 game pages', function() {
+        assert.strictEqual(gameFiles.length, 61, 'expected 61 game pages, got ' + gameFiles.length);
     });
 
     it('every game page carries exactly one touch-callout rule', function() {

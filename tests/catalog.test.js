@@ -22,13 +22,13 @@ const indexHtml = read('index.html');
 const indexLinks = [...indexHtml.matchAll(/href="([^"]+\.html)"/g)].map(m => m[1]);
 
 describe('Catalog integrity (index, README, sitemap)', function() {
-    it('collects exactly 60 game variants', function() {
-        assert.strictEqual(gameFiles.length, 60);
+    it('collects exactly 61 game variants', function() {
+        assert.strictEqual(gameFiles.length, 61);
     });
 
     it('index.html links to every game exactly once, with no extras', function() {
-        assert.strictEqual(indexLinks.length, 60);
-        assert.strictEqual(new Set(indexLinks).size, 60, 'index links must be unique');
+        assert.strictEqual(indexLinks.length, 61);
+        assert.strictEqual(new Set(indexLinks).size, 61, 'index links must be unique');
         assert.deepStrictEqual([...indexLinks].sort(), gameFiles);
     });
 
@@ -38,9 +38,9 @@ describe('Catalog integrity (index, README, sitemap)', function() {
         }
     });
 
-    it('README names every game file and states the 60-variant count', function() {
+    it('README names every game file and states the 61-variant count', function() {
         const readme = read('README.md');
-        assert.ok(readme.includes('60'), 'README must state the variant count');
+        assert.ok(readme.includes('61'), 'README must state the variant count');
         for (const file of gameFiles) {
             assert.ok(readme.includes(file), `README must list ${file}`);
         }
@@ -52,7 +52,7 @@ describe('Catalog integrity (index, README, sitemap)', function() {
         // run could rebuild a variant that already exists.
         const ideas = read('AGENTS_IDEAS.md');
         const cardNames = [...indexHtml.matchAll(/<h2>([^<]+)<\/h2>/g)].map(m => m[1]);
-        assert.strictEqual(cardNames.length, 60);
+        assert.strictEqual(cardNames.length, 61);
         const existingSection = ideas.split('### Existing Variants (Reference)')[1];
         assert.ok(existingSection, 'AGENTS_IDEAS.md must have an Existing Variants section');
         const existing = [...existingSection.matchAll(/^\*\s+(.+)$/gm)].map(m => m[1].trim());
@@ -66,13 +66,13 @@ describe('Catalog integrity (index, README, sitemap)', function() {
     it('sitemap.xml lists the catalog root and every game page exactly once', function() {
         const locs = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
         const expected = [SITE, ...gameFiles.map(file => SITE + file)].sort();
-        assert.strictEqual(locs.length, 61);
+        assert.strictEqual(locs.length, 62);
         assert.deepStrictEqual([...locs].sort(), expected);
     });
 
     it('every sitemap entry carries a valid lastmod date not in the future', function() {
         const entries = [...read('sitemap.xml').matchAll(/<url><loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)];
-        assert.strictEqual(entries.length, 61, 'every sitemap <url> must carry a <lastmod>');
+        assert.strictEqual(entries.length, 62, 'every sitemap <url> must carry a <lastmod>');
         const today = new Date().toISOString().slice(0, 10);
         for (const [, loc, lastmod] of entries) {
             assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(lastmod), `${loc}: lastmod must be YYYY-MM-DD, got ${lastmod}`);
@@ -86,7 +86,7 @@ describe('Catalog integrity (index, README, sitemap)', function() {
         this.timeout(15000);
         const { execFileSync } = require('child_process');
         const entries = [...read('sitemap.xml').matchAll(/<url><loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)];
-        assert.strictEqual(entries.length, 61, 'every sitemap <url> must carry a <lastmod>');
+        assert.strictEqual(entries.length, 62, 'every sitemap <url> must carry a <lastmod>');
         // One git log pass over all history: the first date a file appears under is its last commit date.
         let log;
         try {
@@ -110,7 +110,7 @@ describe('Catalog integrity (index, README, sitemap)', function() {
 
     it('every sitemap entry carries changefreq monthly and a priority (root 1.0, games 0.8)', function() {
         const entries = [...read('sitemap.xml').matchAll(/<url><loc>([^<]+)<\/loc><lastmod>[^<]+<\/lastmod><changefreq>([^<]+)<\/changefreq><priority>([^<]+)<\/priority><\/url>/g)];
-        assert.strictEqual(entries.length, 61, 'every sitemap <url> must carry changefreq and priority after lastmod');
+        assert.strictEqual(entries.length, 62, 'every sitemap <url> must carry changefreq and priority after lastmod');
         for (const [, loc, changefreq, priority] of entries) {
             assert.strictEqual(changefreq, 'monthly', `${loc}: changefreq must be monthly`);
             assert.strictEqual(priority, loc === SITE ? '1.0' : '0.8', `${loc}: priority must be ${loc === SITE ? '1.0' : '0.8'}`);
@@ -152,18 +152,18 @@ describe('Catalog integrity (index, README, sitemap)', function() {
         }
     });
 
-    it('there is one test file per variant (60 suites), plus the catalog suites', function() {
+    it('there is one test file per variant (61 suites), plus the catalog suites', function() {
         // catalog.test.js guards cross-page consistency and
         // catalog-search.test.js covers the index search and
         // keyboard-nav.test.js the shared board keys, and
         // play-again.test.js the end-game modal button; every
         // other suite is one variant's game logic.
-        const nonVariant = ['catalog.test.js', 'catalog-search.test.js', 'catalog-clear.test.js', 'catalog-clear-count.test.js', 'catalog-favorites.test.js', 'catalog-favorites-count.test.js', 'catalog-favorites-disable.test.js', 'catalog-random-count.test.js', 'catalog-play-first.test.js', 'catalog-sort-category.test.js', 'catalog-sort-shuffle.test.js', 'catalog-search-category.test.js', 'catalog-category-badge.test.js', 'catalog-view.test.js', 'catalog-view-keyboard.test.js', 'catalog-favorites-keyboard.test.js', 'catalog-random-keyboard.test.js', 'catalog-clear-keyboard.test.js', 'catalog-playfirst-keyboard.test.js', 'catalog-sort-keyboard.test.js', 'catalog-category-keyboard.test.js', 'catalog-first-keyboard.test.js', 'catalog-last-keyboard.test.js', 'catalog-viewjump-keyboard.test.js', 'catalog-favoritesjump-keyboard.test.js', 'catalog-randomjump-keyboard.test.js', 'catalog-playfirstjump-keyboard.test.js', 'catalog-clearjump-keyboard.test.js', 'catalog-favoritejump-keyboard.test.js', 'catalog-favoritelastjump-keyboard.test.js', 'catalog-upvotejump-keyboard.test.js', 'catalog-keyshortcuts.test.js', 'catalog-focus.test.js', 'catalog-forcedcolors.test.js', 'catalog-print.test.js', 'game-print.test.js', 'game-print-aux.test.js', 'game-print-cells.test.js', 'game-print-accents.test.js', 'game-print-winning.test.js', 'game-print-states.test.js', 'game-print-boards.test.js', 'game-board-description.test.js', 'game-head-prevnext.test.js', 'game-forcedcolors-winning.test.js', 'game-forcedcolors-states.test.js', 'game-forcedcolors-blocked.test.js', 'game-forcedcolors-heading.test.js', 'catalog-forcedcolors-heading.test.js', 'game-forcedcolors-activeboard.test.js', 'game-contrast.test.js', 'game-tap.test.js', 'game-overscroll.test.js', 'game-touch-callout.test.js', 'game-user-select.test.js', 'game-font-smoothing.test.js', 'game-text-rendering.test.js', 'game-scrollbar-gutter.test.js', 'game-font-kerning.test.js', 'game-font-optical-sizing.test.js', 'game-font-variant-numeric.test.js', 'game-accent-color.test.js', 'game-caret-color.test.js', 'game-scrollbar-color.test.js', 'game-scrollbar-width.test.js', 'game-scroll-behavior.test.js', 'game-overflow-wrap.test.js', 'game-hyphens.test.js', 'game-text-wrap.test.js', 'game-font-variant-ligatures.test.js', 'catalog-forcedcolors-pressed.test.js', 'catalog-upvotes.test.js', 'game-forcedcolors-swap.test.js', 'game-decay-winning.test.js', 'game-decay-lastmove.test.js', 'game-duel-lastmove.test.js', 'game-eclipse-lastmove.test.js', 'game-flip-lastmove.test.js', 'game-fog-lastmove.test.js', 'game-freeze-lastmove.test.js', 'game-hex-lastmove.test.js', 'game-knight-lastmove.test.js', 'game-loot-lastmove.test.js', 'game-mirror-lastmove.test.js', 'game-siege-lastmove.test.js', 'game-classic-lastmove.test.js', 'game-core-lastmove.test.js', 'game-misere-lastmove.test.js', 'game-two-lastmove.test.js', 'game-corners-lastmove.test.js', 'game-four-lastmove.test.js', 'game-five-lastmove.test.js', 'game-gravity-lastmove.test.js', 'game-ban-lastmove.test.js', 'game-dice-lastmove.test.js', 'game-double-lastmove.test.js', 'game-score-lastmove.test.js', 'game-pass-lastmove.test.js', 'game-poison-lastmove.test.js', 'game-stealth-lastmove.test.js', 'game-numerical-lastmove.test.js', 'game-orbit-lastmove.test.js', 'game-portal-lastmove.test.js', 'game-push-lastmove.test.js', 'game-toroid-lastmove.test.js', 'game-shrink-lastmove.test.js', 'game-slide-lastmove.test.js', 'game-spin-lastmove.test.js', 'game-steal-lastmove.test.js', 'game-trio-lastmove.test.js', 'game-trivia-lastmove.test.js', 'game-twin-lastmove.test.js', 'game-ultimate-lastmove.test.js', 'game-wild-lastmove.test.js', 'game-wind-lastmove.test.js', 'game-time-lastmove.test.js', 'game-bomb-lastmove.test.js', 'game-adjacent-lastmove.test.js', 'game-blind-lastmove.test.js', 'game-blitz-lastmove.test.js', 'game-capture-lastmove.test.js', 'game-chaos-lastmove.test.js', 'game-chain-lastmove.test.js', 'game-rook-lastmove.test.js', 'game-bridge-lastmove.test.js', 'game-threed-lastmove.test.js', 'game-threedpro-lastmove.test.js', 'game-domino-lastmove.test.js', 'game-echo-lastmove.test.js', 'game-tsunami-warning.test.js', 'game-tsunami-lastmove.test.js', 'game-swap-lastmove.test.js', 'game-stack-lastmove.test.js', 'game-teleport-lastmove.test.js', 'game-quantum-lastmove.test.js', 'readme-count.test.js', 'catalog-description-count.test.js', 'notfound.test.js', 'opensearch.test.js', 'keyboard-nav.test.js', 'keyboard-reset.test.js', 'keyboard-mode.test.js', 'keyboard-home.test.js', 'keyboard-prevnext.test.js', 'keyboard-hints.test.js', 'play-again.test.js', 'game-modal-focus.test.js', 'game-modal-trap.test.js', 'winning-highlight.test.js'];
+        const nonVariant = ['catalog.test.js', 'catalog-search.test.js', 'catalog-clear.test.js', 'catalog-clear-count.test.js', 'catalog-favorites.test.js', 'catalog-favorites-count.test.js', 'catalog-favorites-disable.test.js', 'catalog-random-count.test.js', 'catalog-play-first.test.js', 'catalog-sort-category.test.js', 'catalog-sort-shuffle.test.js', 'catalog-search-category.test.js', 'catalog-category-badge.test.js', 'catalog-view.test.js', 'catalog-view-keyboard.test.js', 'catalog-favorites-keyboard.test.js', 'catalog-random-keyboard.test.js', 'catalog-clear-keyboard.test.js', 'catalog-playfirst-keyboard.test.js', 'catalog-sort-keyboard.test.js', 'catalog-category-keyboard.test.js', 'catalog-first-keyboard.test.js', 'catalog-last-keyboard.test.js', 'catalog-viewjump-keyboard.test.js', 'catalog-favoritesjump-keyboard.test.js', 'catalog-randomjump-keyboard.test.js', 'catalog-playfirstjump-keyboard.test.js', 'catalog-clearjump-keyboard.test.js', 'catalog-favoritejump-keyboard.test.js', 'catalog-favoritelastjump-keyboard.test.js', 'catalog-upvotejump-keyboard.test.js', 'catalog-keyshortcuts.test.js', 'catalog-focus.test.js', 'catalog-forcedcolors.test.js', 'catalog-print.test.js', 'game-print.test.js', 'game-print-aux.test.js', 'game-print-cells.test.js', 'game-print-accents.test.js', 'game-print-winning.test.js', 'game-print-states.test.js', 'game-print-boards.test.js', 'game-board-description.test.js', 'game-head-prevnext.test.js', 'game-forcedcolors-winning.test.js', 'game-forcedcolors-states.test.js', 'game-forcedcolors-blocked.test.js', 'game-forcedcolors-heading.test.js', 'catalog-forcedcolors-heading.test.js', 'game-forcedcolors-activeboard.test.js', 'game-contrast.test.js', 'game-tap.test.js', 'game-overscroll.test.js', 'game-touch-callout.test.js', 'game-user-select.test.js', 'game-font-smoothing.test.js', 'game-text-rendering.test.js', 'game-scrollbar-gutter.test.js', 'game-font-kerning.test.js', 'game-font-optical-sizing.test.js', 'game-font-variant-numeric.test.js', 'game-accent-color.test.js', 'game-caret-color.test.js', 'game-scrollbar-color.test.js', 'game-scrollbar-width.test.js', 'game-scroll-behavior.test.js', 'game-overflow-wrap.test.js', 'game-hyphens.test.js', 'game-text-wrap.test.js', 'game-font-variant-ligatures.test.js', 'catalog-forcedcolors-pressed.test.js', 'catalog-upvotes.test.js', 'game-forcedcolors-swap.test.js', 'game-decay-winning.test.js', 'game-decay-lastmove.test.js', 'game-duel-lastmove.test.js', 'game-eclipse-lastmove.test.js', 'game-flip-lastmove.test.js', 'game-fog-lastmove.test.js', 'game-freeze-lastmove.test.js', 'game-hex-lastmove.test.js', 'game-knight-lastmove.test.js', 'game-loot-lastmove.test.js', 'game-mirror-lastmove.test.js', 'game-siege-lastmove.test.js', 'game-classic-lastmove.test.js', 'game-core-lastmove.test.js', 'game-misere-lastmove.test.js', 'game-two-lastmove.test.js', 'game-corners-lastmove.test.js', 'game-four-lastmove.test.js', 'game-five-lastmove.test.js', 'game-gravity-lastmove.test.js', 'game-ban-lastmove.test.js', 'game-dice-lastmove.test.js', 'game-double-lastmove.test.js', 'game-score-lastmove.test.js', 'game-pass-lastmove.test.js', 'game-poison-lastmove.test.js', 'game-stealth-lastmove.test.js', 'game-numerical-lastmove.test.js', 'game-orbit-lastmove.test.js', 'game-portal-lastmove.test.js', 'game-push-lastmove.test.js', 'game-toroid-lastmove.test.js', 'game-shrink-lastmove.test.js', 'game-slide-lastmove.test.js', 'game-spin-lastmove.test.js', 'game-steal-lastmove.test.js', 'game-trio-lastmove.test.js', 'game-trivia-lastmove.test.js', 'game-twin-lastmove.test.js', 'game-ultimate-lastmove.test.js', 'game-wild-lastmove.test.js', 'game-wind-lastmove.test.js', 'game-time-lastmove.test.js', 'game-bomb-lastmove.test.js', 'game-adjacent-lastmove.test.js', 'game-blind-lastmove.test.js', 'game-blitz-lastmove.test.js', 'game-capture-lastmove.test.js', 'game-chaos-lastmove.test.js', 'game-chain-lastmove.test.js', 'game-rook-lastmove.test.js', 'game-bridge-lastmove.test.js', 'game-bishop-lastmove.test.js', 'game-threed-lastmove.test.js', 'game-threedpro-lastmove.test.js', 'game-domino-lastmove.test.js', 'game-echo-lastmove.test.js', 'game-tsunami-warning.test.js', 'game-tsunami-lastmove.test.js', 'game-swap-lastmove.test.js', 'game-stack-lastmove.test.js', 'game-teleport-lastmove.test.js', 'game-quantum-lastmove.test.js', 'readme-count.test.js', 'catalog-description-count.test.js', 'notfound.test.js', 'opensearch.test.js', 'keyboard-nav.test.js', 'keyboard-reset.test.js', 'keyboard-mode.test.js', 'keyboard-home.test.js', 'keyboard-prevnext.test.js', 'keyboard-hints.test.js', 'play-again.test.js', 'game-modal-focus.test.js', 'game-modal-trap.test.js', 'winning-highlight.test.js'];
         const all = fs.readdirSync(path.join(root, 'tests')).filter(name => name.endsWith('.test.js'));
         for (const name of nonVariant) {
             assert.ok(all.includes(name), `tests/${name} must exist`);
         }
-        assert.strictEqual(all.filter(name => !nonVariant.includes(name)).length, 60);
+        assert.strictEqual(all.filter(name => !nonVariant.includes(name)).length, 61);
     });
 
     it('404.html is a branded not-found page that links home and stays out of the sitemap', function() {
@@ -235,7 +235,7 @@ describe('Catalog integrity (index, README, sitemap)', function() {
         const title = stripTags(html.match(/<title>([\s\S]*?)<\/title>/)[1]);
         const description = html.match(/<meta name="description" content="([^"]+)"/)[1];
         const imageUrl = SITE + 'og-image.png';
-        const imageAlt = 'Tic Tac Pro — 60 tic tac toe variants in your browser';
+        const imageAlt = 'Tic Tac Pro — 61 tic tac toe variants in your browser';
         for (const needle of [
             `<meta property="og:title" content="${title}">`,
             `<meta name="twitter:title" content="${title}">`,
@@ -398,7 +398,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             assert.strictEqual(data.url, canonicalOf(html), `${file}: JSON-LD url must equal canonical`);
         }
         const indexData = JSON.parse([...indexHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)][0][1]);
-        assert.strictEqual(indexData.mainEntity.itemListElement.length, 60, 'index JSON-LD ItemList must list all 60 variants');
+        assert.strictEqual(indexData.mainEntity.itemListElement.length, 61, 'index JSON-LD ItemList must list all 61 variants');
     });
 
     it('every page JSON-LD declares inLanguage en and author Sounny', function() {
@@ -1024,7 +1024,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
 
     it('every page social card is complete and matches its title, description and image', function() {
         const imageUrl = SITE + 'og-image.png';
-        const imageAlt = 'Tic Tac Pro — 60 tic tac toe variants in your browser';
+        const imageAlt = 'Tic Tac Pro — 61 tic tac toe variants in your browser';
         for (const file of allFiles) {
             const html = read(file);
             const title = stripTags(html.match(/<title>([\s\S]*?)<\/title>/)[1]);
@@ -1124,7 +1124,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             assert.ok(labelledby, `${file}: dialog must be aria-labelledby`);
             assert.ok(html.includes(`id="${labelledby[1]}"`), `${file}: dialog label target #${labelledby[1]} must exist`);
         }
-        assert.strictEqual(modalPages, 60, 'exactly 60 game pages have a result modal');
+        assert.strictEqual(modalPages, 61, 'exactly 61 game pages have a result modal');
     });
 
     it('every game-area, mode and extra selection region is a labelled group', function() {
@@ -1144,8 +1144,8 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
                 assert.ok(region.includes('role="group"') && region.includes('aria-label="'), `${file}: selection region must be a labelled group: ${region}`);
             }
         }
-        assert.strictEqual(gameAreas, 57, 'exactly 57 game pages have a #gameArea');
-        assert.strictEqual(modeSelections, 57, 'exactly 57 game pages have a #modeSelection');
+        assert.strictEqual(gameAreas, 58, 'exactly 58 game pages have a #gameArea');
+        assert.strictEqual(modeSelections, 58, 'exactly 58 game pages have a #modeSelection');
         assert.ok(/id="difficultySelection"[^>]*aria-label="Difficulty selection"/.test(read('tic-tac-classic.html')), 'Classic #difficultySelection label required');
         assert.ok(/id="symbolSelection"[^>]*aria-label="Symbol selection"/.test(read('tic-tac-wild.html')), 'Wild #symbolSelection label required');
     });
@@ -1327,7 +1327,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         const manifest = JSON.parse(read('manifest.webmanifest'));
         assert.strictEqual(manifest.name, 'Tic Tac Pro');
         assert.strictEqual(manifest.short_name, 'Tic Tac Pro');
-        assert.strictEqual(manifest.description, '60 tic tac toe variants in your browser');
+        assert.strictEqual(manifest.description, '61 tic tac toe variants in your browser');
         assert.strictEqual(manifest.lang, 'en');
         assert.strictEqual(manifest.dir, 'ltr');
         assert.strictEqual(manifest.id, SITE, 'manifest id must be the canonical site root');
@@ -1373,9 +1373,9 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.strictEqual(indexData['@context'], 'https://schema.org', 'index: JSON-LD @context required');
         assert.strictEqual(indexData['@type'], 'CollectionPage', 'index: JSON-LD @type must be CollectionPage');
         assert.strictEqual(indexData.mainEntity['@type'], 'ItemList', 'index: mainEntity must be an ItemList');
-        assert.strictEqual(indexData.mainEntity.numberOfItems, 60, 'index: ItemList numberOfItems must be 60');
+        assert.strictEqual(indexData.mainEntity.numberOfItems, 61, 'index: ItemList numberOfItems must be 61');
         const items = indexData.mainEntity.itemListElement;
-        assert.deepStrictEqual(items.map(item => item.position), items.map((_, i) => i + 1), 'index: ItemList positions must run 1..60 in order');
+        assert.deepStrictEqual(items.map(item => item.position), items.map((_, i) => i + 1), 'index: ItemList positions must run 1..61 in order');
         assert.deepStrictEqual(items.map(item => item.url), indexLinks.map(file => SITE + file), 'index: ItemList urls must mirror the catalog card order');
         for (const item of items) {
             assert.strictEqual(item['@type'], 'ListItem', 'index: every ItemList element must be a ListItem');
@@ -1450,7 +1450,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // "<name> — <card description> Play free in Tic Tac Pro."
         // (meta descriptions encode apostrophes as &#x27;).
         const cards = indexHtml.split(/<div class="game-card"[^>]*>/).slice(1);
-        assert.strictEqual(cards.length, 60, 'index must carry exactly 60 game cards');
+        assert.strictEqual(cards.length, 61, 'index must carry exactly 61 game cards');
         const seen = [];
         for (const card of cards) {
             const heading = stripTags(card.match(/<h2>([\s\S]*?)<\/h2>/)[1]);
@@ -1479,7 +1479,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // card losing its heading/description/Play link, would pass
         // every existing guard silently.
         const cards = indexHtml.split(/<div class="game-card"[^>]*>/).slice(1);
-        assert.strictEqual(cards.length, 60, 'index must carry exactly 60 game cards');
+        assert.strictEqual(cards.length, 61, 'index must carry exactly 61 game cards');
         for (const rawCard of cards) {
             // The last card's split segment runs into the page footer,
             // so scope every count to the part before its Play link.
@@ -1515,7 +1515,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         assert.ok(section, 'README must carry a Game Variations section');
         const entries = [...section.matchAll(/\*\s+\*\*(.+?) \(`([^`]+\.html)`\)\*\*\s*\n\s+\*\s+([\s\S]+?)(?=\n\n|\n\*|\s*$)/g)]
             .map(m => ({ name: m[1], file: m[2], description: m[3].replace(/\s+/g, ' ').trim() }));
-        assert.strictEqual(entries.length, 60, 'README Game Variations list must name exactly 60 variants');
+        assert.strictEqual(entries.length, 61, 'README Game Variations list must name exactly 61 variants');
         assert.deepStrictEqual(
             entries,
             expected.map(e => ({ name: e.name, file: e.file, description: e.description })),
@@ -1585,10 +1585,10 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
                 assert.ok(stripTags(match[2]).length > 0 || /aria-label="[^"]+"/.test(match[1]), `${file}: button must have visible text or an aria-label: <button ${match[1]}>`);
             }
         }
-        assert.strictEqual(descriptions.size, 62, 'all 62 pages must carry distinct meta descriptions');
+        assert.strictEqual(descriptions.size, 63, 'all 63 pages must carry distinct meta descriptions');
     });
 
-    it('every page title, H1 and keywords are unique across all 62 pages', function() {
+    it('every page title, H1 and keywords are unique across all 63 pages', function() {
         // Only meta descriptions were guarded for uniqueness; a copied
         // page that kept its donor's title, H1 or keywords would blur
         // two variants in search results and screen-reader outlines
@@ -1607,7 +1607,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             }
         }
         for (const field of Object.keys(seen)) {
-            assert.strictEqual(seen[field].size, 62, `all 62 pages must carry distinct ${field} values`);
+            assert.strictEqual(seen[field].size, 63, `all 63 pages must carry distinct ${field} values`);
         }
     });
 
@@ -1626,8 +1626,8 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             .filter(line => line.trim().startsWith('*'))
             .map(line => line.replace(/^\s*\*\s*/, '').trim())
             .filter(Boolean);
-        assert.strictEqual(entries.length, 60, 'Existing list must name exactly 60 variants');
-        assert.strictEqual(new Set(entries).size, 60, 'Existing list entries must be unique');
+        assert.strictEqual(entries.length, 61, 'Existing list must name exactly 61 variants');
+        assert.strictEqual(new Set(entries).size, 61, 'Existing list entries must be unique');
         const cards = indexHtml.split(/<div class="game-card"[^>]*>/).slice(1);
         const cardNameByFile = new Map(cards.map(card => [
             card.match(/<a href="([^"]+\.html)"/)[1],
@@ -1662,7 +1662,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // setAttribute. 3D Pro is the one exclusion: it is a WebGL
         // canvas game with no DOM cells, as in the keyboard polish run.
         const playable = gameFiles.filter(file => file !== 'tic-tac-3d-pro.html');
-        assert.strictEqual(playable.length, 59, 'exactly 59 DOM-cell game pages must carry keyboard support (60 variants, 3D Pro excluded)');
+        assert.strictEqual(playable.length, 60, 'exactly 60 DOM-cell game pages must carry keyboard support (61 variants, 3D Pro excluded)');
         for (const file of playable) {
             const html = read(file);
             assert.ok(/setAttribute\(['"]role['"],?\s*['"]button['"]\)/.test(html), `${file}: cells must carry role="button"`);
@@ -1689,7 +1689,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // Game" button; 3D Pro is the sole exception — its single
         // "Start Game" button starts the game and is relabelled by its
         // reset flow, as documented in its own suite.
-        assert.strictEqual(gameFiles.length, 60);
+        assert.strictEqual(gameFiles.length, 61);
         for (const file of gameFiles) {
             const html = read(file);
             const buttons = [...html.matchAll(/<button[^>]*>([\s\S]*?)<\/button>/g)]
@@ -1716,7 +1716,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // button; the 3 without one (Eclipse, Trivia, 3D Pro) carry
         // none. Every game page carries exactly one footer link to
         // index.html whose text is exactly "Return to Menu".
-        assert.strictEqual(gameFiles.length, 60);
+        assert.strictEqual(gameFiles.length, 61);
         let withMode = 0;
         for (const file of gameFiles) {
             const html = read(file);
@@ -1735,7 +1735,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
             const footer = html.match(/<footer[\s\S]*?<\/footer>/);
             assert.ok(footer && footer[0].includes('href="index.html"'), `${file}: the Return to Menu link must live inside the footer`);
         }
-        assert.strictEqual(withMode, 57, `expected 57 pages with #modeSelection, got ${withMode}`);
+        assert.strictEqual(withMode, 58, `expected 58 pages with #modeSelection, got ${withMode}`);
     });
 
     it('manifest.webmanifest is valid and every icon and shortcut it names exists or resolves', function() {
@@ -3606,7 +3606,7 @@ describe('Polish consistency (head, accessibility, PWA)', function() {
         // navigator.mediaSession, the device-enumeration guard
         // covers mediaDevices, and the WebCodecs guard covers the
         // codec classes themselves, but not this capability query.
-        // Pre-audit: all 60 pages and style.css already comply
+        // Pre-audit: all 61 pages and style.css already comply
         // (none of these APIs appear anywhere).
         for (const file of ['index.html', '404.html', ...gameFiles]) {
             const html = read(file);

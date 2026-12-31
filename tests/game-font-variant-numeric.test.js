@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '..');
 const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const gameFiles = [...new Set([...indexHtml.matchAll(/href="([^"]+\.html)"/g)].map((m) => m[1]))];
 
-// No page set font-variant-numeric (0/60 game pages, 0 in style.css), so
+// No page set font-variant-numeric (0/61 game pages, 0 in style.css), so
 // digits in timers, scores and move counts rendered with proportional
 // widths and shifted as their values changed (e.g. the Blitz countdown).
 // Every game page now carries font-variant-numeric: tabular-nums on its
@@ -15,8 +15,8 @@ const gameFiles = [...new Set([...indexHtml.matchAll(/href="([^"]+\.html)"/g)].m
 // scrollbar-gutter / font-kerning / font-optical-sizing declarations, and
 // style.css carries the same declaration for index.html/404.html.
 describe('Game page font-variant-numeric stylesheet', function() {
-    it('the catalog links 60 game pages', function() {
-        assert.strictEqual(gameFiles.length, 60, 'expected 60 game pages, got ' + gameFiles.length);
+    it('the catalog links 61 game pages', function() {
+        assert.strictEqual(gameFiles.length, 61, 'expected 61 game pages, got ' + gameFiles.length);
     });
 
     it('every game page carries exactly one font-variant-numeric rule', function() {

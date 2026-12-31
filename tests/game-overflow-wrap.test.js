@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '..');
 const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const gameFiles = [...new Set([...indexHtml.matchAll(/href="([^"]+\.html)"/g)].map((m) => m[1]))];
 
-// No page set overflow-wrap (0/60 game pages, 0 in style.css), so a
+// No page set overflow-wrap (0/61 game pages, 0 in style.css), so a
 // long unbroken word in a status line, heading or button could
 // overflow its container on narrow screens instead of wrapping.
 // Every game page now carries overflow-wrap: break-word on its html
@@ -17,8 +17,8 @@ const gameFiles = [...new Set([...indexHtml.matchAll(/href="([^"]+\.html)"/g)].m
 // caret-color / scrollbar-color / scrollbar-width declarations, and
 // style.css carries the same declaration for index.html/404.html.
 describe('Game page overflow-wrap stylesheet', function() {
-    it('the catalog links 60 game pages', function() {
-        assert.strictEqual(gameFiles.length, 60, 'expected 60 game pages, got ' + gameFiles.length);
+    it('the catalog links 61 game pages', function() {
+        assert.strictEqual(gameFiles.length, 61, 'expected 61 game pages, got ' + gameFiles.length);
     });
 
     it('every game page carries exactly one break-word overflow-wrap rule', function() {

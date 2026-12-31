@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '..');
 const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const gameFiles = [...new Set([...indexHtml.matchAll(/href="([^"]+\.html)"/g)].map((m) => m[1]))];
 
-// No page set a base scroll-behavior (0/60 game pages, 0 in style.css):
+// No page set a base scroll-behavior (0/61 game pages, 0 in style.css):
 // the only scroll-behavior anywhere was the reduced-motion override
 // forcing it back to auto, so in-page anchor jumps (skip link, Return
 // to Menu, catalog navigation) jumped instantly for everyone else.
@@ -20,8 +20,8 @@ const gameFiles = [...new Set([...indexHtml.matchAll(/href="([^"]+\.html)"/g)].m
 // prefers-reduced-motion blocks still force scroll-behavior back to
 // auto, so motion-sensitive users keep instant jumps.
 describe('Game page scroll-behavior stylesheet', function() {
-    it('the catalog links 60 game pages', function() {
-        assert.strictEqual(gameFiles.length, 60, 'expected 60 game pages, got ' + gameFiles.length);
+    it('the catalog links 61 game pages', function() {
+        assert.strictEqual(gameFiles.length, 61, 'expected 61 game pages, got ' + gameFiles.length);
     });
 
     it('every game page carries exactly one smooth scroll-behavior rule', function() {
