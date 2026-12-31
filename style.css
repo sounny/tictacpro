@@ -33,6 +33,7 @@ html {
     text-rendering: optimizeLegibility;
     scrollbar-gutter: stable;
     font-kerning: normal;
+    font-optical-sizing: auto;
 }
 
 * {
