@@ -42,6 +42,7 @@ html {
     scroll-behavior: smooth;
     overflow-wrap: break-word;
     hyphens: auto;
+    text-wrap: pretty;
 }
 
 * {
