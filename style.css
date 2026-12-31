@@ -41,6 +41,7 @@ html {
     scrollbar-width: thin;
     scroll-behavior: smooth;
     overflow-wrap: break-word;
+    hyphens: auto;
 }
 
 * {
