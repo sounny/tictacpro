@@ -20,8 +20,8 @@ const gameFiles = [...new Set([...indexHtml.matchAll(/href="([^"]+\.html)"/g)].m
 // prefers-reduced-motion blocks still force scroll-behavior back to
 // auto, so motion-sensitive users keep instant jumps.
 describe('Game page scroll-behavior stylesheet', function() {
-    it('the catalog links 61 game pages', function() {
-        assert.strictEqual(gameFiles.length, 61, 'expected 61 game pages, got ' + gameFiles.length);
+    it('the catalog links 62 game pages', function() {
+        assert.strictEqual(gameFiles.length, 62, 'expected 62 game pages, got ' + gameFiles.length);
     });
 
     it('every game page carries exactly one smooth scroll-behavior rule', function() {

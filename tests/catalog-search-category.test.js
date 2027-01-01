@@ -35,7 +35,7 @@ describe('Index catalog search by category', function() {
     it('searching the short category key shows every game in that category', function() {
         search('powers');
         assert.deepStrictEqual(shownNames(), POWERS);
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 10 of 61 games.');
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 10 of 62 games.');
     });
 
     it('searching the full category label shows that category', function() {
@@ -49,7 +49,7 @@ describe('Index catalog search by category', function() {
         search('  hidden   MEMORY ');
         assert.deepStrictEqual(shownNames(), HIDDEN);
         search('new rules');
-        assert.strictEqual(shownNames().length, 22);
+        assert.strictEqual(shownNames().length, 23);
         assert.strictEqual(shownNames()[0], 'Tic Tac Classic');
     });
 
@@ -68,7 +68,7 @@ describe('Index catalog search by category', function() {
         // names and descriptions only.
         search('board');
         assert.ok(!shownNames().includes('Tic Tac Four'), 'Four matches only via its category label, so it stays hidden');
-        assert.ok(shownNames().length < 24, 'the two board categories are not pulled in wholesale');
+        assert.ok(shownNames().length < 25, 'the two board categories are not pulled in wholesale');
     });
 
     it('a category search still has to agree with the category filter', function() {
@@ -105,7 +105,7 @@ describe('Index catalog search by category', function() {
         assert.strictEqual(document.getElementById('clearFilters').hidden, false);
         document.getElementById('clearFilters').click();
         assert.strictEqual(input.value, '');
-        assert.strictEqual(shownNames().length, 61);
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 61 games.');
+        assert.strictEqual(shownNames().length, 62);
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 62 games.');
     });
 });

@@ -74,3 +74,4 @@ Agents: Maintain this list. When you complete a variant, move it to the "Existin
 *   Tic Tac Rook
 *   Tic Tac Bridge
 *   Tic Tac Bishop
+*   Tic Tac Camel

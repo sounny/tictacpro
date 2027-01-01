@@ -27,8 +27,8 @@ function forcedColorsBlock(file) {
 }
 
 describe('Game page forced-colors stylesheet — Swap selected piece', function() {
-    it('the catalog links 61 game pages', function() {
-        assert.strictEqual(gameFiles.length, 61, 'expected 61 game pages, got ' + gameFiles.length);
+    it('the catalog links 62 game pages', function() {
+        assert.strictEqual(gameFiles.length, 62, 'expected 62 game pages, got ' + gameFiles.length);
     });
 
     it('forced-colors keeps the selected-for-swap marker visible with a Highlight outline', function() {

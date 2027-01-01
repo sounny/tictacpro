@@ -15,7 +15,7 @@ const root = path.resolve(__dirname, '..');
 // Siege and Tsunami were the last two exceptions: they had no visible
 // description paragraph at all — their rules lived only in a "How to
 // Play" modal dialog. They now carry the same visible paragraph as
-// every other game (built from their own rules), so all 61 boards are
+// every other game (built from their own rules), so all 62 boards are
 // described, and their rules modals remain as the fuller reference.
 const gameFiles = fs.readdirSync(root)
     .filter(name => name.endsWith('.html') && name !== 'index.html' && name !== '404.html')
@@ -30,8 +30,8 @@ function boardTags(html) {
 }
 
 describe('Game board aria-describedby — variant rules linked to the board', function() {
-    it('the collection still has 61 variants, with no exceptions', function() {
-        assert.strictEqual(gameFiles.length, 61);
+    it('the collection still has 62 variants, with no exceptions', function() {
+        assert.strictEqual(gameFiles.length, 62);
     });
 
     it('every game page has exactly one #gameDescription paragraph with real rules text', function() {
@@ -62,7 +62,7 @@ describe('Game board aria-describedby — variant rules linked to the board', fu
             }
         }
         // 58 single-board pages plus 3D's three layer boards.
-        assert.strictEqual(boards, 63);
+        assert.strictEqual(boards, 64);
     });
 
     it('no page references a #gameDescription it does not define, and no id is duplicated', function() {

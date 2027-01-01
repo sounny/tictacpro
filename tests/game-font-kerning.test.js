@@ -15,8 +15,8 @@ const gameFiles = [...new Set([...indexHtml.matchAll(/href="([^"]+\.html)"/g)].m
 // declarations, and style.css carries the same declaration for
 // index.html/404.html.
 describe('Game page font-kerning stylesheet', function() {
-    it('the catalog links 61 game pages', function() {
-        assert.strictEqual(gameFiles.length, 61, 'expected 61 game pages, got ' + gameFiles.length);
+    it('the catalog links 62 game pages', function() {
+        assert.strictEqual(gameFiles.length, 62, 'expected 62 game pages, got ' + gameFiles.length);
     });
 
     it('every game page carries exactly one font-kerning rule', function() {

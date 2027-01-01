@@ -12,7 +12,7 @@ Every cell-based game can be played from the keyboard: Tab to the board, move ar
 
 ## Game Variations
 
-Here are the 61 Tic Tac Toe variations currently available, in the same order as the live catalog (`index.html`):
+Here are the 62 Tic Tac Toe variations currently available, in the same order as the live catalog (`index.html`):
 
 *   **Tic Tac Classic (`tic-tac-classic.html`)**
     *   The timeless game of X's and O's. Simple, strategic, and fun for all ages.
@@ -195,6 +195,9 @@ Here are the 61 Tic Tac Toe variations currently available, in the same order as
 
 *   **Tic Tac Bishop (`tic-tac-bishop.html`)**
     *   Move like a bishop: your first mark lands anywhere on the 4x4 board, but every mark after that must sit on a diagonal through your own previous mark. First to claim three in a row wins, so every move chooses which diagonals you can reach next. If your bishop is completely boxed in, you may play anywhere.
+
+*   **Tic Tac Camel (`tic-tac-camel.html`)**
+    *   Leap like a camel: your first mark lands anywhere on the 5x5 board, but every mark after that must land a camel's leap from your own previous mark, three steps in one direction and one step sideways. First to claim three in a row wins, so every move chooses which leaps you can reach next. If your camel has no leap left, you may play anywhere.
 
 ## How to Play
 

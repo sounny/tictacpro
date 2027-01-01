@@ -52,8 +52,8 @@ const htmlFiles = fs.readdirSync(root).filter(f => f.endsWith('.html')).sort();
 const xml = read('opensearch.xml');
 
 describe('OpenSearch — the catalog search declared for browsers', function() {
-    it('covers index, all 61 game pages and 404.html', function() {
-        assert.strictEqual(htmlFiles.length, 63);
+    it('covers index, all 62 game pages and 404.html', function() {
+        assert.strictEqual(htmlFiles.length, 64);
     });
 
     it('opensearch.xml is well-formed XML with the required elements', function() {

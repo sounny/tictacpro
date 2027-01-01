@@ -45,10 +45,10 @@ describe('Index catalog favorites', function() {
         input.dispatchEvent(new window.Event('input', { bubbles: true }));
     }
 
-    it('every one of the 61 cards gains a favorite toggle button', function() {
+    it('every one of the 62 cards gains a favorite toggle button', function() {
         load();
         const buttons = document.querySelectorAll('.favorite-toggle');
-        assert.strictEqual(buttons.length, 61);
+        assert.strictEqual(buttons.length, 62);
         buttons.forEach(function(button) {
             assert.strictEqual(button.type, 'button');
             assert.strictEqual(button.getAttribute('aria-pressed'), 'false');
@@ -63,7 +63,7 @@ describe('Index catalog favorites', function() {
         assert.ok(/\.favorite-toggle\[aria-pressed="true"\]/.test(css), 'style.css must style a saved favorite');
         load();
         assert.strictEqual(document.getElementById('favoritesOnly').getAttribute('aria-pressed'), 'false');
-        assert.strictEqual(shownNames().length, 61);
+        assert.strictEqual(shownNames().length, 62);
     });
 
     it('saving a game marks it, and unsaving reverses it', function() {
@@ -100,12 +100,12 @@ describe('Index catalog favorites', function() {
         loadSeeded(['tic-tac-gravity.html', 'tic-tac-quantum.html']);
         document.getElementById('favoritesOnly').click();
         assert.deepStrictEqual(shownNames(), ['Tic Tac Gravity', 'Tic Tac Quantum']);
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 2 of 61 games, favorites only.');
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing 2 of 62 games, favorites only.');
         assert.strictEqual(document.getElementById('clearFilters').hidden, false, 'clear filters appears while favorites-only is on');
 
         document.getElementById('favoritesOnly').click();
-        assert.strictEqual(shownNames().length, 61);
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 61 games.');
+        assert.strictEqual(shownNames().length, 62);
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 62 games.');
     });
 
     it('favorites-only with nothing saved is disabled, so the empty view cannot be opened', function() {
@@ -118,9 +118,9 @@ describe('Index catalog favorites', function() {
         const button = document.getElementById('favoritesOnly');
         assert.strictEqual(button.disabled, true);
         button.click();
-        assert.strictEqual(shownNames().length, 61);
+        assert.strictEqual(shownNames().length, 62);
         assert.strictEqual(document.getElementById('noResults').hidden, true);
-        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 61 games.');
+        assert.strictEqual(document.getElementById('searchStatus').textContent, 'Showing all 62 games.');
     });
 
     it('un-saving a card while favorites-only is on removes it from view at once', function() {
@@ -146,7 +146,7 @@ describe('Index catalog favorites', function() {
         document.getElementById('favoritesOnly').click();
         assert.strictEqual(shownNames().length, 1);
         document.getElementById('clearFilters').click();
-        assert.strictEqual(shownNames().length, 61);
+        assert.strictEqual(shownNames().length, 62);
         assert.strictEqual(document.getElementById('favoritesOnly').getAttribute('aria-pressed'), 'false');
         assert.strictEqual(window.location.search, '');
         document.getElementById('favoritesOnly').click();

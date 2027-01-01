@@ -213,6 +213,6 @@ describe('Play again button in the end-game modal', function() {
             assert.ok(html.includes("document.getElementById('resetButton').click()") || html.includes("document.getElementById('reset').click()") || html.includes("document.getElementById('resetBtn').click()"),
                 `${file}: reuses the game's own Reset (Hex names its button #reset, 3D Pro #resetBtn)`);
         }
-        assert.strictEqual(withButton, 61);
+        assert.strictEqual(withButton, 62);
     });
 });

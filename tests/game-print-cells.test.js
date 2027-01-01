@@ -22,8 +22,8 @@ function printBlock(file) {
 }
 
 describe('Game page print stylesheet — board cells', function() {
-    it('the catalog links 61 game pages', function() {
-        assert.strictEqual(gameFiles.length, 61, 'expected 61 game pages, got ' + gameFiles.length);
+    it('the catalog links 62 game pages', function() {
+        assert.strictEqual(gameFiles.length, 62, 'expected 62 game pages, got ' + gameFiles.length);
     });
 
     it('print gives board cells a white fill and a dark border on every game page', function() {

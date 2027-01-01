@@ -106,8 +106,8 @@ describe('Tic Tac Toe 3D Pro — last-move marker', function() {
     });
 
     describe('DOM shell', function() {
-        it('the catalog links 61 game pages', function() {
-            assert.strictEqual(gameFiles.length, 61, 'expected 61 game pages, got ' + gameFiles.length);
+        it('the catalog links 62 game pages', function() {
+            assert.strictEqual(gameFiles.length, 62, 'expected 62 game pages, got ' + gameFiles.length);
         });
 
         it('should show the title and an empty board container before Start', function() {

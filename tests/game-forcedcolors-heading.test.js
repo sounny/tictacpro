@@ -36,12 +36,12 @@ const plainPages = gameFiles.filter((f) => !h1Class(f).includes('bg-clip-text'))
 const headingRule = /h1\s*\{\s*background:\s*none\s*!important;\s*-webkit-text-fill-color:\s*CanvasText;\s*color:\s*CanvasText\s*!important;\s*\}/;
 
 describe('Game page forced-colors stylesheet — gradient headings', function() {
-    it('the catalog links 61 game pages', function() {
-        assert.strictEqual(gameFiles.length, 61, 'expected 61 game pages, got ' + gameFiles.length);
+    it('the catalog links 62 game pages', function() {
+        assert.strictEqual(gameFiles.length, 62, 'expected 62 game pages, got ' + gameFiles.length);
     });
 
-    it('55 game pages use a gradient-clipped heading and 6 use a plain one', function() {
-        assert.strictEqual(gradientPages.length, 55, 'expected 55 gradient headings, got ' + gradientPages.length);
+    it('56 game pages use a gradient-clipped heading and 6 use a plain one', function() {
+        assert.strictEqual(gradientPages.length, 56, 'expected 56 gradient headings, got ' + gradientPages.length);
         assert.strictEqual(plainPages.length, 6, 'expected 6 plain headings, got ' + plainPages.length);
         for (const file of gradientPages) {
             assert.ok(h1Class(file).includes('text-transparent'),

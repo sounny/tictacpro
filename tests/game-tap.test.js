@@ -18,8 +18,8 @@ const gameFiles = [...new Set([...indexHtml.matchAll(/href="([^"]+\.html)"/g)].m
 // lacked touch-action: manipulation (the double-tap-zoom guard every
 // other game has); it has it now, and style.css's body has it too.
 describe('Game page mobile tap stylesheet', function() {
-    it('the catalog links 61 game pages', function() {
-        assert.strictEqual(gameFiles.length, 61, 'expected 61 game pages, got ' + gameFiles.length);
+    it('the catalog links 62 game pages', function() {
+        assert.strictEqual(gameFiles.length, 62, 'expected 62 game pages, got ' + gameFiles.length);
     });
 
     it('every game page carries exactly one tap-highlight rule', function() {
